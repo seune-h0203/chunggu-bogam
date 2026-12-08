@@ -9,20 +9,20 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
 :root {
-  --pri: #1B6B5A;
-  --pri-dark: #145A4A;
-  --pri-light: #E8F5F0;
-  --pri-50: #F0FAF7;
-  --bg: #F6F9F8;
+  --pri: #1B64F2;
+  --pri-dark: #1248B8;
+  --pri-light: #EBF1FE;
+  --pri-50: #F5F8FF;
+  --bg: #F7F9FC;
   --surface: #FFFFFF;
-  --text: #1A2B2A;
-  --muted: #5A706C;
-  --border: #DDE8E5;
+  --text: #17243A;
+  --muted: #64748B;
+  --border: #E4EAF2;
   --accent: #B76E00;
   --accent-bg: #FFF8EB;
-  --success: #0E7C3A;
-  --success-bg: #ECFDF5;
-  --warning: #B76E00;
+  --success: #1B64F2;
+  --success-bg: #EBF1FE;
+  --warning: #D97706;
   --warning-bg: #FFFBEB;
   --danger: #DC2626;
   --danger-bg: #FEF2F2;
@@ -62,7 +62,7 @@ img,svg{display:block;max-width:100%}
 .form-group{display:flex;flex-direction:column;gap:6px}
 .form-label{font-size:.8125rem;font-weight:600;color:var(--text)}
 .form-input{padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.9375rem;background:var(--surface);transition:border-color .15s}
-.form-input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(27,107,90,.1)}
+.form-input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(27,100,242,.1)}
 textarea.form-input{resize:vertical;min-height:80px}
 select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
 
@@ -172,7 +172,9 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 .s-sidebar-footer button:hover{color:#fff}
 
 .s-header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;justify-content:space-between}
-.s-header h1{font-size:1.375rem;font-weight:700;letter-spacing:-.01em}
+.s-header-left{display:flex;flex-direction:column;justify-content:center;gap:2px}
+.s-header h1{font-size:1.375rem;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.s-header-desc{font-size:.75rem;color:var(--muted);font-weight:400;line-height:1.4}
 .s-header-right{display:flex;align-items:center;gap:16px}
 
 .s-main{padding:32px;overflow-y:auto;background:var(--bg)}
@@ -251,7 +253,21 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 .toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:var(--shadow-sm)}
 .toggle.on::after{transform:translateX(20px)}
 
-.demo-banner{padding:10px 16px;background:var(--warning-bg);border:1px solid #fde68a;border-radius:var(--radius-sm);font-size:.8125rem;color:var(--warning);margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.demo-banner{padding:8px 14px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-xs);font-size:.75rem;color:var(--muted);margin-bottom:20px;display:flex;align-items:center;gap:6px;line-height:1.5}
+.demo-banner svg{color:var(--muted);flex-shrink:0;opacity:.6}
+
+.voice-recorder{padding:24px;border:2px dashed var(--border);border-radius:var(--radius);text-align:center;margin-bottom:24px;transition:all .3s;background:var(--surface)}
+.voice-recorder.recording{border-color:var(--danger);background:var(--danger-bg);animation:borderGlow 1.5s ease infinite}
+.voice-recorder.recording .rec-dot{animation:pulseGlow 1.5s ease infinite}
+.rec-btn{width:64px;height:64px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;cursor:pointer;transition:all .2s;border:none}
+.rec-btn:hover{transform:scale(1.08);box-shadow:0 4px 16px rgba(27,100,242,.3)}
+.rec-btn.recording{background:var(--danger)}
+.rec-btn.recording:hover{box-shadow:0 4px 16px rgba(220,38,38,.3)}
+.voice-status{font-size:.875rem;font-weight:600;color:var(--text);margin-bottom:4px}
+.voice-hint{font-size:.75rem;color:var(--muted)}
+.transcript-box{margin-top:16px;padding:16px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);text-align:left;font-size:.875rem;line-height:1.7;white-space:pre-wrap;min-height:80px;display:none}
+.transcript-box.has-text{display:block}
+.ai-flow-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:100px;font-size:.6875rem;font-weight:600;background:var(--pri-light);color:var(--pri);vertical-align:middle;margin-left:6px}
 
 .text-sm{font-size:.8125rem}.text-muted{color:var(--muted)}.text-pri{color:var(--pri)}.text-danger{color:var(--danger)}
 .fw-600{font-weight:600}.w-full{width:100%}.mt-4{margin-top:16px}.mt-6{margin-top:24px}.mb-4{margin-bottom:16px}
@@ -268,6 +284,7 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
   .check-layout{grid-template-columns:1fr}
   .ocr-layout{grid-template-columns:1fr}
   .dash-grid{grid-template-columns:repeat(2,1fr)}
+  .l-values-grid{grid-template-columns:1fr !important}
 }
 @media(max-width:768px){
   .l-hero-text h1{font-size:2rem}
@@ -299,7 +316,7 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 @keyframes scaleIn{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
 @keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
-@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(27,107,90,.3)}50%{box-shadow:0 0 0 12px rgba(27,107,90,0)}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(27,100,242,.3)}50%{box-shadow:0 0 0 12px rgba(27,100,242,0)}}
 @keyframes slideDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
 @keyframes checkBounce{0%{transform:scale(0)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
 @keyframes progressBar{from{width:0}to{width:100%}}
@@ -319,7 +336,7 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 
 .l-hero-text{animation:fadeInUp .8s cubic-bezier(.22,1,.36,1) both}
 .l-mockup{animation:slideInRight .8s cubic-bezier(.22,1,.36,1) .2s both}
-.l-mockup:hover{animation:none;transform:translateY(-6px);box-shadow:var(--shadow-lg),0 20px 40px rgba(27,107,90,.08);transition:all .4s cubic-bezier(.22,1,.36,1)}
+.l-mockup:hover{animation:none;transform:translateY(-6px);box-shadow:var(--shadow-lg),0 20px 40px rgba(27,100,242,.08);transition:all .4s cubic-bezier(.22,1,.36,1)}
 .l-mockup-body .mock-row{opacity:0;animation:fadeInUp .5s cubic-bezier(.22,1,.36,1) forwards}
 .l-mockup-body .mock-row:nth-child(1){animation-delay:.5s}
 .l-mockup-body .mock-row:nth-child(2){animation-delay:.65s}
@@ -328,9 +345,9 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 .l-mockup-body .mock-row:nth-child(5){animation-delay:1.1s}
 
 .btn{position:relative;overflow:hidden;transition:all .2s cubic-bezier(.22,1,.36,1)}
-.btn-pri{box-shadow:0 2px 8px rgba(27,107,90,.25)}
-.btn-pri:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(27,107,90,.35)}
-.btn-pri:active{transform:translateY(0);box-shadow:0 1px 4px rgba(27,107,90,.2)}
+.btn-pri{box-shadow:0 2px 8px rgba(27,100,242,.25)}
+.btn-pri:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(27,100,242,.35)}
+.btn-pri:active{transform:translateY(0);box-shadow:0 1px 4px rgba(27,100,242,.2)}
 .btn-lg:hover{transform:translateY(-2px)}
 .btn .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:rippleAnim .6s linear;pointer-events:none}
 @keyframes rippleAnim{to{transform:scale(4);opacity:0}}
@@ -384,7 +401,7 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 .s-nav-item.active{transform:translateX(0)}
 
 .form-input{transition:all .25s cubic-bezier(.22,1,.36,1)}
-.form-input:focus{transform:translateY(-1px);box-shadow:0 0 0 3px rgba(27,107,90,.12),0 2px 8px rgba(27,107,90,.08)}
+.form-input:focus{transform:translateY(-1px);box-shadow:0 0 0 3px rgba(27,100,242,.12),0 2px 8px rgba(27,100,242,.08)}
 
 .toggle{transition:background .3s cubic-bezier(.22,1,.36,1)}
 .toggle::after{transition:transform .3s cubic-bezier(.22,1,.36,1)}
@@ -419,6 +436,14 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 .s-panel-intro{margin-bottom:20px;padding:16px 20px;background:var(--pri-50);border-radius:var(--radius-sm);border-left:3px solid var(--pri)}
 .s-panel-intro p{font-size:.875rem;color:var(--pri-dark);line-height:1.65;margin:0}
 .s-panel-intro strong{color:var(--pri)}
+
+.l-logo svg{animation:logoEntry .6s cubic-bezier(.22,1,.36,1) both}
+@keyframes logoEntry{from{opacity:0;transform:scale(.8) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important}
+  .reveal,.reveal-left,.reveal-right,.reveal-scale{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
@@ -428,18 +453,19 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 <header class="l-header">
   <div class="l-header-inner">
     <div class="l-logo">
-      <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#1B6B5A"/><path d="M16 6L8 11v10l8 5 8-5V11l-8-5zm0 2.5l5.5 3.3v6.4L16 21.5l-5.5-3.3v-6.4L16 8.5z" fill="#fff"/><path d="M14 15l2 2 4-4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg width="28" height="28" viewBox="0 0 100 100" role="img" aria-label="청구보감"><path fill="#1B64F2" fill-rule="evenodd" d="M 14 31 H 42 V 18 H 57 V 31 H 77 C 85 31 90 36 90 44 V 59 C 90 62 89 64 87 66 L 70 83 C 68 85 65 86 62 86 H 23 C 13 86 9 80 10 72 C 10 68 12 65 16 61 L 42 40 H 14 Z M 34 72 H 61 V 64 C 61 59 64 56 69 56 H 77 V 43 H 60 C 57 48 53 53 48 57 L 34 70 Z"/></svg>
       <span class="svc-name">청구보감</span>
     </div>
     <nav class="l-nav">
       <div class="l-nav-links">
-        <a href="#features">주요 기능</a>
+        <a href="#values">핵심 가치</a>
+        <a href="#features">기능 소개</a>
         <a href="#steps">사용 방법</a>
-        <a href="#faq">자주 묻는 질문</a>
+        <a href="#faq">FAQ</a>
       </div>
       <div class="l-nav-actions">
         <button class="btn btn-ghost" onclick="showLogin()">로그인</button>
-        <button class="btn btn-pri btn-sm" onclick="showLogin()">무료로 시작하기</button>
+        <button class="btn btn-pri btn-sm" onclick="showLogin()">시작하기</button>
       </div>
     </nav>
   </div>
@@ -448,57 +474,80 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 <section class="l-hero">
   <div class="l-hero-inner">
     <div class="l-hero-text">
-      <h1>한의원 자동차보험,<br><span>청구 전 사전점검</span></h1>
-      <p>한방 진료 수가 기준과 선별집중심사 규칙을 바탕으로, 추나·약침·첩약 등 한방 처치의 삭감 위험을 사전에 점검합니다.</p>
+      <h1>자동차보험 청구,<br><span>제출 전에 한 번 더 확인하세요</span></h1>
+      <p>수가 기준·횟수 한도·선별집중심사 규칙을 자동으로 대조합니다. 삭감 위험이 높은 항목을 미리 찾아, 소견서와 사유서까지 준비할 수 있습니다.</p>
       <div class="l-hero-actions">
-        <button class="btn btn-pri btn-lg" onclick="showLogin()">무료로 시작하기</button>
-        <a href="#features" class="btn btn-sec btn-lg">서비스 소개 보기</a>
+        <button class="btn btn-pri btn-lg" onclick="showLogin()">사전점검 시작하기</button>
+        <a href="#features" class="btn btn-sec btn-lg">기능 살펴보기</a>
       </div>
     </div>
     <div>
       <div class="l-mockup">
-        <div class="l-mockup-bar"><div class="l-mockup-dot"></div><div class="l-mockup-dot"></div><div class="l-mockup-dot"></div></div>
+        <div class="l-mockup-bar"><div class="l-mockup-dot"></div><div class="l-mockup-dot"></div><div class="l-mockup-dot"></div><span style="margin-left:auto;font-size:.6875rem;color:var(--muted)">청구보감 — 사전점검</span></div>
         <div class="l-mockup-body">
-          <div style="font-weight:600;color:var(--text);font-size:.875rem;margin-bottom:16px">한방 진료 사전점검 결과</div>
-          <div class="mock-row"><div class="mock-label"></div><div class="mock-bar green w80"></div></div>
-          <div class="mock-row"><div class="mock-label"></div><div class="mock-bar yellow w60"></div></div>
-          <div class="mock-row"><div class="mock-label"></div><div class="mock-bar green w80"></div></div>
-          <div class="mock-row"><div class="mock-label"></div><div class="mock-bar red w40"></div></div>
-          <div class="mock-row"><div class="mock-label"></div><div class="mock-bar green w60"></div></div>
-          <div style="margin-top:20px;padding:12px;background:var(--warning-bg);border-radius:8px;font-size:.8125rem;color:var(--warning)">⚠ 추나·약침 동시청구 등 2건의 확인 항목</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+            <svg width="18" height="18" viewBox="0 0 100 100"><path fill="#1B64F2" fill-rule="evenodd" d="M 14 31 H 42 V 18 H 57 V 31 H 77 C 85 31 90 36 90 44 V 59 C 90 62 89 64 87 66 L 70 83 C 68 85 65 86 62 86 H 23 C 13 86 9 80 10 72 C 10 68 12 65 16 61 L 42 40 H 14 Z M 34 72 H 61 V 64 C 61 59 64 56 69 56 H 77 V 43 H 60 C 57 48 53 53 48 57 L 34 70 Z"/></svg>
+            <span style="font-weight:700;font-size:.8125rem;color:var(--text)">사전점검 결과</span>
+            <span style="margin-left:auto;font-size:.6875rem;padding:3px 8px;border-radius:100px;background:var(--warning-bg);color:var(--warning);font-weight:600">확인 필요 2건</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:8px;border-left:3px solid var(--success)"><span style="font-size:.75rem;font-weight:600;color:var(--success);width:48px">적정</span><span style="font-size:.75rem;color:var(--text)">체침(40001) 단가·횟수</span></div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:8px;border-left:3px solid var(--warning)"><span style="font-size:.75rem;font-weight:600;color:var(--warning);width:48px">확인</span><span style="font-size:.75rem;color:var(--text)">추나+약침 동시 청구</span></div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:8px;border-left:3px solid var(--success)"><span style="font-size:.75rem;font-weight:600;color:var(--success);width:48px">적정</span><span style="font-size:.75rem;color:var(--text)">추나(40030) 단가</span></div>
+            <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:8px;border-left:3px solid var(--danger)"><span style="font-size:.75rem;font-weight:600;color:var(--danger);width:48px">높음</span><span style="font-size:.75rem;color:var(--text)">약침 주 3회 한도 초과 가능</span></div>
+          </div>
+          <div style="margin-top:12px;display:flex;gap:6px">
+            <span style="font-size:.6875rem;padding:3px 8px;border-radius:4px;background:var(--pri-light);color:var(--pri);font-weight:600">교정 안내 보기</span>
+            <span style="font-size:.6875rem;padding:3px 8px;border-radius:4px;background:var(--border);color:var(--muted);font-weight:500">소견서 생성</span>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="l-trust reveal">
-  <div class="l-trust-inner">
-    <div class="l-trust-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>2026년 최신 고시 기준 반영</div>
-    <div class="l-trust-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7v5c0 5.55 3.84 10.74 10 12 6.16-1.26 10-6.45 10-12V7L12 2z"/></svg>선별집중심사 4항목 대응</div>
-    <div class="l-trust-item"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>조정사유 코드 42종 자동 번역</div>
+<section class="l-section" id="values" style="background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:64px 24px">
+  <div class="l-section-inner">
+    <div class="l-section-header reveal"><h2>왜 사전점검이 필요한가요?</h2><p>자동차보험 한방 진료비 청구는 삭감 기준이 복잡합니다. 미리 확인하면 불필요한 삭감을 줄일 수 있습니다.</p></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:24px" class="reveal l-values-grid">
+      <div class="card card-shadow" style="text-align:center;padding:32px 24px">
+        <div style="width:48px;height:48px;border-radius:50%;background:var(--pri-light);display:flex;align-items:center;justify-content:center;margin:0 auto 16px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M12 2L2 7v5c0 5.55 3.84 10.74 10 12 6.16-1.26 10-6.45 10-12V7L12 2z"/></svg></div>
+        <h3 style="font-size:1.0625rem;font-weight:700;margin-bottom:8px">규칙 기반 점검</h3>
+        <p style="font-size:.875rem;color:var(--muted);line-height:1.65">고시 단가, 일일·주간 한도, 선별집중심사 조합 규칙 15종을 자동으로 대조합니다.</p>
+      </div>
+      <div class="card card-shadow" style="text-align:center;padding:32px 24px">
+        <div style="width:48px;height:48px;border-radius:50%;background:var(--pri-light);display:flex;align-items:center;justify-content:center;margin:0 auto 16px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <h3 style="font-size:1.0625rem;font-weight:700;margin-bottom:8px">빠른 확인</h3>
+        <p style="font-size:.875rem;color:var(--muted);line-height:1.65">청구 항목을 입력하면 삭감 위험 항목과 교정 안내를 즉시 확인할 수 있습니다.</p>
+      </div>
+      <div class="card card-shadow" style="text-align:center;padding:32px 24px">
+        <div style="width:48px;height:48px;border-radius:50%;background:var(--pri-light);display:flex;align-items:center;justify-content:center;margin:0 auto 16px"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+        <h3 style="font-size:1.0625rem;font-weight:700;margin-bottom:8px">문서 준비</h3>
+        <p style="font-size:.875rem;color:var(--muted);line-height:1.65">8주 초과 소견서, 다종시술 사유서 등 대응 문서 초안을 바로 생성합니다.</p>
+      </div>
+    </div>
   </div>
 </section>
 
 <section class="l-section" id="features">
   <div class="l-section-inner">
-    <div class="l-section-header reveal"><h2>주요 기능</h2><p>추나·약침·첩약 등 한방 진료의 삭감 위험을 사전에 점검하고, 소견서·사유서까지 한 번에 준비합니다.</p></div>
+    <div class="l-section-header reveal"><h2>기능 소개</h2><p>청구 항목 점검부터 통보서 분석, 문서 준비까지 — 한 곳에서 처리합니다.</p></div>
     <div class="l-features reveal">
-      <div class="l-feature"><div class="l-feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg></div><h3>청구 사전점검</h3><p>침·추나·약침·첩약 등 한방 수가의 단가·횟수를 자동 대조하고, 선별집중심사 조합 규칙 15종을 적용하여 삭감 위험을 미리 찾아냅니다.</p><div class="l-feature-tags"><span class="badge badge-blue">조합 규칙 15종</span><span class="badge badge-blue">CSV 업로드</span></div></div>
-      <div class="l-feature"><div class="l-feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><h3>통보서 분석</h3><p>심사 결과 통보서를 업로드하면 조정사유 코드를 자동 번역하고, 한방 항목별 삭감 패턴을 학습하여 다음 청구에 반영합니다.</p><div class="l-feature-tags"><span class="badge badge-blue">조정사유 코드 42종</span><span class="badge badge-blue">학습 루프</span></div></div>
-      <div class="l-feature"><div class="l-feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div><h3>문서 자동 생성</h3><p>8주 초과 소견서, 다종시술 사유서, 복잡추나 소견서 등 한의원 자동차보험 청구에 필요한 대응 문서를 자동 생성합니다.</p><div class="l-feature-tags"><span class="badge badge-blue">소견서 3종</span><span class="badge badge-blue">초안 자동 생성</span></div></div>
-      <div class="l-feature"><div class="l-feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></div><h3>진료기록부 체크리스트</h3><p>추나·약침·첩약·도인운동 선별집중심사 필수 기재 항목을 정리하여, 한방 진료기록부 작성 시 누락을 방지합니다.</p><div class="l-feature-tags"><span class="badge badge-blue">7개 카테고리</span><span class="badge badge-blue">선별집중심사 대응</span></div></div>
+      <div class="l-feature"><div class="l-feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg></div><h3>청구 사전점검</h3><p>수가 코드·단가·횟수를 입력하면 고시 기준 대조와 선별집중심사 조합 규칙 15종을 적용하여, 삭감 위험 항목과 교정 안내를 보여줍니다.</p><div class="l-feature-tags"><span class="badge badge-blue">조합 규칙 15종</span><span class="badge badge-blue">CSV 업로드</span></div></div>
+      <div class="l-feature"><div class="l-feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><h3>통보서 분석</h3><p>심사 결과 통보서를 업로드하면 조정사유 코드 42종을 자동 번역합니다. 삭감 패턴을 학습 규칙으로 저장하면 다음 점검에 반영됩니다.</p><div class="l-feature-tags"><span class="badge badge-blue">조정사유 코드 42종</span><span class="badge badge-blue">패턴 학습</span></div></div>
+      <div class="l-feature"><div class="l-feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div><h3>문서 작성</h3><p>8주 초과 소견서, 다종시술 사유서, 복잡추나 소견서 초안을 자동 생성합니다. 의료인이 확인·수정 후 사용하는 초안입니다.</p><div class="l-feature-tags"><span class="badge badge-blue">소견서 3종</span><span class="badge badge-blue">초안 자동 생성</span></div></div>
+      <div class="l-feature"><div class="l-feature-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><h3>수가 기준 조회</h3><p>한방 수가 코드 52건, 조정사유 코드 42종, 선별집중심사 필수 기재 항목 7개 카테고리를 검색하고 확인할 수 있습니다.</p><div class="l-feature-tags"><span class="badge badge-blue">수가 52건</span><span class="badge badge-blue">체크리스트 7종</span></div></div>
     </div>
   </div>
 </section>
 
 <section class="l-section" style="background:var(--surface)" id="steps">
   <div class="l-section-inner">
-    <div class="l-section-header reveal"><h2>사용 방법</h2><p>세 단계로 한방 진료 항목의 사전점검을 완료합니다.</p></div>
+    <div class="l-section-header reveal"><h2>사용 방법</h2><p>세 단계로 청구 항목을 점검합니다.</p></div>
     <div class="l-steps reveal">
-      <div class="l-step"><div class="l-step-num">1</div><h3>한방 진료 항목 입력</h3><p>침·추나·약침 등 청구할 한방 수가 코드, 횟수, 단가를 입력하거나 CSV로 업로드합니다.</p></div>
-      <div class="l-step"><div class="l-step-num">2</div><h3>규칙 기반 자동 점검</h3><p>한방 수가 고시 단가, 일일·주간 한도, 선별집중심사 조합 규칙 15종을 자동 대조합니다.</p></div>
-      <div class="l-step"><div class="l-step-num">3</div><h3>결과 확인 및 대응</h3><p>항목별 삭감 위험도와 교정 안내를 확인하고, 소견서·사유서를 바로 생성합니다.</p></div>
+      <div class="l-step"><div class="l-step-num">1</div><h3>청구 항목 입력</h3><p>수가 코드·횟수·단가를 직접 입력하거나, EMR에서 내보낸 CSV 파일을 업로드합니다.</p></div>
+      <div class="l-step"><div class="l-step-num">2</div><h3>자동 대조</h3><p>고시 단가, 횟수 한도, 선별집중심사 조합 규칙을 자동으로 대조하여 위험 항목을 식별합니다.</p></div>
+      <div class="l-step"><div class="l-step-num">3</div><h3>결과 확인 · 문서 준비</h3><p>항목별 위험도와 교정 안내를 확인하고, 필요한 소견서·사유서 초안을 바로 생성합니다.</p></div>
     </div>
   </div>
 </section>
@@ -517,32 +566,32 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 </section>
 
 <section class="l-cta reveal">
-  <h2>한방 진료 청구, 보내기 전에 사전점검하세요</h2>
-  <p>추나·약침·첩약의 삭감 위험을 미리 점검하고, 소견서까지 한 번에 준비합니다.</p>
-  <button class="btn btn-lg" onclick="showLogin()">무료로 시작하기</button>
+  <h2>청구 전 사전점검, 지금 시작하세요</h2>
+  <p>삭감 위험을 미리 확인하고, 필요한 문서까지 준비합니다.</p>
+  <button class="btn btn-lg" onclick="showLogin()">사전점검 시작하기</button>
 </section>
 
 <footer class="l-footer">
   <div class="l-footer-inner">
     <div>
       <div class="l-footer-logo">
-        <svg width="24" height="24" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#1B6B5A"/><path d="M16 6L8 11v10l8 5 8-5V11l-8-5zm0 2.5l5.5 3.3v6.4L16 21.5l-5.5-3.3v-6.4L16 8.5z" fill="#fff"/><path d="M14 15l2 2 4-4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg width="22" height="22" viewBox="0 0 100 100"><path fill="#fff" fill-rule="evenodd" d="M 14 31 H 42 V 18 H 57 V 31 H 77 C 85 31 90 36 90 44 V 59 C 90 62 89 64 87 66 L 70 83 C 68 85 65 86 62 86 H 23 C 13 86 9 80 10 72 C 10 68 12 65 16 61 L 42 40 H 14 Z M 34 72 H 61 V 64 C 61 59 64 56 69 56 H 77 V 43 H 60 C 57 48 53 53 48 57 L 34 70 Z"/></svg>
         <span class="svc-name">청구보감</span>
       </div>
       <p>한의원 자동차보험 청구 사전점검 프로그램</p>
       <p style="margin-top:12px;font-size:.75rem">이 프로그램은 삭감 위험을 사전에 점검하는 보조 도구이며,<br>심평원의 공식 심사 결과를 대체하지 않습니다.</p>
     </div>
-    <div><h4>서비스</h4><p><a href="#features">주요 기능</a></p><p><a href="#steps">사용 방법</a></p><p><a href="#faq">자주 묻는 질문</a></p></div>
-    <div><h4>고객지원</h4><p>문의사항은 서비스 내 설정 화면에서<br>문의 양식을 이용해 주세요.</p></div>
+    <div><h4>서비스</h4><p><a href="#values">핵심 가치</a></p><p><a href="#features">기능 소개</a></p><p><a href="#steps">사용 방법</a></p><p><a href="#faq">FAQ</a></p></div>
+    <div><h4>안내</h4><p style="line-height:2">한방 수가·규칙은 시연용 데이터입니다.<br>실제 적용 전 최신 고시 원문 대조가 필요합니다.<br>문의는 서비스 내 설정에서 가능합니다.</p></div>
   </div>
-  <div class="l-footer-bottom">&copy; 2026 <span class="svc-name">청구보감</span>. 한방 수가·규칙은 시연용 데이터이며 최신 고시 원문 대조가 필요합니다.</div>
+  <div class="l-footer-bottom">&copy; 2026 <span class="svc-name">청구보감</span>. 내장 수가·규칙은 시연용 데이터이며, 실제 청구 전 최신 고시 원문을 대조하세요.</div>
 </footer>
 
 <!-- Login Modal -->
 <div id="loginModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);align-items:center;justify-content:center">
   <div class="card card-shadow" style="max-width:420px;width:100%;margin:24px;padding:40px">
     <div style="text-align:center;margin-bottom:28px">
-      <svg width="40" height="40" viewBox="0 0 32 32" fill="none" style="margin:0 auto 12px"><rect width="32" height="32" rx="8" fill="#1B6B5A"/><path d="M16 6L8 11v10l8 5 8-5V11l-8-5zm0 2.5l5.5 3.3v6.4L16 21.5l-5.5-3.3v-6.4L16 8.5z" fill="#fff"/><path d="M14 15l2 2 4-4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg width="40" height="40" viewBox="0 0 100 100" style="margin:0 auto 12px" role="img" aria-label="청구보감"><path fill="#1B64F2" fill-rule="evenodd" d="M 14 31 H 42 V 18 H 57 V 31 H 77 C 85 31 90 36 90 44 V 59 C 90 62 89 64 87 66 L 70 83 C 68 85 65 86 62 86 H 23 C 13 86 9 80 10 72 C 10 68 12 65 16 61 L 42 40 H 14 Z M 34 72 H 61 V 64 C 61 59 64 56 69 56 H 77 V 43 H 60 C 57 48 53 53 48 57 L 34 70 Z"/></svg>
       <h2 style="font-size:1.25rem;font-weight:700" class="svc-name">청구보감</h2>
       <p style="font-size:.875rem;color:var(--muted);margin-top:4px">한의원 자동차보험 청구 사전점검</p>
     </div>
@@ -563,27 +612,26 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 <div class="s-layout">
   <nav class="s-sidebar">
     <div class="s-sidebar-logo">
-      <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="#1B6B5A"/><path d="M16 6L8 11v10l8 5 8-5V11l-8-5zm0 2.5l5.5 3.3v6.4L16 21.5l-5.5-3.3v-6.4L16 8.5z" fill="#fff"/><path d="M14 15l2 2 4-4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg width="24" height="24" viewBox="0 0 100 100" role="img" aria-label="청구보감"><path fill="#fff" fill-rule="evenodd" d="M 14 31 H 42 V 18 H 57 V 31 H 77 C 85 31 90 36 90 44 V 59 C 90 62 89 64 87 66 L 70 83 C 68 85 65 86 62 86 H 23 C 13 86 9 80 10 72 C 10 68 12 65 16 61 L 42 40 H 14 Z M 34 72 H 61 V 64 C 61 59 64 56 69 56 H 77 V 43 H 60 C 57 48 53 53 48 57 L 34 70 Z"/></svg>
       <span class="svc-name">청구보감</span>
     </div>
     <div class="s-nav">
       <div class="s-nav-item active" data-panel="dashboard" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>대시보드</span></div>
-      <div style="padding:12px 16px 4px;font-size:.6875rem;font-weight:700;color:rgba(255,255,255,.35);letter-spacing:.05em">진료 점검</div>
-      <div class="s-nav-item" data-panel="check" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg><span>한방 사전점검</span></div>
-      <div class="s-nav-item" data-panel="translate" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg><span>통보서 분석</span></div>
-      <div class="s-nav-item" data-panel="document" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span>문서 생성</span></div>
-      <div style="padding:12px 16px 4px;font-size:.6875rem;font-weight:700;color:rgba(255,255,255,.35);letter-spacing:.05em;margin-top:4px">조회 · 관리</div>
+      <div class="s-nav-item" data-panel="check" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg><span>AI 사전점검</span></div>
+      <div class="s-nav-item" data-panel="translate" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg><span>통보서 AI 분석</span></div>
+      <div class="s-nav-item" data-panel="document" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/></svg><span>음성 → 문서</span></div>
       <div class="s-nav-item" data-panel="history" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>점검 이력</span></div>
-      <div class="s-nav-item" data-panel="lookup" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>한방 수가 조회</span></div>
-      <div class="s-nav-item" data-panel="records" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg><span>기록부 체크리스트</span></div>
-      <div style="padding:12px 16px 4px;font-size:.6875rem;font-weight:700;color:rgba(255,255,255,.35);letter-spacing:.05em;margin-top:4px">환경 설정</div>
+      <div class="s-nav-item" data-panel="lookup" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>수가 데이터</span></div>
       <div class="s-nav-item" data-panel="settings" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg><span>설정</span></div>
     </div>
     <div class="s-sidebar-footer"><button onclick="doLogout()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>로그아웃</button></div>
   </nav>
 
   <header class="s-header">
-    <h1 id="panelTitle">대시보드</h1>
+    <div class="s-header-left">
+      <h1 id="panelTitle">대시보드</h1>
+      <span class="s-header-desc" id="panelDesc">청구 현황과 주요 기능을 한눈에 확인합니다.</span>
+    </div>
     <div class="s-header-right"><span class="badge badge-blue">시연 모드</span><span class="text-sm text-muted" id="userEmail">demo@clinic.com</span></div>
   </header>
 
@@ -595,36 +643,36 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
         <div class="dash-card"><h4>삭감 위험 항목</h4><div class="dash-val" id="dashIssueCount">0건</div><div class="dash-sub">교정 안내 확인 필요</div></div>
         <div class="dash-card"><h4>학습된 삭감 패턴</h4><div class="dash-val" id="dashRuleCount">0건</div><div class="dash-sub">통보서 분석으로 축적</div></div>
       </div>
-      <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">한방 진료 점검 도구</h3>
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">바로가기</h3>
       <div class="dash-actions">
-        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=check]'))"><div class="dash-action-icon" style="background:var(--pri-light)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg></div><div><h3>한방 사전점검</h3><p>침·추나·약침 등 한방 수가를 입력하여 삭감 위험을 점검합니다.</p></div></div>
-        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=translate]'))"><div class="dash-action-icon" style="background:var(--success-bg)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E7C3A" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><h3>통보서 분석</h3><p>통보서의 조정사유 코드를 번역하고 한방 항목 삭감 패턴을 학습합니다.</p></div></div>
-        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=document]'))"><div class="dash-action-icon" style="background:var(--warning-bg)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B76E00" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div><div><h3>문서 생성</h3><p>8주 초과 소견서, 다종시술 사유서 등 한의원 대응 문서를 생성합니다.</p></div></div>
-        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=records]'))"><div class="dash-action-icon" style="background:var(--danger-bg)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></div><div><h3>기록부 체크리스트</h3><p>추나·약침·첩약 등 선별집중심사 필수 기재 항목을 확인합니다.</p></div></div>
+        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=check]'))"><div class="dash-action-icon" style="background:var(--pri-light)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg></div><div><h3>AI 사전점검</h3><p>AI가 수가·횟수·규칙을 자동 대조하여 삭감 위험을 평가합니다.</p></div></div>
+        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=translate]'))"><div class="dash-action-icon" style="background:var(--pri-light)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><h3>통보서 AI 분석</h3><p>조정사유 코드를 AI가 번역하고 삭감 패턴을 학습합니다.</p></div></div>
+        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=document]'))"><div class="dash-action-icon" style="background:var(--pri-light)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/></svg></div><div><h3>음성 → 문서 작성</h3><p>녹음·전사 → AI가 소견서·사유서 초안을 자동 생성합니다.</p></div></div>
+        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=lookup]'))"><div class="dash-action-icon" style="background:var(--pri-light)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><div><h3>수가 기준 데이터</h3><p>AI 점검에 사용되는 수가 기준 데이터를 조회합니다.</p></div></div>
       </div>
     </div>
 
     <div class="s-panel" id="p-check">
       <div class="demo-banner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>한방 수가 단가·기준은 시연용 데이터입니다. 실제 청구 전 최신 고시 원문을 반드시 대조하세요.</div>
-      <div class="s-panel-intro"><p>침·추나·약침·첩약 등 <strong>한방 진료 항목</strong>을 입력하면, 고시 단가·횟수 한도·선별집중심사 조합 규칙을 자동으로 대조하여 삭감 위험을 미리 확인할 수 있습니다.</p></div>
+      <div class="s-panel-intro"><p>수가 코드·횟수·단가를 입력하면, <strong>AI가 고시 단가·횟수 한도·선별집중심사 조합 규칙을 자동 대조</strong>하여 삭감 위험을 평가합니다. 항목별로 위험 수준과 교정 안내를 제공합니다.</p></div>
       <div class="check-layout">
         <div class="check-form card card-shadow">
-          <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">한방 진료 항목 입력</h3>
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">청구 항목 입력</h3>
           <div class="form-group mb-4"><label class="form-label">주상병 진단코드</label><input type="text" class="form-input" id="inDx" placeholder="S13.4 (경추의 염좌 및 긴장)" oninput="onDxInput(this.value)"></div>
           <div class="form-group mb-4"><label class="form-label">사고일 ~ 청구 예정일</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="date" class="form-input" id="inAccDate"><input type="date" class="form-input" id="inClaimDate"></div></div>
           <div class="form-group mb-4"><label class="form-label">입원 여부</label><select class="form-input" id="inAdmit"><option value="N">외래</option><option value="Y">입원</option></select></div>
           <div class="form-group mb-4"><label class="form-label">주상병 기반 추천 진료</label><div id="diagMatchResult" style="display:none;padding:12px;background:var(--pri-50);border:1px solid var(--pri-light);border-radius:var(--radius-sm);margin-bottom:8px"></div><button type="button" class="btn btn-sec btn-sm mb-4" onclick="matchDiagnosis()" id="btnMatchDx" style="display:none">상병 기반 추천 진료법 조회</button></div>
-          <div class="form-group mb-4"><label class="form-label">한방 수가 항목 (한 줄에 하나: 코드,횟수,단가)</label><textarea class="form-input font-mono" id="inItems" rows="8" placeholder="40001,12,4400&#10;40030,8,53300&#10;40040,8,20000&#10;40070,12,4600"></textarea></div>
+          <div class="form-group mb-4"><label class="form-label">수가 항목 (한 줄에 하나: 코드,횟수,단가)</label><textarea class="form-input font-mono" id="inItems" rows="8" placeholder="40001,12,4400&#10;40030,8,53300&#10;40040,8,20000&#10;40070,12,4600"></textarea></div>
           <div class="csv-upload-area mb-4" id="csvArea" onclick="document.getElementById('csvFile').click()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><div class="text-sm text-muted">CSV 파일을 드래그하거나 클릭하여 업로드</div><input type="file" id="csvFile" accept=".csv" style="display:none" onchange="handleCSV(this)"></div>
-          <button class="btn btn-pri w-full" onclick="runCheck()">사전 점검 실행</button>
+          <button class="btn btn-pri w-full" onclick="runCheck()">AI 사전점검 실행</button>
         </div>
-        <div id="checkResults"><div style="padding:48px;text-align:center;color:var(--muted)"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--border)" stroke-width="1.5" style="margin:0 auto 16px"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg><p>한방 진료 항목을 입력하고 <strong>사전 점검 실행</strong>을 클릭하세요.</p><p class="text-sm mt-4">CSV 파일 업로드도 지원합니다.</p></div></div>
+        <div id="checkResults"><div style="padding:48px;text-align:center;color:var(--muted)"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--border)" stroke-width="1.5" style="margin:0 auto 16px"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg><p>청구 항목을 입력하고 <strong>AI 사전점검 실행</strong>을 클릭하세요.</p><p class="text-sm mt-4">AI가 수가 단가·횟수 한도·조합 규칙을 자동 대조합니다.</p></div></div>
       </div>
     </div>
 
     <div class="s-panel" id="p-translate">
       <div class="demo-banner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>통보서 분석 결과는 참고용이며, 정확한 조정사유는 심평원 원본 통보서를 확인하세요.</div>
-      <div class="s-panel-intro"><p>심사 결과 통보서의 <strong>조정사유 코드</strong>를 번역하고, 한방 항목별 삭감 패턴을 학습합니다. 이미지 업로드 시 OCR로 코드를 자동 인식합니다.</p></div>
+      <div class="s-panel-intro"><p>심사 결과 통보서를 업로드하면 <strong>AI가 조정사유 코드를 자동 번역</strong>하고 삭감 패턴을 학습합니다. 이미지 업로드 시 OCR로 코드를 자동 인식합니다.</p></div>
       <div class="ocr-layout">
         <div>
           <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">심사 결과 통보서 업로드</h3>
@@ -640,15 +688,22 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
     </div>
 
     <div class="s-panel" id="p-document">
-      <div class="s-panel-intro"><p>한의원 자동차보험 청구에 필요한 <strong>소견서·사유서 초안</strong>을 자동 생성합니다. 반드시 한의사가 내용을 확인·수정한 후 사용하세요.</p></div>
+      <div class="s-panel-intro"><p>진료 내용을 <strong>음성으로 녹음</strong>하면, AI가 전사(Transcription)하고 문서 초안을 자동 생성합니다. 반드시 한의사가 내용을 확인·수정한 후 사용하세요.</p></div>
+      <div class="voice-recorder" id="voiceRecorder">
+        <button class="rec-btn" id="recBtn" onclick="toggleRecording()"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" id="recIcon"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+        <div class="voice-status" id="recStatus">녹음 버튼을 눌러 진료 내용을 말씀하세요</div>
+        <div class="voice-hint" id="recHint">환자 증상, 치료 내용, 경과를 자유롭게 말씀하시면 AI가 문서를 작성합니다</div>
+        <div class="voice-hint" id="recTimer" style="display:none;font-size:1.25rem;font-weight:700;color:var(--danger);margin-top:8px">00:00</div>
+        <div class="transcript-box" id="transcriptBox"></div>
+      </div>
       <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">문서 템플릿 선택</h3>
       <div class="doc-templates">
         <div class="doc-tpl" onclick="selectDocTpl(this,'week8')"><h3>8주 초과 소견서</h3><p>치료 56일 초과 시 필요한 소견서 초안</p></div>
         <div class="doc-tpl" onclick="selectDocTpl(this,'multi')"><h3>다종시술 사유서</h3><p>3개 이상 시술 유형 동시 청구 시 사유서</p></div>
         <div class="doc-tpl" onclick="selectDocTpl(this,'chuna')"><h3>복잡추나 소견서</h3><p>복잡추나 시술 사유 소견서 초안</p></div>
       </div>
-      <div id="docForm" style="display:none"><div class="card card-shadow" style="margin-bottom:20px"><h3 style="font-size:1rem;font-weight:700;margin-bottom:16px" id="docFormTitle">문서 정보 입력</h3><div id="docFormFields"></div><button class="btn btn-pri mt-4" onclick="generateDoc()">문서 생성</button></div></div>
-      <div id="docOutput" style="display:none"><div class="flex justify-between items-center mb-4"><h3 style="font-size:1rem;font-weight:700">생성된 문서 초안</h3><button class="btn btn-sec btn-sm" onclick="copyDoc()">복사</button></div><div class="doc-output" id="docText"></div><p class="text-sm text-muted mt-4">※ 이 문서는 자동 생성된 초안이며, 반드시 의료인이 내용을 확인·수정한 후 사용해야 합니다.</p></div>
+      <div id="docForm" style="display:none"><div class="card card-shadow" style="margin-bottom:20px"><h3 style="font-size:1rem;font-weight:700;margin-bottom:16px" id="docFormTitle">문서 정보 입력</h3><div id="docFormFields"></div><button class="btn btn-pri mt-4" onclick="generateDoc()">AI 초안 생성</button></div></div>
+      <div id="docOutput" style="display:none"><div class="flex justify-between items-center mb-4"><h3 style="font-size:1rem;font-weight:700">AI 생성 문서 초안</h3><button class="btn btn-sec btn-sm" onclick="copyDoc()">복사</button></div><div class="doc-output" id="docText"></div><p class="text-sm text-muted mt-4">※ 이 문서는 AI가 자동 생성한 초안이며, 반드시 의료인이 내용을 확인·수정한 후 사용해야 합니다.</p></div>
     </div>
 
     <div class="s-panel" id="p-history">
@@ -658,17 +713,24 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
     </div>
 
     <div class="s-panel" id="p-lookup">
-      <div class="demo-banner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>아래 한방 수가·기준은 시연용 데이터입니다. 실제 적용 전 최신 고시 원문을 대조하세요.</div>
-      <div class="lookup-search"><input type="text" class="form-input" id="lookupQ" placeholder="한방 수가 코드 또는 항목명 검색" oninput="searchFee()"><button class="btn btn-pri btn-sm" onclick="searchFee()">검색</button></div>
-      <div class="lookup-grid" id="lookupGrid"></div>
+      <div class="s-panel-intro"><p>아래 데이터는 <strong>AI 사전점검에서 자동으로 참조</strong>하는 수가 기준입니다. 직접 조회할 필요 없이 사전점검 시 AI가 자동 대조합니다.</p></div>
+      <div class="demo-banner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>시연용 데이터입니다. 실제 적용 전 최신 고시 원문을 대조하세요.</div>
+      <div style="display:flex;gap:8px;margin-bottom:20px">
+        <button class="checklist-cat active" onclick="showLookupTab('fee',this)">수가 조회</button>
+        <button class="checklist-cat" onclick="showLookupTab('checklist',this)">기록부 체크리스트</button>
+      </div>
+      <div id="lookupTabFee">
+        <div class="lookup-search"><input type="text" class="form-input" id="lookupQ" placeholder="수가 코드 또는 항목명 검색" oninput="searchFee()"><button class="btn btn-pri btn-sm" onclick="searchFee()">검색</button></div>
+        <div class="lookup-grid" id="lookupGrid"></div>
+      </div>
+      <div id="lookupTabChecklist" style="display:none">
+        <p class="text-sm text-muted mb-4">선별집중심사 시 진료기록부에 기재해야 할 필수 항목을 확인합니다.</p>
+        <div class="checklist-cats" id="checklistCats"></div>
+        <div class="checklist-items" id="checklistItems"></div>
+      </div>
     </div>
 
-    <div class="s-panel" id="p-records">
-      <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">진료기록부 체크리스트</h3>
-      <p class="text-sm text-muted mb-4">추나·약침·첩약·도인운동 선별집중심사 시 한방 진료기록부에 기재해야 할 필수 항목을 확인합니다.</p>
-      <div class="checklist-cats" id="checklistCats"></div>
-      <div class="checklist-items" id="checklistItems"></div>
-    </div>
+    <div class="s-panel" id="p-records" style="display:none"></div>
 
     <div class="s-panel" id="p-settings">
       <div class="card card-shadow" style="max-width:640px">
@@ -851,8 +913,9 @@ async function enterService(email){document.getElementById('userEmail').textCont
 async function doLogout(){if(sb&&sbUser){try{await sb.auth.signOut()}catch(e){}}sbUser=null;document.getElementById('service').style.display='none';document.getElementById('landing').style.display='block';window.scrollTo(0,0)}
 function updateConnectionUI(){const el=document.getElementById('sbConnStatus');if(!el)return;if(sbConnected()&&sbUser){el.innerHTML='<span class="badge badge-green">연동됨</span> <span class="text-sm text-muted">'+sbUser.email+'</span>'}else if(sbConnected()){el.innerHTML='<span class="badge badge-yellow">연결됨 (로그인 필요)</span>'}else{el.innerHTML='<span class="badge badge-red">미연동</span>'}}
 
-const panelTitles={dashboard:'대시보드',check:'한방 사전점검',translate:'통보서 분석',document:'문서 생성',history:'점검 이력',lookup:'한방 수가 조회',records:'기록부 체크리스트',settings:'설정'};
-function switchPanel(el){const p=el.dataset?el.dataset.panel:el.getAttribute('data-panel');if(!p)return;document.querySelectorAll('.s-nav-item').forEach(n=>n.classList.remove('active'));document.querySelector(`.s-nav-item[data-panel="${p}"]`).classList.add('active');document.querySelectorAll('.s-panel').forEach(x=>x.classList.remove('active'));document.getElementById('p-'+p).classList.add('active');document.getElementById('panelTitle').textContent=panelTitles[p]||'';if(p==='history')renderHistory();if(p==='lookup')searchFee();if(p==='records')initChecklist();if(p==='dashboard')updateDashboard()}
+const panelTitles={dashboard:'대시보드',check:'AI 사전점검',translate:'통보서 AI 분석',document:'음성 → 문서 작성',history:'점검 이력',lookup:'수가 데이터',records:'기록부 체크리스트',settings:'설정'};
+const panelDescs={dashboard:'청구 현황과 주요 기능을 한눈에 확인합니다.',check:'AI가 수가·횟수·조합 규칙을 자동 대조하여 삭감 위험을 평가합니다.',translate:'통보서 조정사유 코드를 AI가 분석하고 삭감 패턴을 학습합니다.',document:'음성 녹음 → 전사 → AI 초안 생성으로 문서를 작성합니다.',history:'저장된 점검 이력을 조회하고 관리합니다.',lookup:'AI 점검에 사용되는 수가 기준 데이터를 확인합니다.',records:'기록부 체크리스트',settings:'연동 설정 및 데이터를 관리합니다.'};
+function switchPanel(el){const p=el.dataset?el.dataset.panel:el.getAttribute('data-panel');if(!p)return;document.querySelectorAll('.s-nav-item').forEach(n=>n.classList.remove('active'));document.querySelector(`.s-nav-item[data-panel="${p}"]`).classList.add('active');document.querySelectorAll('.s-panel').forEach(x=>x.classList.remove('active'));document.getElementById('p-'+p).classList.add('active');document.getElementById('panelTitle').textContent=panelTitles[p]||'';const descEl=document.getElementById('panelDesc');if(descEl)descEl.textContent=panelDescs[p]||'';if(p==='history')renderHistory();if(p==='lookup')searchFee();if(p==='records')initChecklist();if(p==='dashboard')updateDashboard()}
 function toggleFaq(btn){const a=btn.nextElementSibling,o=a.classList.contains('open');document.querySelectorAll('.l-faq-q').forEach(q=>q.classList.remove('open'));document.querySelectorAll('.l-faq-a').forEach(x=>x.classList.remove('open'));if(!o){btn.classList.add('open');a.classList.add('open')}}
 function updateDashboard(){const h=ls(HIST_KEY)||[],r=ls(RULES_KEY)||[],m=new Date().toISOString().slice(0,7),mh=h.filter(x=>x.date&&x.date.startsWith(m)),ti=mh.reduce((s,x)=>s+(x.issueCount||0),0);document.getElementById('dashCheckCount').textContent=mh.length+'건';document.getElementById('dashIssueCount').textContent=ti+'건';document.getElementById('dashRuleCount').textContent=r.length+'건'}
 
@@ -915,6 +978,50 @@ function renderTranslateResults(codes){const el=document.getElementById('transla
 function saveAsRule(){if(!lastTranslateResults||!lastTranslateResults.length)return;if(!appSettings.saveRules){alert('학습 규칙 저장이 꺼져 있습니다.');return}const c=prompt('관련 수가 코드 (쉼표 구분):');if(!c)return;const cl=c.split(/[,\s]+/).filter(x=>x);const rules=ls(RULES_KEY)||[];for(const adj of lastTranslateResults){const a=ADJ_CODES[adj];if(!a)continue;const rule={adjCode:adj,codes:cl,fix:a.fix,date:new Date().toISOString()};rules.push(rule);if(sbConnected()&&sbUser)sbSaveLearnedRule(rule)}ls(RULES_KEY,rules);alert('학습 규칙이 저장되었습니다.')}
 
 let selectedTpl=null;
+let mediaRecorder=null,audioChunks=[],recInterval=null,recSeconds=0;
+function toggleRecording(){
+  if(mediaRecorder&&mediaRecorder.state==='recording'){stopRecording();return}
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){alert('이 브라우저는 음성 녹음을 지원하지 않습니다.');return}
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+    mediaRecorder=new MediaRecorder(stream);audioChunks=[];recSeconds=0;
+    mediaRecorder.ondataavailable=e=>{if(e.data.size>0)audioChunks.push(e.data)};
+    mediaRecorder.onstop=()=>{stream.getTracks().forEach(t=>t.stop());processRecording()};
+    mediaRecorder.start();
+    document.getElementById('voiceRecorder').classList.add('recording');
+    document.getElementById('recBtn').classList.add('recording');
+    document.getElementById('recIcon').innerHTML='<rect x="6" y="6" width="12" height="12" rx="1" fill="#fff"/>';
+    document.getElementById('recStatus').textContent='녹음 중... 완료되면 버튼을 누르세요';
+    document.getElementById('recHint').style.display='none';
+    const timer=document.getElementById('recTimer');timer.style.display='block';
+    recInterval=setInterval(()=>{recSeconds++;const m=String(Math.floor(recSeconds/60)).padStart(2,'0'),s=String(recSeconds%60).padStart(2,'0');timer.textContent=m+':'+s},1000)
+  }).catch(e=>{alert('마이크 접근 권한이 필요합니다: '+e.message)})
+}
+function stopRecording(){
+  if(mediaRecorder&&mediaRecorder.state==='recording')mediaRecorder.stop();
+  clearInterval(recInterval);
+  document.getElementById('voiceRecorder').classList.remove('recording');
+  document.getElementById('recBtn').classList.remove('recording');
+  document.getElementById('recIcon').innerHTML='<path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>';
+  document.getElementById('recStatus').textContent='AI가 음성을 전사하고 있습니다...';
+  document.getElementById('recTimer').style.display='none'
+}
+function processRecording(){
+  setTimeout(()=>{
+    const demoTranscript='환자 김OO, 경추 염좌 S13.4 진단.\n사고일 이후 8주 경과, 경추부 통증 VAS 6점, 두통 및 견비통 호소.\n침 치료 12회, 추나요법 8회, 약침 8회 시행.\n치료 전 VAS 8에서 현재 6으로 개선 중이나 지속 치료 필요.\n경추 굴곡 ROM 30도에서 40도로 호전 추세.\n복잡추나 적용: 다분절 관절 가동범위 제한으로 단순추나 불충분.';
+    const box=document.getElementById('transcriptBox');
+    box.textContent=demoTranscript;box.classList.add('has-text');
+    document.getElementById('recStatus').textContent='전사 완료 — 아래 템플릿을 선택하면 AI가 초안을 생성합니다';
+    document.getElementById('recHint').style.display='block';
+    document.getElementById('recHint').textContent='※ 시연 모드: 실제 STT API 연동 시 녹음된 음성이 전사됩니다';
+    autoFillFromTranscript(demoTranscript)
+  },1500)
+}
+function autoFillFromTranscript(text){
+  const dxMatch=text.match(/S\d+\.\d+/);
+  if(dxMatch){const dxInput=document.getElementById('docDx');if(dxInput)dxInput.value=dxMatch[0]+' (경추의 염좌 및 긴장)'}
+  const vasMatch=text.match(/VAS\s*(\d+)\s*에서.*?(\d+)/);
+  if(vasMatch){const symInput=document.getElementById('docSymptoms');if(symInput)symInput.value='경추부 통증(VAS '+vasMatch[2]+'), 두통, 견비통'}
+}
 function selectDocTpl(el,tpl){document.querySelectorAll('.doc-tpl').forEach(t=>t.classList.remove('selected'));el.classList.add('selected');selectedTpl=tpl;showDocForm(tpl)}
 function showDocForm(tpl){const form=document.getElementById('docForm'),title=document.getElementById('docFormTitle'),fields=document.getElementById('docFormFields');form.style.display='block';document.getElementById('docOutput').style.display='none';if(tpl==='week8'){title.textContent='8주 초과 소견서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">사고일</label><input type="date" class="form-input" id="docAccDate"></div><div class="form-group mb-4"><label class="form-label">현재 주요 증상</label><textarea class="form-input" id="docSymptoms" placeholder="경추부 통증(VAS 6), 두통, 견비통"></textarea></div><div class="form-group mb-4"><label class="form-label">치료 경과 요약</label><textarea class="form-input" id="docProgress" placeholder="8주간 침, 추나요법 시행. VAS 8→6으로 개선 중"></textarea></div><div class="form-group mb-4"><label class="form-label">호전도 평가</label><textarea class="form-input" id="docEval" placeholder="VAS: 초진 8 → 현재 6, ROM: 굴곡 30° → 40°"></textarea></div>'}else if(tpl==='multi'){title.textContent='다종시술 사유서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">시행 시술 종류</label><textarea class="form-input" id="docTreatments" placeholder="침, 추나요법, 약침"></textarea></div><div class="form-group mb-4"><label class="form-label">각 시술의 필요성</label><textarea class="form-input" id="docReasons" rows="4" placeholder="침: 경추부 근육 이완&#10;추나: 관절 가동범위 회복&#10;약침: 국소 염증 완화"></textarea></div>'}else if(tpl==='chuna'){title.textContent='복잡추나 소견서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">단순추나로 불충분한 사유</label><textarea class="form-input" id="docChunaReason" placeholder="다분절 관절 가동범위 제한, 복합 근골격 병변"></textarea></div><div class="form-group mb-4"><label class="form-label">적용 기법</label><textarea class="form-input" id="docChunaTech" placeholder="HVLA, 근막이완술, 관절가동술"></textarea></div><div class="form-group mb-4"><label class="form-label">ROM 소견</label><textarea class="form-input" id="docROM" placeholder="경추 굴곡 30°(정상 45°), 회전 40°(정상 60°)"></textarea></div>'}}
 function generateDoc(){if(!selectedTpl)return;let t='';const dx=(document.getElementById('docDx')||{}).value||'(미입력)';const D=new Date().toLocaleDateString('ko-KR');if(selectedTpl==='week8'){const acc=(document.getElementById('docAccDate')||{}).value||'(미입력)',sym=(document.getElementById('docSymptoms')||{}).value||'(미입력)',prog=(document.getElementById('docProgress')||{}).value||'(미입력)',ev=(document.getElementById('docEval')||{}).value||'(미입력)';t=`소  견  서\n\n1. 진단명: ${dx}\n2. 사고일: ${acc}\n\n3. 현재 주요 증상\n${sym}\n\n4. 치료 경과 요약\n${prog}\n\n5. 호전도 평가\n${ev}\n\n6. 향후 치료 계획\n상기 환자는 사고일로부터 8주가 경과하였으나, 지속적인 증상이 남아 있어 추가 치료가 필요한 상태입니다.\n객관적 평가 지표상 호전이 확인되고 있으며, 치료 중단 시 증상 악화가 우려되어 지속 치료를 계획하고 있습니다.\n\n위와 같이 소견합니다.\n\n작성일: ${D}\n의료기관명: (기관명)\n의 사 명: (의사명) (서명)\n\n※ 이 문서는 자동 생성된 초안입니다. 반드시 의료인이 확인·수정 후 사용하세요.`}else if(selectedTpl==='multi'){const tr=(document.getElementById('docTreatments')||{}).value||'(미입력)',re=(document.getElementById('docReasons')||{}).value||'(미입력)';t=`다종시술 사유서\n\n1. 진단명: ${dx}\n\n2. 시행 시술\n${tr}\n\n3. 각 시술의 의학적 필요성\n${re}\n\n4. 종합 치료 계획\n상기 환자의 증상 및 상태를 고려하여 위 시술을 병행하는 것이 치료 효과를 높이기 위해 필요합니다.\n\n위와 같이 사유서를 제출합니다.\n\n작성일: ${D}\n의료기관명: (기관명)\n의 사 명: (의사명) (서명)\n\n※ 이 문서는 자동 생성된 초안입니다. 반드시 의료인이 확인·수정 후 사용하세요.`}else if(selectedTpl==='chuna'){const re=(document.getElementById('docChunaReason')||{}).value||'(미입력)',te=(document.getElementById('docChunaTech')||{}).value||'(미입력)',ro=(document.getElementById('docROM')||{}).value||'(미입력)';t=`복잡추나 시행 소견서\n\n1. 진단명: ${dx}\n\n2. 복잡추나 시행 사유\n${re}\n\n3. 적용 기법\n${te}\n\n4. ROM 소견\n${ro}\n\n5. 치료 경과 및 계획\n상기 환자의 근골격계 병변은 복합적 양상으로, 단순추나만으로는 충분한 가동범위 회복이 어려운 상태입니다.\n\n위와 같이 소견합니다.\n\n작성일: ${D}\n의료기관명: (기관명)\n의 사 명: (의사명) (서명)\n\n※ 이 문서는 자동 생성된 초안입니다. 반드시 의료인이 확인·수정 후 사용하세요.`}document.getElementById('docOutput').style.display='block';document.getElementById('docText').textContent=t}
@@ -926,6 +1033,7 @@ function clearRules(){if(!confirm('학습 규칙을 모두 삭제하시겠습니
 function clearAll(){if(!confirm('모든 데이터를 삭제하시겠습니까?'))return;ls(HIST_KEY,null);ls(RULES_KEY,null);ls(SETTINGS_KEY,null);updateDashboard();alert('삭제되었습니다.')}
 function searchFee(){const q=(document.getElementById('lookupQ').value||'').trim().toLowerCase(),g=document.getElementById('lookupGrid'),r=q?FEE_DB.filter(f=>f.code.toLowerCase().includes(q)||f.name.toLowerCase().includes(q)||f.cat.toLowerCase().includes(q)):FEE_DB;g.innerHTML=r.map(f=>`<div class="lookup-card"><div class="code">${f.code}${f.ssi?' · <span style="color:var(--warning)">선별집중심사</span>':''}</div><div class="name">${f.name}</div><div class="meta">카테고리: ${f.cat} · 시연용 단가: ${f.price.toLocaleString()}원${f.daily?' · 일 '+f.daily+'회':''}${f.weekly?' · 주 '+f.weekly+'회':''}</div></div>`).join('')||'<div style="padding:24px;text-align:center;color:var(--muted)">검색 결과가 없습니다.</div>'}
 
+function showLookupTab(tab,btn){document.getElementById('lookupTabFee').style.display=tab==='fee'?'':'none';document.getElementById('lookupTabChecklist').style.display=tab==='checklist'?'':'none';btn.parentElement.querySelectorAll('.checklist-cat').forEach(b=>b.classList.remove('active'));btn.classList.add('active');if(tab==='checklist')initChecklist();if(tab==='fee')searchFee()}
 let activeChecklistCat='공통';
 function initChecklist(){document.getElementById('checklistCats').innerHTML=Object.keys(CHECKLIST).map(c=>`<div class="checklist-cat ${c===activeChecklistCat?'active':''}" onclick="setChecklistCat('${c}')">${c}</div>`).join('');renderChecklist()}
 function setChecklistCat(c){activeChecklistCat=c;document.querySelectorAll('.checklist-cat').forEach(el=>el.classList.toggle('active',el.textContent===c));renderChecklist()}
