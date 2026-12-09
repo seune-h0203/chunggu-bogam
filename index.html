@@ -635,20 +635,35 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 
 <!-- Login Modal -->
 <div id="loginModal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);align-items:center;justify-content:center">
-  <div class="card card-shadow" style="max-width:420px;width:100%;margin:24px;padding:40px">
+  <div class="card card-shadow" style="max-width:440px;width:100%;margin:24px;padding:40px">
     <div style="text-align:center;margin-bottom:28px">
       <svg width="40" height="40" viewBox="0 0 100 100" style="margin:0 auto 12px" role="img" aria-label="청구보감"><path fill="#1B64F2" fill-rule="evenodd" d="M 14 31 H 42 V 18 H 57 V 31 H 77 C 85 31 90 36 90 44 V 59 C 90 62 89 64 87 66 L 70 83 C 68 85 65 86 62 86 H 23 C 13 86 9 80 10 72 C 10 68 12 65 16 61 L 42 40 H 14 Z M 34 72 H 61 V 64 C 61 59 64 56 69 56 H 77 V 43 H 60 C 57 48 53 53 48 57 L 34 70 Z"/></svg>
       <h2 style="font-size:1.25rem;font-weight:700" class="svc-name">청구보감</h2>
       <p style="font-size:.875rem;color:var(--muted);margin-top:4px">한의원 자동차보험 청구 사전점검</p>
     </div>
     <div id="loginStatus" style="display:none;padding:10px;border-radius:var(--radius-xs);margin-bottom:12px;font-size:.8125rem"></div>
-    <div class="form-group mb-4"><label class="form-label">이메일</label><input type="email" class="form-input" id="loginEmail" placeholder="clinic@example.com"></div>
-    <div class="form-group mb-4"><label class="form-label">비밀번호</label><input type="password" class="form-input" id="loginPw" placeholder="비밀번호를 입력하세요"></div>
-    <div id="loginModeInfo" style="font-size:.75rem;color:var(--muted);margin-bottom:16px"></div>
-    <button class="btn btn-pri w-full" onclick="doLogin()" style="margin-bottom:8px" id="btnLogin">로그인</button>
-    <button class="btn btn-sec w-full" onclick="doSignup()" style="margin-bottom:8px;display:none" id="btnSignup">회원가입</button>
-    <button class="btn btn-ghost w-full" onclick="doDemo()" id="btnDemo" style="margin-bottom:8px">시연 모드로 체험</button>
-    <button class="btn btn-ghost w-full" onclick="closeLogin()">취소</button>
+    <div id="loginTabBar" style="display:flex;gap:0;margin-bottom:20px;border-bottom:1px solid var(--border)">
+      <button class="btn btn-ghost" id="loginTabAuth" onclick="switchLoginTab('auth')" style="flex:1;border-radius:0;border-bottom:2px solid var(--pri);font-weight:600;padding:8px">로그인 / 회원가입</button>
+      <button class="btn btn-ghost" id="loginTabSetup" onclick="switchLoginTab('setup')" style="flex:1;border-radius:0;border-bottom:2px solid transparent;padding:8px">서버 설정</button>
+    </div>
+    <div id="loginAuthPane">
+      <div class="form-group mb-4"><label class="form-label">이메일</label><input type="email" class="form-input" id="loginEmail" placeholder="clinic@example.com"></div>
+      <div class="form-group mb-4"><label class="form-label">비밀번호</label><input type="password" class="form-input" id="loginPw" placeholder="비밀번호를 입력하세요"></div>
+      <div id="loginModeInfo" style="font-size:.75rem;color:var(--muted);margin-bottom:16px"></div>
+      <button class="btn btn-pri w-full" onclick="doLogin()" style="margin-bottom:8px" id="btnLogin">로그인</button>
+      <button class="btn btn-sec w-full" onclick="doSignup()" style="margin-bottom:8px" id="btnSignup">회원가입</button>
+      <div style="display:flex;align-items:center;gap:12px;margin:12px 0"><hr style="flex:1;border:none;border-top:1px solid var(--border)"><span style="font-size:.75rem;color:var(--muted)">또는</span><hr style="flex:1;border:none;border-top:1px solid var(--border)"></div>
+      <button class="btn btn-ghost w-full" onclick="doDemo()" id="btnDemo" style="margin-bottom:8px">시연 모드로 체험</button>
+    </div>
+    <div id="loginSetupPane" style="display:none">
+      <p class="text-sm text-muted" style="margin-bottom:16px">Supabase 프로젝트의 URL과 Anon Key를 입력하면 데이터가 클라우드에 저장됩니다. 미설정 시 시연 모드(브라우저 저장)로 동작합니다.</p>
+      <div class="form-group mb-4"><label class="form-label">Supabase Project URL</label><input type="url" class="form-input" id="loginSbUrl" placeholder="https://your-project.supabase.co"></div>
+      <div class="form-group mb-4"><label class="form-label">Supabase Anon Key</label><input type="text" class="form-input font-mono" id="loginSbKey" placeholder="eyJhbGciOiJIUzI1NiIs..." style="font-size:.75rem"></div>
+      <div id="loginSbStatus" style="display:none;padding:10px;border-radius:var(--radius-xs);margin-bottom:12px;font-size:.8125rem"></div>
+      <button class="btn btn-pri w-full" onclick="saveLoginSbConfig()" style="margin-bottom:8px">설정 저장</button>
+      <button class="btn btn-ghost w-full" onclick="clearLoginSbConfig()">설정 초기화</button>
+    </div>
+    <button class="btn btn-ghost w-full" onclick="closeLogin()" style="margin-top:8px">취소</button>
   </div>
 </div>
 </div>
@@ -914,7 +929,7 @@ async function sbFetchAdjCodes(){
 }
 async function sbSaveCheckResult(result){
   if(!sb||!sbUser)return;
-  try{await sb.from('check_results').insert({user_id:sbUser.id,diagnosis:result.dx,diagnosis_name:result.dxName||null,accident_date:result.accDate||null,claim_date:result.clmDate||null,is_admitted:result.isAdmit,items:result.items,issues:result.issues,issue_count:result.issueCount,total_amount:result.totalAmount||0,risk_score:result.riskScore||0})}catch(e){console.warn('check_results save failed:',e.message)}
+  try{await sb.from('check_results').insert({user_id:sbUser.id,clinic_id:sbUser.id,diagnosis:result.dx,diagnosis_name:result.dxName||null,accident_date:result.accDate||null,claim_date:result.clmDate||null,is_admitted:result.isAdmit,items:result.items,issues:result.issues,issue_count:result.issueCount,total_amount:result.totalAmount||0,risk_score:result.riskScore||0,insurer:result.insurer||null,body_parts:result.bodyParts||null,patient_chart:result.patientChart||null})}catch(e){console.warn('check_results save failed:',e.message)}
 }
 async function sbSaveLearnedRule(rule){
   if(!sb||!sbUser)return;
@@ -1020,7 +1035,6 @@ const COMBO_RULES=[
 
 const CHECKLIST={'공통':['환자 성별·연령','주소(Chief Complaint)','현병력(Present Illness)','과거력(Past History)','이학적 검사 소견','진단명 및 진단 근거','치료 계획','치료 내용(부위, 방법, 시간)','경과 기록'],'추나':['추나 적응증(관절 가동범위 제한 등)','추나 기법(HVLA, 근막이완 등) 명시','시행 부위 기재','시행 전후 소견(ROM 등)','단순/복잡 판단 근거','치료 반응 기록'],'약침':['약침 적응증','주입 부위 기재','사용 약제명 및 용량','시행 횟수(주 3회 한도 확인)','이상반응 관찰 기록'],'첩약':['변증(辨證) 기재','처방명 및 구성 약재','처방 일수 및 사유','복약 지도 내용','처방 변경 시 사유 기재'],'다종시술':['각 시술의 개별 적응증 기재','동시 시행의 의학적 필요성 기재','치료 계획 내 각 시술의 역할 기재'],'8주초과':['치료 경과 요약','호전도 평가(VAS, ROM 등 객관적 지표)','치료 지속의 의학적 필요성','향후 치료 계획','외래/입원 전환 검토 소견'],'입원':['입원의 의학적 필요성','외래 치료 불가 사유','일일 치료 내용 기재','퇴원 계획','입원 경과 기록(주 1회 이상)']};
 
-const PATIENTS_KEY='cb_patients';
 const BODY_PARTS=[
   {id:'cervical',label:'경추'},
   {id:'thoracic',label:'흉추'},
@@ -1056,13 +1070,65 @@ function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k))
 function loadSettings(){const s=ls(SETTINGS_KEY);if(s)appSettings={...appSettings,...s};const h=document.getElementById('togHistory'),r=document.getElementById('togRules');if(h)h.classList.toggle('on',appSettings.saveHistory);if(r)r.classList.toggle('on',appSettings.saveRules)}
 function toggleSetting(el,key){appSettings[key]=!appSettings[key];el.classList.toggle('on',appSettings[key]);ls(SETTINGS_KEY,appSettings)}
 
-function showLogin(){document.getElementById('loginModal').style.display='flex';const st=document.getElementById('loginStatus');st.style.display='none';if(sbConnected()){document.getElementById('loginModeInfo').textContent='Supabase 연동됨 — 실제 계정으로 로그인합니다.';document.getElementById('btnSignup').style.display='';document.getElementById('btnDemo').style.display='none'}else{document.getElementById('loginModeInfo').textContent='※ Supabase 미설정 — 시연 모드로 동작합니다. 설정에서 연동할 수 있습니다.';document.getElementById('btnSignup').style.display='none';document.getElementById('btnDemo').style.display=''}}
+function showLogin(){
+  document.getElementById('loginModal').style.display='flex';
+  document.getElementById('loginStatus').style.display='none';
+  switchLoginTab('auth');
+  const cfg=getSbConfig();
+  if(cfg){document.getElementById('loginSbUrl').value=cfg.url||'';document.getElementById('loginSbKey').value=cfg.key||''}
+  updateLoginModeInfo();
+}
+function updateLoginModeInfo(){
+  if(sbConnected()){
+    document.getElementById('loginModeInfo').innerHTML='<span class="badge badge-green" style="font-size:.6875rem">DB 연동됨</span> 계정으로 로그인하면 데이터가 클라우드에 저장됩니다.';
+  }else{
+    document.getElementById('loginModeInfo').innerHTML='<span class="badge badge-yellow" style="font-size:.6875rem">시연 모드</span> 서버 설정 탭에서 Supabase를 연동하면 클라우드 저장이 가능합니다.';
+  }
+}
+function switchLoginTab(tab){
+  document.getElementById('loginAuthPane').style.display=tab==='auth'?'':'none';
+  document.getElementById('loginSetupPane').style.display=tab==='setup'?'':'none';
+  document.getElementById('loginTabAuth').style.borderBottomColor=tab==='auth'?'var(--pri)':'transparent';
+  document.getElementById('loginTabAuth').style.fontWeight=tab==='auth'?'600':'400';
+  document.getElementById('loginTabSetup').style.borderBottomColor=tab==='setup'?'var(--pri)':'transparent';
+  document.getElementById('loginTabSetup').style.fontWeight=tab==='setup'?'600':'400';
+}
+function saveLoginSbConfig(){
+  const url=document.getElementById('loginSbUrl').value.trim(),key=document.getElementById('loginSbKey').value.trim();
+  const st=document.getElementById('loginSbStatus');
+  if(!url||!key){st.style.display='block';st.style.background='var(--danger-bg)';st.style.color='var(--danger)';st.textContent='URL과 Anon Key를 모두 입력하세요.';return}
+  setSbConfig(url,key);
+  if(initSupabase()){
+    st.style.display='block';st.style.background='var(--success-bg)';st.style.color='var(--success)';st.textContent='연동 설정 완료! 로그인 탭에서 계정으로 접속하세요.';
+    updateLoginModeInfo();updateConnectionUI();
+    setTimeout(()=>switchLoginTab('auth'),1200);
+  }else{st.style.display='block';st.style.background='var(--danger-bg)';st.style.color='var(--danger)';st.textContent='초기화 실패. URL과 Key를 다시 확인하세요.'}
+}
+function clearLoginSbConfig(){
+  localStorage.removeItem(SB_KEY);sb=null;sbUser=null;
+  document.getElementById('loginSbUrl').value='';document.getElementById('loginSbKey').value='';
+  const st=document.getElementById('loginSbStatus');st.style.display='block';st.style.background='var(--success-bg)';st.style.color='var(--success)';st.textContent='설정이 초기화되었습니다.';
+  updateLoginModeInfo();updateConnectionUI();
+}
 function closeLogin(){document.getElementById('loginModal').style.display='none'}
 function showLoginMsg(msg,isErr){const st=document.getElementById('loginStatus');st.style.display='block';st.style.background=isErr?'var(--danger-bg)':'var(--success-bg)';st.style.color=isErr?'var(--danger)':'var(--success)';st.textContent=msg}
-async function doLogin(){const email=document.getElementById('loginEmail').value.trim(),pw=document.getElementById('loginPw').value;if(!email||!pw){showLoginMsg('이메일과 비밀번호를 입력하세요.',true);return}if(!sbConnected()){doDemo();return}showLoginMsg('로그인 중...',false);try{const{data,error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;sbUser=data.user;enterService(email)}catch(e){showLoginMsg(e.message||'로그인 실패',true)}}
+async function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim(),pw=document.getElementById('loginPw').value;
+  if(!email||!pw){showLoginMsg('이메일과 비밀번호를 입력하세요.',true);return}
+  if(!sbConnected()){showLoginMsg('서버 미설정 상태입니다. 서버 설정 탭에서 Supabase를 연동하거나, 시연 모드를 이용하세요.',true);return}
+  showLoginMsg('로그인 중...',false);
+  document.getElementById('btnLogin').disabled=true;
+  try{const{data,error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;sbUser=data.user;enterService(email)}catch(e){
+    const msg=e.message||'로그인 실패';
+    if(msg.includes('Invalid login')){showLoginMsg('이메일 또는 비밀번호가 올바르지 않습니다.',true)}
+    else if(msg.includes('Email not confirmed')){showLoginMsg('이메일 인증이 필요합니다. 이메일을 확인해 주세요.',true)}
+    else{showLoginMsg(msg,true)}
+  }finally{document.getElementById('btnLogin').disabled=false}
+}
 async function doSignup(){const email=document.getElementById('loginEmail').value.trim(),pw=document.getElementById('loginPw').value;if(!email||!pw){showLoginMsg('이메일과 비밀번호를 입력하세요.',true);return}if(pw.length<6){showLoginMsg('비밀번호는 6자 이상이어야 합니다.',true);return}if(!sbConnected()){showLoginMsg('Supabase가 연결되지 않았습니다.',true);return}showLoginMsg('회원가입 중...',false);try{const{data,error}=await sb.auth.signUp({email,password:pw});if(error)throw error;if(data.user&&!data.user.confirmed_at){showLoginMsg('확인 이메일이 발송되었습니다. 이메일을 확인해 주세요.',false)}else{sbUser=data.user;enterService(email)}}catch(e){showLoginMsg(e.message||'회원가입 실패',true)}}
 function doDemo(){sbUser=null;const email=document.getElementById('loginEmail').value||'demo@clinic.com';enterService(email)}
-async function enterService(email){document.getElementById('userEmail').textContent=email;closeLogin();document.getElementById('landing').style.display='none';document.getElementById('service').style.display='block';if(sbConnected()){showToast('DB 연동 중...','info');try{await loadDbFees();const dbRules=await sbFetchComboRules();if(dbRules&&dbRules.length){COMBO_RULES.length=0;dbRules.forEach(r=>{COMBO_RULES.push({id:r.rule_id,label:r.label,match:ctx=>{if(!r.match_conditions||!r.match_conditions.requires)return false;return r.match_conditions.requires.every(req=>{const v=ctx[req.key];if(v===undefined||v===null)return false;const op=req.op||'eq';if(op==='eq')return String(v)===String(req.val);if(op==='gt')return Number(v)>Number(req.val);if(op==='gte')return Number(v)>=Number(req.val);return false})},body:ctx=>{let t=r.body_template;return t.replace(/\{(\w+)\}/g,(_,k)=>String(ctx[k]||'0'))},fix:r.fix_guide,checklist:r.checklist})})}if(sbUser){const dbHist=await sbFetchHistory();if(dbHist&&dbHist.length){const localHist=ls(HIST_KEY)||[];if(dbHist.length>localHist.length){const merged=dbHist.map(h=>({date:h.created_at,dx:h.diagnosis,daysBetween:0,isAdmit:h.is_admitted,itemCount:h.items?.length||0,issueCount:h.issue_count,totalAmount:h.total_amount,riskScore:h.risk_score}));ls(HIST_KEY,merged)}}const dbLearn=await sbFetchRules();if(dbLearn&&dbLearn.length){const rules=dbLearn.map(r=>({adjCode:r.adj_code,codes:r.fee_codes,fix:r.fix_guide,date:r.created_at}));ls(RULES_KEY,rules)}}showToast('DB 연동 완료 — '+FEE_DB.length+'개 수가, '+COMBO_RULES.length+'개 규칙 로드됨','success')}catch(e){showToast('DB 동기화 중 오류: '+e.message+' (로컬 데이터로 계속)','error')}}updateDashboard();updateConnectionUI()}
+async function enterService(email){document.getElementById('userEmail').textContent=email;closeLogin();document.getElementById('landing').style.display='none';document.getElementById('service').style.display='block';if(sbConnected()){showToast('DB 연동 중...','info');try{await loadDbFees();const dbRules=await sbFetchComboRules();if(dbRules&&dbRules.length){COMBO_RULES.length=0;dbRules.forEach(r=>{COMBO_RULES.push({id:r.rule_id,label:r.label,match:ctx=>{if(!r.match_conditions||!r.match_conditions.requires)return false;return r.match_conditions.requires.every(req=>{const v=ctx[req.key];if(v===undefined||v===null)return false;const op=req.op||'eq';if(op==='eq')return String(v)===String(req.val);if(op==='gt')return Number(v)>Number(req.val);if(op==='gte')return Number(v)>=Number(req.val);return false})},body:ctx=>{let t=r.body_template;return t.replace(/\{(\w+)\}/g,(_,k)=>String(ctx[k]||'0'))},fix:r.fix_guide,checklist:r.checklist})})}if(sbUser){const dbHist=await sbFetchHistory();if(dbHist&&dbHist.length){const localHist=ls(HIST_KEY)||[];if(dbHist.length>localHist.length){const merged=dbHist.map(h=>({date:h.created_at,dx:h.diagnosis,daysBetween:0,isAdmit:h.is_admitted,itemCount:h.items?.length||0,issueCount:h.issue_count,totalAmount:h.total_amount,riskScore:h.risk_score}));ls(HIST_KEY,merged)}}const dbLearn=await sbFetchRules();if(dbLearn&&dbLearn.length){const rules=dbLearn.map(r=>({adjCode:r.adj_code,codes:r.fee_codes,fix:r.fix_guide,date:r.created_at}));ls(RULES_KEY,rules)}
+const dbPts=await getPatients();if(dbPts.length){ls(PATIENTS_KEY,dbPts)}}showToast('DB 연동 완료 — '+FEE_DB.length+'개 수가, '+COMBO_RULES.length+'개 규칙, '+((await getPatients()).length)+'명 환자 로드됨','success')}catch(e){showToast('DB 동기화 중 오류: '+e.message+' (로컬 데이터로 계속)','error')}}updateDashboard();updateConnectionUI()}
 async function doLogout(){if(sb&&sbUser){try{await sb.auth.signOut()}catch(e){}}sbUser=null;document.getElementById('service').style.display='none';document.getElementById('landing').style.display='block';window.scrollTo(0,0)}
 function updateConnectionUI(){const el=document.getElementById('sbConnStatus');if(!el)return;if(sbConnected()&&sbUser){el.innerHTML='<span class="badge badge-green">연동됨</span> <span class="text-sm text-muted">'+sbUser.email+'</span>'}else if(sbConnected()){el.innerHTML='<span class="badge badge-yellow">연결됨 (로그인 필요)</span>'}else{el.innerHTML='<span class="badge badge-red">미연동</span>'}}
 
@@ -1158,8 +1224,8 @@ async function runCheck(){
     const patientChart=document.getElementById('inPatientChart')?.value?.trim()||'';
     const e={date:new Date().toISOString(),dx,daysBetween:days,isAdmit:admit,itemCount:itemRows.length,issueCount:issues.length,issues:issues.map(i=>i.id),totalAmount:totalAmt,riskScore,insurer:insurerId,bodyParts:[...selectedBodyParts],patientChart,items:itemRows};
     const h=ls(HIST_KEY)||[];h.push(e);if(h.length>200)h.splice(0,h.length-200);ls(HIST_KEY,h);
-    if(patientChart){const pts=getPatients();const pt=pts.find(p=>p.chart===patientChart);if(pt){if(!pt.checks)pt.checks=[];pt.checks.push({date:e.date,issueCount:issues.length,riskScore});savePatients(pts)}}
-    if(sbConnected()&&sbUser){sbSaveCheckResult({dx,dxName:DX_TREAT_MAP[dx.split(/[\s(]/)[0]]?.name||null,accDate:accD,clmDate:clmD,isAdmit:admit,items:itemRows,issues:issues.map(i=>({id:i.id,risk:i.risk,title:i.title})),issueCount:issues.length,totalAmount:totalAmt,riskScore})}
+    if(patientChart){const pts=await getPatients();const pt=pts.find(p=>p.chart===patientChart);if(pt){if(!pt.checks)pt.checks=[];pt.checks.push({date:e.date,issueCount:issues.length,riskScore});await savePatients(pts);if(sb&&sbUser){sbUpdatePatient(patientChart,{total_visits:(pt.totalVisits||0)+1})}}}
+    if(sbConnected()&&sbUser){sbSaveCheckResult({dx,dxName:DX_TREAT_MAP[dx.split(/[\s(]/)[0]]?.name||null,accDate:accD,clmDate:clmD,isAdmit:admit,items:itemRows,issues:issues.map(i=>({id:i.id,risk:i.risk,title:i.title})),issueCount:issues.length,totalAmount:totalAmt,riskScore,insurer:insurer?.id||null,bodyParts:Array.from(selectedBodyParts),patientChart:patientChart||null})}
   }
 }
 
@@ -1336,34 +1402,63 @@ function insertSTTToField(){
 initSTT();
 
 // ═══════════ PATIENT MANAGEMENT ═══════════
-function getPatients(){return ls(PATIENTS_KEY)||[]}
-function savePatients(pts){ls(PATIENTS_KEY,pts)}
+const PATIENTS_KEY='cb_patients';
+async function getPatients(){
+  if(sb&&sbUser){
+    try{
+      const{data,error}=await sb.from('patients').select('*').eq('clinic_id',sbUser.id).order('created_at',{ascending:false});
+      if(error)throw error;
+      return (data||[]).map(p=>({id:p.id,chart:p.chart_number,accDate:p.accident_date,dx:p.diagnosis||'',insurer:p.insurer||'',bodyPart:(p.body_parts&&p.body_parts[0])||'',memo:p.notes||'',createdAt:p.created_at,status:p.status,totalVisits:p.total_visits||0,checks:[]}));
+    }catch(e){console.warn('patients fetch failed:',e.message)}
+  }
+  return ls(PATIENTS_KEY)||[];
+}
+async function savePatients(pts){ls(PATIENTS_KEY,pts)}
+async function sbSavePatient(p){
+  if(!sb||!sbUser)return null;
+  try{
+    const{data,error}=await sb.from('patients').insert({clinic_id:sbUser.id,chart_number:p.chart,accident_date:p.accDate||null,diagnosis:p.dx||null,insurer:p.insurer||null,body_parts:p.bodyPart?[p.bodyPart]:[],notes:p.memo||null,status:'active'}).select().single();
+    if(error)throw error;
+    return data;
+  }catch(e){console.warn('patient save failed:',e.message);return null}
+}
+async function sbDeletePatient(chart){
+  if(!sb||!sbUser)return;
+  try{await sb.from('patients').delete().eq('clinic_id',sbUser.id).eq('chart_number',chart)}catch(e){console.warn('patient delete failed:',e.message)}
+}
+async function sbUpdatePatient(chart,updates){
+  if(!sb||!sbUser)return;
+  try{await sb.from('patients').update(updates).eq('clinic_id',sbUser.id).eq('chart_number',chart)}catch(e){console.warn('patient update failed:',e.message)}
+}
 function showAddPatient(){document.getElementById('addPatientForm').style.display='block';populateInsurerSelect('ptInsurer');populateBodyPartSelect('ptBodyPart')}
 function hideAddPatient(){document.getElementById('addPatientForm').style.display='none'}
-function addPatient(){
+async function addPatient(){
   const chart=document.getElementById('ptChartNo').value.trim();
   if(!chart){alert('차트번호를 입력하세요.');return}
-  const pts=getPatients();
+  const pts=await getPatients();
   if(pts.find(p=>p.chart===chart)){alert('이미 등록된 차트번호입니다.');return}
-  pts.push({chart,accDate:document.getElementById('ptAccDate').value,dx:document.getElementById('ptDx').value.trim(),insurer:document.getElementById('ptInsurer').value,bodyPart:document.getElementById('ptBodyPart').value,memo:document.getElementById('ptMemo').value.trim(),createdAt:new Date().toISOString(),checks:[]});
-  savePatients(pts);hideAddPatient();renderPatientList();
+  const newP={chart,accDate:document.getElementById('ptAccDate').value,dx:document.getElementById('ptDx').value.trim(),insurer:document.getElementById('ptInsurer').value,bodyPart:document.getElementById('ptBodyPart').value,memo:document.getElementById('ptMemo').value.trim(),createdAt:new Date().toISOString(),checks:[]};
+  if(sb&&sbUser){await sbSavePatient(newP)}
+  pts.push(newP);
+  await savePatients(pts);hideAddPatient();await renderPatientList();
   ['ptChartNo','ptAccDate','ptDx','ptMemo'].forEach(id=>{document.getElementById(id).value=''});
   showToast(`환자 ${chart} 등록 완료`,'success');
 }
-function deletePatient(chart){
+async function deletePatient(chart){
   if(!confirm(`차트번호 ${chart} 환자를 삭제하시겠습니까?`))return;
-  const pts=getPatients().filter(p=>p.chart!==chart);
-  savePatients(pts);renderPatientList();showToast('삭제되었습니다.','info');
+  if(sb&&sbUser){await sbDeletePatient(chart)}
+  const pts=(await getPatients()).filter(p=>p.chart!==chart);
+  await savePatients(pts);await renderPatientList();showToast('삭제되었습니다.','info');
 }
 function filterPatients(){
   const q=(document.getElementById('patientSearchQ').value||'').trim().toLowerCase();
   renderPatientList(q);
 }
-function renderPatientList(query){
+async function renderPatientList(query){
   const el=document.getElementById('patientList');
   const detail=document.getElementById('patientDetail');
   detail.style.display='none';el.style.display='block';
-  let pts=getPatients();
+  let pts=await getPatients();
   if(query)pts=pts.filter(p=>p.chart.toLowerCase().includes(query)||(p.dx||'').toLowerCase().includes(query));
   if(!pts.length){el.innerHTML='<div style="padding:48px;text-align:center;color:var(--muted)">등록된 환자가 없습니다.</div>';return}
   const hist=ls(HIST_KEY)||[];
@@ -1393,8 +1488,8 @@ function getPatientAlertBadges(p,pHist,days){
   if(issueCount>=5)badges+=`<span class="badge badge-red">누적 위험항목 ${issueCount}건</span>`;
   return badges;
 }
-function showPatientDetail(chart){
-  const pts=getPatients();const p=pts.find(x=>x.chart===chart);if(!p)return;
+async function showPatientDetail(chart){
+  const pts=await getPatients();const p=pts.find(x=>x.chart===chart);if(!p)return;
   const hist=ls(HIST_KEY)||[];const pHist=hist.filter(h=>h.patientChart===chart);
   const days=p.accDate?Math.ceil((Date.now()-new Date(p.accDate))/86400000):0;
   const ins=INSURERS.find(i=>i.id===p.insurer);
@@ -1415,8 +1510,8 @@ function showPatientDetail(chart){
   }else{h+=`<div style="padding:32px;text-align:center;color:var(--muted)">이 환자의 점검 이력이 없습니다.</div>`}
   el.innerHTML=h;
 }
-function startCheckForPatient(chart){
-  const p=getPatients().find(x=>x.chart===chart);if(!p)return;
+async function startCheckForPatient(chart){
+  const pts=await getPatients();const p=pts.find(x=>x.chart===chart);if(!p)return;
   switchPanel(document.querySelector('[data-panel=check]'));
   if(p.dx)document.getElementById('inDx').value=p.dx;
   if(p.accDate)document.getElementById('inAccDate').value=p.accDate;
@@ -1426,8 +1521,8 @@ function startCheckForPatient(chart){
   if(p.bodyPart){selectedBodyParts.clear();selectedBodyParts.add(p.bodyPart);renderBodyPartChips()}
   showToast(`${chart} 환자 정보가 입력되었습니다.`,'info');
 }
-function checkPatientAlerts(){
-  const pts=getPatients();const hist=ls(HIST_KEY)||[];
+async function checkPatientAlerts(){
+  const pts=await getPatients();const hist=ls(HIST_KEY)||[];
   const alertEl=document.getElementById('patientAlerts');
   const alerts=[];
   pts.forEach(p=>{
@@ -1441,9 +1536,10 @@ function checkPatientAlerts(){
   if(alerts.length){alertEl.style.display='block';alertEl.innerHTML=`<h4 style="font-size:.9375rem;font-weight:700;margin-bottom:8px">알림 (${alerts.length}건)</h4>`+alerts.map(a=>`<div class="pt-alert-banner ${a.type}">${a.msg}</div>`).join('')}
   else{alertEl.style.display='none'}
 }
-function updatePatientChartList(){
+async function updatePatientChartList(){
   const dl=document.getElementById('patientChartList');if(!dl)return;
-  dl.innerHTML=getPatients().map(p=>`<option value="${p.chart}">`).join('');
+  const pts=await getPatients();
+  dl.innerHTML=pts.map(p=>`<option value="${p.chart}">`).join('');
 }
 
 // ═══════════ BODY PART SELECTOR ═══════════
