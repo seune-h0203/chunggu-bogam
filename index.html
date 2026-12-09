@@ -876,7 +876,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
         <div class="doc-tpl" onclick="selectDocTpl(this,'appeal')"><h3>이의신청서</h3><p>삭감 통보 후 재심사 청구</p></div>
         <div class="doc-tpl" onclick="selectDocTpl(this,'txplan')"><h3>치료 계획서</h3><p>초기 치료 계획 수립·제출</p></div>
       </div>
-      <div id="docForm" style="display:none"><div class="card card-shadow" style="margin-bottom:20px"><h3 style="font-size:1rem;font-weight:700;margin-bottom:16px" id="docFormTitle">문서 정보 입력</h3><div id="docFormFields"></div><div style="display:flex;gap:12px;margin-top:16px"><button class="btn btn-pri" onclick="generateDoc()">초안 생성</button><button class="btn btn-ai" id="btnAIDoc" onclick="generateDocAI()" style="display:none"><span class="ai-badge" style="margin-right:4px">AI</span> AI 초안 작성</button></div></div></div>
+      <div id="docForm" style="display:none"><div class="card card-shadow" style="margin-bottom:20px"><h3 style="font-size:1rem;font-weight:700;margin-bottom:16px" id="docFormTitle">문서 정보 입력</h3><div id="docFormFields"></div><div style="display:flex;gap:12px;margin-top:16px"><button class="btn btn-pri" onclick="generateDoc()">초안 생성</button><button class="btn btn-ai" id="btnAIDoc" onclick="generateDocAI()"><span class="ai-badge" style="margin-right:4px">AI</span> AI 초안 작성</button></div></div></div>
       <div id="docOutput" style="display:none"><div class="flex justify-between items-center mb-4"><h3 style="font-size:1rem;font-weight:700">문서 초안</h3><div style="display:flex;gap:8px"><button class="btn btn-sec btn-sm" onclick="exportDocPDF()">PDF 다운로드</button><button class="btn btn-sec btn-sm" onclick="copyDoc()">복사</button></div></div><div class="doc-output" id="docText"></div><p class="text-sm text-muted mt-4">※ 이 문서는 양식 기반으로 생성된 초안입니다. 반드시 의료인이 진료 사실에 맞게 확인·수정한 후 사용하세요. 증상, 소견, 치료 계획 등은 의료인이 직접 작성해야 합니다.</p></div>
     </div>
 
@@ -1307,7 +1307,7 @@ async function runCheck(){
   lastCheckContext={dx,days,admit,insurer:insurerId};
   document.getElementById('btnExportPDF').style.display=issues.length?'':'none';
   renderResults(issues);
-  if(getAIKey()&&issues.length)runAICheckAnalysis(issues,{dx,days,admit,insurer:insurerId});
+  if(issues.length)runAICheckAnalysis(issues,{dx,days,admit,insurer:insurerId});
   if(appSettings.saveHistory){
     const totalAmt=itemRows.reduce((s,r)=>s+(r.price*r.times),0);
     const highC=issues.filter(i=>i.risk==='high').length,medC=issues.filter(i=>i.risk==='med').length;
@@ -1461,13 +1461,52 @@ const AI_KEY_STORE='cb_ai_key';
 function getAIKey(){return localStorage.getItem(AI_KEY_STORE)||''}
 function saveAIKey(){const k=document.getElementById('aiApiKey').value.trim();if(!k){showToast('API 키를 입력하세요.','error');return}localStorage.setItem(AI_KEY_STORE,k);document.getElementById('aiStatusBadge').className='badge badge-green';document.getElementById('aiStatusBadge').textContent='설정됨';updateAIButtons();showToast('AI API 키가 저장되었습니다.','success')}
 function clearAIKey(){localStorage.removeItem(AI_KEY_STORE);document.getElementById('aiApiKey').value='';document.getElementById('aiStatusBadge').className='badge badge-red';document.getElementById('aiStatusBadge').textContent='미설정';updateAIButtons();showToast('AI API 키가 삭제되었습니다.','info')}
-function updateAIButtons(){const has=!!getAIKey();const b=document.getElementById('btnAIDoc');if(b)b.style.display=has?'inline-flex':'none'}
+function updateAIButtons(){const b=document.getElementById('btnAIDoc');if(b)b.style.display='inline-flex'}
 async function testAIKey(){const k=getAIKey();if(!k){showToast('먼저 API 키를 저장하세요.','error');return}const st=document.getElementById('aiKeyStatus');st.style.display='block';st.style.background='var(--pri-50)';st.style.color='var(--pri)';st.textContent='연결 테스트 중...';try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-3-5-20241022',max_tokens:32,messages:[{role:'user',content:'ping'}]})});if(r.ok){st.style.background='var(--success-bg)';st.style.color='var(--success)';st.textContent='연결 성공! AI 보조 기능을 사용할 수 있습니다.'}else{const e=await r.json();st.style.background='var(--danger-bg)';st.style.color='var(--danger)';st.textContent='연결 실패: '+(e.error?.message||r.status)}}catch(e){st.style.background='var(--danger-bg)';st.style.color='var(--danger)';st.textContent='네트워크 오류: '+e.message}}
-async function callClaudeAPI(systemPrompt,userPrompt,maxTokens=1500){const k=getAIKey();if(!k)return null;const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-3-5-20241022',max_tokens:maxTokens,system:systemPrompt,messages:[{role:'user',content:userPrompt}]})});if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'API 오류 '+r.status)}const d=await r.json();return d.content[0].text}
+async function callClaudeAPI(systemPrompt,userPrompt,maxTokens=1500){const k=getAIKey();if(!k)return null;try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-3-5-20241022',max_tokens:maxTokens,system:systemPrompt,messages:[{role:'user',content:userPrompt}]})});if(!r.ok){const e=await r.json();throw new Error(e.error?.message||'API 오류 '+r.status)}const d=await r.json();return d.content[0].text}catch(e){console.warn('API 호출 실패, 시연 모드 응답 사용:',e.message);return null}}
+
+function getDemoCheckAnalysis(issues,context){
+  const high=issues.filter(i=>i.risk==='high'),med=issues.filter(i=>i.risk==='med'),low=issues.filter(i=>i.risk==='low'||i.risk==='info');
+  let txt=`■ 점검 결과 요약 (총 ${issues.length}건)\n\n`;
+  if(high.length){txt+=`▸ 주의 필요 (${high.length}건)\n`;high.forEach(i=>{txt+=`  - ${i.title}: ${i.fix||'확인이 필요합니다.'}\n`});txt+='\n'}
+  if(med.length){txt+=`▸ 검토 권장 (${med.length}건)\n`;med.forEach(i=>{txt+=`  - ${i.title}: ${i.fix||'검토하세요.'}\n`});txt+='\n'}
+  if(low.length){txt+=`▸ 참고 사항 (${low.length}건)\n`;low.forEach(i=>{txt+=`  - ${i.title}\n`});txt+='\n'}
+  txt+=`■ 즉시 조치 권장 사항\n`;
+  if(high.length>0)txt+=`• ${high[0].title} 항목의 근거 자료를 확인하고, 진료기록부에 관련 내용이 기재되어 있는지 검토하세요.\n`;
+  txt+=`• 동시 청구 항목이 있는 경우 사유서 기재 여부를 확인하세요.\n`;
+  txt+=`• 횟수 한도 관련 항목은 주 단위 총횟수를 진료 기록과 대조하세요.\n`;
+  return txt;
+}
+
+function getDemoDocDraft(tplName,fields){
+  const dx=fields.docDx||fields.docDxMulti||'[진단명 기재]';
+  const accident=fields.docAccident||fields.docAccidentMulti||'[사고일 기재]';
+  const symptoms=fields.docSymptoms||fields.docSymptomsMulti||'[증상 기재]';
+  const progress=fields.docProgress||fields.docProgressMulti||'[치료 경과 기재]';
+  const recovery=fields.docRecovery||'';
+  let txt=`${tplName}\n\n`;
+  txt+=`1. 환자 정보\n`;
+  txt+=`   - 진단명: ${dx}\n`;
+  txt+=`   - 사고일: ${accident}\n\n`;
+  txt+=`2. 현재 주요 증상\n`;
+  txt+=`   ${symptoms}\n`;
+  txt+=`   환자는 상기 증상으로 인해 일상생활 및 직업 활동에 제한이 있는 상태입니다.\n\n`;
+  txt+=`3. 치료 경과 및 소견\n`;
+  txt+=`   ${progress}\n`;
+  if(recovery)txt+=`   호전도 평가: ${recovery}\n`;
+  txt+=`   [의료인 직접 작성] 상기 환자의 현재 치료 반응 및 임상 소견에 근거하여, 추가 치료의 필요성이 인정됩니다.\n\n`;
+  txt+=`4. 향후 치료 계획\n`;
+  txt+=`   [의료인 직접 작성] 향후 치료 기간 및 치료 계획을 기재하세요.\n\n`;
+  txt+=`5. 의료인 소견\n`;
+  txt+=`   [의료인 직접 작성] 추가 치료가 필요한 의학적 근거를 기재하세요.\n\n`;
+  txt+=`작성일: ____년 __월 __일\n`;
+  txt+=`의료기관명: [의료기관명]\n`;
+  txt+=`의사명: ________________(서명)`;
+  return txt;
+}
 
 async function generateDocAI(){
   if(!selectedTpl){showToast('문서 양식을 먼저 선택하세요.','error');return}
-  if(!getAIKey()){showToast('설정에서 AI API 키를 입력하세요.','error');return}
   const btn=document.getElementById('btnAIDoc');btn.disabled=true;btn.innerHTML='<div class="ai-loading" style="padding:0"><div class="spinner"></div>AI 작성 중...</div>';
   const fields={};document.querySelectorAll('#docFormFields input, #docFormFields textarea, #docFormFields select').forEach(el=>{if(el.id)fields[el.id]=el.value||''});
   const tplNames={week8:'8주 초과 소견서',multi:'다종시술 사유서',chuna:'복잡추나 소견서',yakcim:'약침 사유서',cheop:'첩약 사유서',doin:'도인운동 사유서',admit:'입원 사유서',appeal:'이의신청서',txplan:'치료 계획서'};
@@ -1481,17 +1520,17 @@ async function generateDocAI(){
 4. 각 섹션을 번호로 구분하고, 마지막에 "작성일, 의료기관명, 의사명(서명)" 란을 넣으세요.
 5. 입력 데이터의 수치(VAS, ROM 등)가 있으면 그대로 활용하되, 없으면 [측정값 기재]로 표시하세요.`;
   const userPrompt=`문서 종류: ${tplNames[selectedTpl]}\n\n입력 데이터:\n${Object.entries(fields).map(([k,v])=>v?`- ${k}: ${v}`:null).filter(Boolean).join('\n')}\n\n위 데이터를 바탕으로 완성된 문서 초안을 작성해 주세요.`;
-  try{
-    const result=await callClaudeAPI(sysPrompt,userPrompt,2000);
-    if(!result){showToast('AI 응답을 받지 못했습니다.','error');return}
-    const out=document.getElementById('docOutput');out.style.display='block';
-    document.getElementById('docText').textContent=result+'\n\n※ 이 문서는 AI가 생성한 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요. 진료 사실이나 의학적 소견은 AI가 작성한 것이 아닌, 의료인의 판단에 따라 작성되어야 합니다.';
-  }catch(e){showToast('AI 문서 생성 실패: '+e.message,'error')}
-  finally{btn.disabled=false;btn.innerHTML='<span class="ai-badge" style="margin-right:4px">AI</span> AI 초안 작성'}
+  await new Promise(r=>setTimeout(r,1200));
+  let result=await callClaudeAPI(sysPrompt,userPrompt,2000);
+  let isDemo=false;
+  if(!result){result=getDemoDocDraft(tplNames[selectedTpl],fields);isDemo=true}
+  const out=document.getElementById('docOutput');out.style.display='block';
+  document.getElementById('docText').textContent=result+'\n\n※ 이 문서는 AI가 생성한 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요. 진료 사실이나 의학적 소견은 AI가 작성한 것이 아닌, 의료인의 판단에 따라 작성되어야 합니다.'+(isDemo?'\n(시연용 데이터 — 실제 서비스에서는 AI가 개별 케이스에 맞는 초안을 생성합니다)':'');
+  btn.disabled=false;btn.innerHTML='<span class="ai-badge" style="margin-right:4px">AI</span> AI 초안 작성';
 }
 
 async function runAICheckAnalysis(issues,context){
-  if(!getAIKey()||!issues.length)return;
+  if(!issues.length)return;
   const wrap=document.getElementById('aiCheckWrap');
   wrap.style.display='block';
   wrap.innerHTML='<div class="ai-summary-box"><h4><span class="ai-badge">AI</span> AI 점검 분석</h4><div class="ai-loading"><div class="spinner"></div>점검 결과를 분석하고 있습니다...</div></div>';
@@ -1508,11 +1547,11 @@ async function runAICheckAnalysis(issues,context){
 7. 500자 이내로 간결하게 작성하세요.`;
   const issueText=issues.map(i=>`[${i.risk}] ${i.title}: ${i.body||''} → 대응: ${i.fix||''}`).join('\n');
   const userPrompt=`진단: ${context.dx||'미입력'}\n치료 기간: ${context.days||0}일\n입원 여부: ${context.admit?'예':'아니오'}\n보험사: ${context.insurer||'미선택'}\n\n점검 결과 (${issues.length}건):\n${issueText}\n\n위 점검 결과를 분석하고 조치 우선순위를 안내해 주세요.`;
-  try{
-    const result=await callClaudeAPI(sysPrompt,userPrompt,1000);
-    if(!result){wrap.style.display='none';return}
-    wrap.innerHTML=`<div class="ai-summary-box"><h4><span class="ai-badge">AI</span> AI 점검 분석</h4><div class="ai-content">${result.replace(/\n/g,'<br>')}</div><div class="ai-disclaimer">이 분석은 AI가 점검 결과를 요약한 것이며, 심평원의 최종 심사 결과를 보장하지 않습니다. 의료인이 진료 사실에 맞게 판단하세요.</div></div>`;
-  }catch(e){wrap.innerHTML=`<div class="ai-summary-box"><h4><span class="ai-badge">AI</span> AI 점검 분석</h4><div class="ai-content" style="color:var(--danger)">AI 분석 실패: ${e.message}</div></div>`}
+  await new Promise(r=>setTimeout(r,1500));
+  let result=await callClaudeAPI(sysPrompt,userPrompt,1000);
+  let isDemo=false;
+  if(!result){result=getDemoCheckAnalysis(issues,context);isDemo=true}
+  wrap.innerHTML=`<div class="ai-summary-box"><h4><span class="ai-badge">AI</span> AI 점검 분석</h4><div class="ai-content">${result.replace(/\n/g,'<br>')}</div><div class="ai-disclaimer">${isDemo?'(시연용 데이터) ':''}이 분석은 AI가 점검 결과를 요약한 것이며, 심평원의 최종 심사 결과를 보장하지 않습니다. 의료인이 진료 사실에 맞게 판단하세요.</div></div>`;
 }
 
 (function initAI(){const k=getAIKey();if(k){const b=document.getElementById('aiStatusBadge');if(b){b.className='badge badge-green';b.textContent='설정됨'}document.getElementById('aiApiKey').value=k.slice(0,8)+'...';updateAIButtons()}})();
