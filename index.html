@@ -6,6 +6,7 @@
 <meta name="claude:search" content="청구보감 한의원 자동차보험 청구 사전점검 한방 진료비">
 <title>청구보감</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@latest/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
 :root {
@@ -13,9 +14,9 @@
   --pri-dark: #1248B8;
   --pri-light: #EBF1FE;
   --pri-50: #F5F8FF;
-  --bg: #F8F9FA;
+  --bg: #F7F9FC;
   --surface: #FFFFFF;
-  --text: #191F28;
+  --text: #17243A;
   --text-sec: #4E5968;
   --muted: #8B95A1;
   --border: #E5E8EB;
@@ -39,7 +40,7 @@
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{font-size:16px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;scroll-behavior:smooth}
-body{font-family:'Noto Sans KR',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Helvetica Neue','Segoe UI','Apple SD Gothic Neo','Malgun Gothic','Apple Color Emoji','Segoe UI Emoji','Segoe UI Symbol',sans-serif;color:var(--text);background:#fff;line-height:1.65;letter-spacing:-.01em;word-break:keep-all}
+body{font-family:'Pretendard Variable','Pretendard','Noto Sans KR',-apple-system,BlinkMacSystemFont,system-ui,Roboto,'Helvetica Neue','Segoe UI','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--text);background:#fff;line-height:1.65;letter-spacing:-.01em;word-break:keep-all}
 a{color:var(--pri);text-decoration:none}
 a:hover{text-decoration:underline}
 button{font-family:inherit;cursor:pointer;border:none;background:none}
@@ -614,7 +615,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
     <div class="l-faq-list reveal" id="faqList">
       <div class="l-faq-item"><button class="l-faq-q" aria-expanded="false" onclick="toggleFaq(this)">이 프로그램의 점검 결과는 심평원의 공식 판정인가요?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><div class="l-faq-a"><p>아닙니다. 이 프로그램은 공개된 고시 기준과 과거 삭감 사례를 바탕으로 삭감 위험을 <strong>사전에 점검</strong>하는 보조 도구입니다. 심평원의 공식 심사 결과를 대체하지 않으며, 최종 판단은 반드시 의료인과 청구 담당자가 내려야 합니다.</p></div></div>
       <div class="l-faq-item"><button class="l-faq-q" aria-expanded="false" onclick="toggleFaq(this)">수가 단가와 기준은 어떤 자료를 근거로 하나요?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><div class="l-faq-a"><p>건강보험심사평가원이 공개한 수가 고시와 선별집중심사 기준을 참고하여 구성하였습니다. 다만 프로그램에 내장된 단가와 규칙은 <strong>시연용 데이터</strong>이며, 실제 적용 시 반드시 최신 고시 원문을 대조하시기 바랍니다.</p></div></div>
-      <div class="l-faq-item"><button class="l-faq-q" aria-expanded="false" onclick="toggleFaq(this)">환자 개인정보는 어떻게 처리되나요?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><div class="l-faq-a"><p>이 프로그램은 환자 이름, 주민등록번호 등 개인 식별 정보를 수집하거나 요구하지 않습니다. 시연 모드에서는 데이터가 브라우저(localStorage)에만 저장됩니다. Supabase 연동 시 점검 결과와 학습 규칙은 사용자 본인만 접근 가능한 DB에 저장되며, 행 수준 보안(RLS)이 적용됩니다. 설정에서 저장된 이력을 언제든 삭제할 수 있습니다.</p></div></div>
+      <div class="l-faq-item"><button class="l-faq-q" aria-expanded="false" onclick="toggleFaq(this)">환자 개인정보는 어떻게 처리되나요?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><div class="l-faq-a"><p>이 프로그램은 환자 이름, 주민등록번호 등 개인 식별 정보를 수집하거나 요구하지 않습니다. 시연 모드에서는 데이터가 브라우저(localStorage)에만 저장됩니다. Supabase 연동 시 점검 결과와 학습 규칙은 Supabase 프로젝트에 저장됩니다. 행 수준 보안(RLS) 정책을 직접 설정하면 접근 범위를 제한할 수 있습니다. 보안 수준은 사용자의 Supabase 프로젝트 설정에 따라 달라지므로, 중요 데이터 저장 전 RLS 정책과 인증 설정을 확인하시기 바랍니다. 설정에서 저장된 이력을 삭제할 수 있습니다.</p></div></div>
       <div class="l-faq-item"><button class="l-faq-q" aria-expanded="false" onclick="toggleFaq(this)">EMR에서 직접 데이터를 가져올 수 있나요?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><div class="l-faq-a"><p>현재 버전에서는 EMR과의 직접 연동 기능을 제공하지 않습니다. EMR에서 CSV 형태로 내보낸 파일을 업로드하여 사용할 수 있습니다. 향후 주요 한의원 EMR 시스템과의 연동을 검토하고 있습니다.</p></div></div>
       <div class="l-faq-item"><button class="l-faq-q" aria-expanded="false" onclick="toggleFaq(this)">선별집중심사 항목은 어떻게 반영되나요?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><div class="l-faq-a"><p>추나요법, 약침, 첩약, 도인운동요법의 선별집중심사 조합 규칙 15종을 반영하고 있습니다. 해당 항목이 청구에 포함되면 자동으로 필수 기재 사항과 조합 제한을 점검하며, 진료기록부 체크리스트를 통해 누락 항목을 확인할 수 있습니다.</p></div></div>
     </div>
@@ -746,7 +747,9 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
           <div class="form-group mb-4"><label class="form-label">보험사</label><select class="form-input" id="inInsurer"><option value="">선택 안 함 (공통 기준)</option></select></div>
           <div class="form-group mb-4"><label class="form-label">시술 부위</label><div id="bodyPartSelector" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
           <div class="form-group mb-4"><label class="form-label">환자 차트번호 (선택)</label><input type="text" class="form-input" id="inPatientChart" placeholder="환자와 연결하려면 차트번호 입력" list="patientChartList"><datalist id="patientChartList"></datalist></div>
-          <div class="form-group mb-4"><label class="form-label">주상병 기반 추천 진료</label><div id="diagMatchResult" style="display:none;padding:12px;background:var(--pri-50);border:1px solid var(--pri-light);border-radius:var(--radius-sm);margin-bottom:8px"></div><button type="button" class="btn btn-sec btn-sm mb-4" onclick="matchDiagnosis()" id="btnMatchDx" style="display:none">상병 기반 추천 진료법 조회</button></div>
+          <!-- 추천 진료법 조회: 임상 검증 미완료로 비활성화 -->
+          <div id="diagMatchResult" style="display:none"></div>
+          <button type="button" id="btnMatchDx" style="display:none"></button>
           <div class="form-group mb-4"><label class="form-label">수가 항목 (한 줄에 하나: 코드,횟수,단가)</label><textarea class="form-input font-mono" id="inItems" rows="8" placeholder="40001,12,4400&#10;40030,8,53300&#10;40040,8,20000&#10;40070,12,4600"></textarea></div>
           <div class="csv-upload-area mb-4" id="csvArea" onclick="document.getElementById('csvFile').click()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><div class="text-sm text-muted">CSV 파일을 드래그하거나 클릭하여 업로드</div><input type="file" id="csvFile" accept=".csv" style="display:none" onchange="handleCSV(this)"></div>
           <button class="btn btn-pri w-full mb-4" onclick="runCheck()">사전점검 실행</button>
@@ -907,7 +910,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
             <li>Supabase 연동 시: 수가 기준·조정사유는 DB에서 불러오고, 점검 결과·학습 규칙은 DB에 저장됩니다.</li>
             <li>미연동(시연 모드) 시: 모든 데이터는 이 브라우저의 localStorage에만 저장됩니다.</li>
             <li>환자 개인 식별 정보(이름, 주민번호 등)는 수집하지 않습니다.</li>
-            <li>Supabase 연동 시 데이터는 사용자 본인만 접근 가능하도록 행 수준 보안(RLS)이 적용됩니다.</li>
+            <li>Supabase 연동 시 데이터는 사용자의 Supabase 프로젝트에 저장됩니다. RLS 정책 설정 여부에 따라 접근 범위가 달라집니다.</li>
             <li>Supabase URL과 anon key는 브라우저 localStorage에 저장됩니다.</li>
           </ul>
         </div>
@@ -1027,14 +1030,14 @@ C1001:{cat:'C',msg:'다종시술 감액',fix:'3종 이상 시술 사유를 기�
 };
 
 const COMBO_RULES=[
-{id:'M-02',label:'추나+약침 동시',match:r=>r.hasChuna&&r.hasYakcim,body:r=>`추나(${r.chunaCount}회)와 약침(${r.yakcimCount}회)이 동시 청구되었습니다. 선별집중심사 대상으로 각각의 의학적 필요성이 요구됩니다.`,fix:'추나와 약침을 같은 날 시행한 의학적 사유를 진료기록부에 기재하세요.',checklist:['추나 시행 부위 및 기법 기재','약침 주입 부위 및 약제명 기재','동시 시행 사유 기재']},
-{id:'M-03',label:'추나+첩약 동시',match:r=>r.hasChuna&&r.hasCheop,body:r=>`추나(${r.chunaCount}회)와 첩약이 동시 청구되었습니다.`,fix:'한약 처방과 추나요법의 병행 사유를 기재하세요.',checklist:['변증 및 처방 근거 기재','추나 적응증과 첩약 적응증의 관련성 기재']},
-{id:'M-04',label:'약침+첩약 동시',match:r=>r.hasYakcim&&r.hasCheop,body:r=>`약침(${r.yakcimCount}회)과 첩약이 동시 청구되었습니다.`,fix:'약침과 첩약의 병행 치료 필요성을 기재하세요.',checklist:['약침 약제와 첩약 처방의 중복 여부 확인','병행 치료 사유 기재']},
-{id:'M-05',label:'추나+약침+첩약 동시',match:r=>r.hasChuna&&r.hasYakcim&&r.hasCheop,body:()=>'추나, 약침, 첩약이 모두 청구되었습니다. 삭감 위험이 높으니 각 항목의 의학적 필요성을 충분히 준비하세요.',fix:'세 항목 각각의 시행 사유와 병행 치료의 필요성을 상세히 기재하세요.',checklist:['추나 적응증 및 기법 기재','약침 약제 및 주입 부위 기재','첩약 변증 및 처방 근거 기재','세 항목 병행의 종합 치료 계획 기재']},
+{id:'M-02',label:'추나+약침 동시 청구',match:r=>r.hasChuna&&r.hasYakcim,body:r=>`추나(${r.chunaCount}회)와 약침(${r.yakcimCount}회)이 같은 청구 건에 포함되어 있습니다. 선별집중심사 대상으로, 진료일별 내역에서 동일 일자 시행 여부를 확인하세요.`,fix:'진료일별 내역을 확인하여 동일 일자 시행 시 각각의 의학적 사유를 진료기록부에 기재하세요.',checklist:['진료일별 추나·약침 시행 내역 확인','추나 시행 부위 및 기법 기재','약침 주입 부위 및 약제명 기재','동일 일자 시행 시 사유 기재']},
+{id:'M-03',label:'추나+첩약 동시 청구',match:r=>r.hasChuna&&r.hasCheop,body:r=>`추나(${r.chunaCount}회)와 첩약이 같은 청구 건에 포함되어 있습니다.`,fix:'한약 처방과 추나요법의 병행 사유를 기재하세요.',checklist:['변증 및 처방 근거 기재','추나 적응증과 첩약 적응증의 관련성 기재']},
+{id:'M-04',label:'약침+첩약 동시 청구',match:r=>r.hasYakcim&&r.hasCheop,body:r=>`약침(${r.yakcimCount}회)과 첩약이 같은 청구 건에 포함되어 있습니다.`,fix:'약침과 첩약의 병행 치료 필요성을 기재하세요.',checklist:['약침 약제와 첩약 처방의 중복 여부 확인','병행 치료 사유 기재']},
+{id:'M-05',label:'추나+약침+첩약 동시 청구',match:r=>r.hasChuna&&r.hasYakcim&&r.hasCheop,body:()=>'추나, 약침, 첩약이 모두 같은 청구 건에 포함되어 있습니다. 각 항목의 의학적 필요성을 충분히 준비하세요.',fix:'세 항목 각각의 시행 사유와 병행 치료의 필요성을 상세히 기재하세요.',checklist:['추나 적응증 및 기법 기재','약침 약제 및 주입 부위 기재','첩약 변증 및 처방 근거 기재','세 항목 병행의 종합 치료 계획 기재']},
 {id:'M-06',label:'도인운동+추나 동시',match:r=>r.hasDoin&&r.hasChuna,body:()=>'도인운동요법과 추나요법이 동시 청구되었습니다.',fix:'도인운동요법과 추나요법 각각의 시행 목적이 다름을 기재하세요.',checklist:['도인운동요법 프로그램 내용 기재','추나 시행과의 차별성 기재']},
 {id:'M-07',label:'도인운동+약침 동시',match:r=>r.hasDoin&&r.hasYakcim,body:()=>'도인운동요법과 약침이 동시 청구되었습니다.',fix:'두 항목의 개별적 의학적 필요성을 기재하세요.',checklist:['도인운동요법 시행 내용 기재','약침 적응증 기재']},
 {id:'S-01',label:'추나 복잡 조건',match:r=>r.hasComplexChuna,body:r=>`복잡추나(${r.complexChunaCount}회)가 청구되었습니다. 단순추나 대비 의학적 필요성 입증이 필요합니다.`,fix:'복잡추나 시행이 필요한 의학적 사유를 기재하세요.',checklist:['단순추나로 불충분한 사유 기재','관절 가동범위 검사 결과 기재','시행 기법 상세 기재']},
-{id:'S-02',label:'약침 주 3회 초과 가능성',match:r=>r.yakcimCount>3,body:r=>`약침이 ${r.yakcimCount}회 청구되었습니다. 주 3회 초과 여부를 확인하세요.`,fix:'약침 시행이 주 3회를 초과하지 않는지 주단위로 확인하세요.',checklist:['주단위 약침 횟수 확인','3회 초과 시 사유서 준비']},
+{id:'S-02',label:'약침 주 3회 한도 확인',match:r=>r.yakcimCount>3,body:r=>`약침이 총 ${r.yakcimCount}회 청구되었습니다. 진료일별 내역에서 주 3회 초과 여부를 확인하세요. (총횟수만으로는 주간 초과를 확정할 수 없습니다.)`,fix:'진료일별 내역을 확인하여 주 3회를 초과하지 않는지 점검하세요.',checklist:['진료일별 약침 시행 횟수 확인','주단위 3회 초과 여부 확인','초과 시 사유서 준비']},
 {id:'S-03',label:'첩약 처방 일수 확인',match:r=>r.hasCheop&&r.cheopDays>7,body:r=>`첩약이 ${r.cheopDays}일분 청구되었습니다. 7일 초과 처방 시 사유 확인이 필요합니다.`,fix:'첩약 7일 초과 처방 사유를 기재하세요.',checklist:['7일 초과 처방 사유 기재','변증 경과 기재']},
 {id:'S-04',label:'도인운동 적응증 확인',match:r=>r.hasDoin,body:()=>'도인운동요법이 청구되었습니다. 적응증 및 프로그램 기재가 필요합니다.',fix:'도인운동요법의 적응증과 시행 프로그램 내용을 진료기록부에 기재하세요.',checklist:['적응증 기재','운동 프로그램 내용(종류, 시간, 강도) 기재','치료 목표 기재']},
 {id:'I-01',label:'입원+추나',match:r=>r.isAdmit&&r.hasChuna,body:()=>'입원 중 추나요법이 청구되었습니다.',fix:'입원 치료의 필요성과 추나 시행 사유를 각각 기재하세요.',checklist:['입원의 의학적 필요성 기재','외래 전환이 불가한 사유 기재','입원 중 추나 시행 사유 기재']},
@@ -1063,15 +1066,15 @@ const BODY_PARTS=[
 
 function josa(name,particle){const c=name.charCodeAt(name.length-1);if(c<0xAC00||c>0xD7A3)return particle==='은는'?'는':particle==='이가'?'가':'를';const has=(c-0xAC00)%28!==0;if(particle==='은는')return has?'은':'는';if(particle==='이가')return has?'이':'가';return has?'을':'를'}
 const INSURERS=[
-  {id:'samsung',name:'삼성화재',strictCats:['추나','약침'],dailyMultiplier:1.0,note:'추나·약침 동시 청구 시 삭감률 높음'},
-  {id:'hyundai',name:'현대해상',strictCats:['첩약'],dailyMultiplier:1.0,note:'첩약 7일 초과 시 엄격 심사'},
-  {id:'db',name:'DB손해보험',strictCats:['추나','첩약'],dailyMultiplier:0.9,note:'다종시술 3종 이상 시 높은 삭감률'},
-  {id:'kb',name:'KB손해보험',strictCats:['약침'],dailyMultiplier:1.0,note:'약침 주 3회 한도 엄격 적용'},
-  {id:'meritz',name:'메리츠화재',strictCats:['추나'],dailyMultiplier:1.0,note:'복잡추나 사유서 필수 요구 경향'},
-  {id:'hanwha',name:'한화손해보험',strictCats:[],dailyMultiplier:1.0,note:'비교적 표준적 심사 기준'},
-  {id:'heungkuk',name:'흥국화재',strictCats:['추나','약침'],dailyMultiplier:1.0,note:'8주 초과 시 소견서 적극 요구'},
+  {id:'samsung',name:'삼성화재',strictCats:[],dailyMultiplier:1.0,note:''},
+  {id:'hyundai',name:'현대해상',strictCats:[],dailyMultiplier:1.0,note:''},
+  {id:'db',name:'DB손해보험',strictCats:[],dailyMultiplier:1.0,note:''},
+  {id:'kb',name:'KB손해보험',strictCats:[],dailyMultiplier:1.0,note:''},
+  {id:'meritz',name:'메리츠화재',strictCats:[],dailyMultiplier:1.0,note:''},
+  {id:'hanwha',name:'한화손해보험',strictCats:[],dailyMultiplier:1.0,note:''},
+  {id:'heungkuk',name:'흥국화재',strictCats:[],dailyMultiplier:1.0,note:''},
   {id:'mggener',name:'MG손해보험',strictCats:[],dailyMultiplier:1.0,note:''},
-  {id:'lotte',name:'롯데손해보험',strictCats:['추나'],dailyMultiplier:1.0,note:''}
+  {id:'lotte',name:'롯데손해보험',strictCats:[],dailyMultiplier:1.0,note:''}
 ];
 
 const selectedBodyParts=new Set();
@@ -1239,13 +1242,13 @@ async function runCheck(){
   }
 }
 
-function renderResults(issues){const el=document.getElementById('checkResults');if(!issues.length){el.innerHTML='<div class="result-summary clean"><strong>주요 위험 항목이 발견되지 않았습니다.</strong><br><span style="font-size:.875rem">내장 규칙 기준으로 삭감 위험이 낮은 것으로 보입니다. 다만 이 결과가 심평원의 최종 심사를 보장하지는 않습니다.</span></div>';return}const ro={high:0,med:1,low:2,info:3};issues.sort((a,b)=>(ro[a.risk]||9)-(ro[b.risk]||9));const hc=issues.filter(i=>i.risk==='high').length,mc=issues.filter(i=>i.risk==='med').length;let h=`<div class="result-summary issues"><strong>${issues.length}건의 확인 필요 항목</strong>${hc?' · <span class="text-danger">높음 '+hc+'건</span>':''}${mc?' · <span style="color:var(--warning)">보통 '+mc+'건</span>':''}<br><span style="font-size:.8125rem">내장 규칙 기반 사전점검이며, 심평원 최종 심사 결과와 다를 수 있습니다.</span></div>`;for(const i of issues){const rc=i.risk==='high'?'risk-high':i.risk==='med'?'risk-med':i.risk==='info'?'risk-info':'risk-low';const rl=i.risk==='high'?'높음':i.risk==='med'?'보통':i.risk==='info'?'참고':'낮음';const rb=i.risk==='high'?'badge-red':i.risk==='med'?'badge-yellow':i.risk==='info'?'badge-blue':'badge-green';h+=`<div class="result-card ${rc}"><div class="flex items-center" style="gap:8px;margin-bottom:8px"><span class="badge ${rb}">${rl}</span><span class="font-mono text-sm text-muted">${i.id}</span></div><div class="result-title">${i.title}</div><div class="result-body">${i.body}</div>${i.fix?`<div class="result-fix"><strong>교정 안내:</strong> ${i.fix}</div>`:''}${i.checklist?`<div style="margin-top:8px;font-size:.8125rem;color:var(--muted)"><strong>체크리스트:</strong><ul style="margin-top:4px;padding-left:20px">${i.checklist.map(c=>'<li>'+c+'</li>').join('')}</ul></div>`:''}</div>`}el.innerHTML=h}
+function renderResults(issues){const el=document.getElementById('checkResults');if(!issues.length){el.innerHTML='<div class="result-summary clean"><strong>주요 위험 항목이 발견되지 않았습니다.</strong><br><span style="font-size:.875rem">내장 규칙 기준으로 삭감 위험이 낮은 것으로 보입니다. 다만 이 결과가 심평원의 최종 심사를 보장하지는 않습니다.</span></div>';return}const ro={high:0,med:1,low:2,info:3};issues.sort((a,b)=>{const ra=ro[a.risk]!==undefined?ro[a.risk]:9;const rb=ro[b.risk]!==undefined?ro[b.risk]:9;return ra-rb});const hc=issues.filter(i=>i.risk==='high').length,mc=issues.filter(i=>i.risk==='med').length;let h=`<div class="result-summary issues"><strong>${issues.length}건의 확인 필요 항목</strong>${hc?' · <span class="text-danger">높음 '+hc+'건</span>':''}${mc?' · <span style="color:var(--warning)">보통 '+mc+'건</span>':''}<br><span style="font-size:.8125rem">내장 규칙 기반 사전점검이며, 심평원 최종 심사 결과와 다를 수 있습니다.</span></div>`;for(const i of issues){const rc=i.risk==='high'?'risk-high':i.risk==='med'?'risk-med':i.risk==='info'?'risk-info':'risk-low';const rl=i.risk==='high'?'높음':i.risk==='med'?'보통':i.risk==='info'?'참고':'낮음';const rb=i.risk==='high'?'badge-red':i.risk==='med'?'badge-yellow':i.risk==='info'?'badge-blue':'badge-green';h+=`<div class="result-card ${rc}"><div class="flex items-center" style="gap:8px;margin-bottom:8px"><span class="badge ${rb}">${rl}</span><span class="font-mono text-sm text-muted">${i.id}</span></div><div class="result-title">${i.title}</div><div class="result-body">${i.body}</div>${i.fix?`<div class="result-fix"><strong>교정 안내:</strong> ${i.fix}</div>`:''}${i.checklist?`<div style="margin-top:8px;font-size:.8125rem;color:var(--muted)"><strong>체크리스트:</strong><ul style="margin-top:4px;padding-left:20px">${i.checklist.map(c=>'<li>'+c+'</li>').join('')}</ul></div>`:''}</div>`}el.innerHTML=h}
 
 function handleOCR(inp){const f=inp.files[0];if(!f)return;const el=document.getElementById('translateResults');el.innerHTML='<div style="padding:24px;text-align:center">OCR 처리 중...</div>';if(typeof Tesseract==='undefined'){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=()=>doOCR(f);s.onerror=()=>{el.innerHTML='<div style="padding:24px;text-align:center;color:var(--danger)">OCR 라이브러리를 로드할 수 없습니다.<br><span class="text-sm text-muted">조정사유 코드를 직접 입력하여 번역 기능을 이용하세요.</span></div>'};document.head.appendChild(s)}else doOCR(f);inp.value=''}
 async function doOCR(f){const el=document.getElementById('translateResults');try{const r=await Tesseract.recognize(f,'kor+eng',{logger:m=>{if(m.status==='recognizing text')el.innerHTML=`<div style="padding:24px;text-align:center">텍스트 인식 중... ${Math.round((m.progress||0)*100)}%</div>`}});const t=r.data.text;if(!t.trim()){el.innerHTML='<div style="padding:24px;text-align:center;color:var(--muted)">텍스트를 인식하지 못했습니다.</div>';return}renderTranslateResults(extractAdjCodes(t))}catch(e){el.innerHTML=`<div style="padding:24px;text-align:center;color:var(--danger)">OCR 오류: ${e.message}</div>`}}
 function extractAdjCodes(t){const f=[];let m;const p=/[A-Z]\d{4}/g;while((m=p.exec(t))!==null)if(ADJ_CODES[m[0]])f.push(m[0]);return[...new Set(f)]}
-function translateCode(){const c=document.getElementById('codeInput').value.trim().toUpperCase();if(!c)return;const codes=c.split(/[,\s]+/).filter(x=>x&&ADJ_CODES[x]);renderTranslateResults(codes)}
-function renderTranslateResults(codes){const el=document.getElementById('translateResults');if(!codes.length){el.innerHTML='<div style="padding:24px;text-align:center;color:var(--muted)">인식된 조정사유 코드가 없습니다.</div>';document.getElementById('btnSaveRule').style.display='none';return}lastTranslateResults=codes;const cn={A:'금액',F:'횟수/기간',K:'급여구분',B:'중복/포괄',J:'상병관련',M:'선별심사',D:'입원',T:'치료기간',N:'기재/서식',C:'조합/다종'};el.innerHTML=codes.map(code=>{const a=ADJ_CODES[code];if(!a)return'';return`<div class="code-result-item"><div class="flex items-center" style="gap:8px;margin-bottom:8px"><span class="badge badge-blue">${cn[a.cat]||a.cat}</span><span class="font-mono fw-600">${code}</span></div><div class="fw-600" style="margin-bottom:4px">${a.msg}</div><div class="result-fix">${a.fix}</div></div>`}).join('');document.getElementById('btnSaveRule').style.display='inline-flex'}
+function translateCode(){const c=document.getElementById('codeInput').value.trim().toUpperCase();if(!c)return;const allInputs=c.split(/[,\s]+/).filter(x=>x);const known=allInputs.filter(x=>ADJ_CODES[x]);const unknown=allInputs.filter(x=>!ADJ_CODES[x]);renderTranslateResults(known,unknown)}
+function renderTranslateResults(codes,unknownCodes){const el=document.getElementById('translateResults');const unk=unknownCodes||[];if(!codes.length&&!unk.length){el.innerHTML='<div style="padding:24px;text-align:center;color:var(--muted)">인식된 조정사유 코드가 없습니다.</div>';document.getElementById('btnSaveRule').style.display='none';return}let html='';if(unk.length){html+=`<div style="padding:12px 16px;background:var(--pri-50);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:12px"><div style="font-size:.8125rem;color:var(--text-sec);font-weight:600;margin-bottom:4px">확인할 수 없는 코드</div><div style="font-size:.8125rem;color:var(--muted)">${unk.map(c=>`<span class="badge" style="margin-right:4px">${c}</span>`).join('')}</div><div style="font-size:.75rem;color:var(--muted);margin-top:4px">등록되지 않은 코드입니다. 코드를 다시 확인하거나, 최신 고시 원문을 참고하세요.</div></div>`}if(!codes.length){el.innerHTML=html;document.getElementById('btnSaveRule').style.display='none';return}lastTranslateResults=codes;const cn={A:'금액',F:'횟수/기간',K:'급여구분',B:'중복/포괄',J:'상병관련',M:'선별심사',D:'입원',T:'치료기간',N:'기재/서식',C:'조합/다종'};html+=codes.map(code=>{const a=ADJ_CODES[code];if(!a)return'';return`<div class="code-result-item"><div class="flex items-center" style="gap:8px;margin-bottom:8px"><span class="badge badge-blue">${cn[a.cat]||a.cat}</span><span class="font-mono fw-600">${code}</span></div><div class="fw-600" style="margin-bottom:4px">${a.msg}</div><div class="result-fix">${a.fix}</div></div>`}).join('');el.innerHTML=html;document.getElementById('btnSaveRule').style.display='inline-flex'}
 function saveAsRule(){if(!lastTranslateResults||!lastTranslateResults.length)return;if(!appSettings.saveRules){alert('학습 규칙 저장이 꺼져 있습니다.');return}const c=prompt('관련 수가 코드 (쉼표 구분):');if(!c)return;const cl=c.split(/[,\s]+/).filter(x=>x);const rules=ls(RULES_KEY)||[];for(const adj of lastTranslateResults){const a=ADJ_CODES[adj];if(!a)continue;const rule={adjCode:adj,codes:cl,fix:a.fix,date:new Date().toISOString()};rules.push(rule);if(sbConnected()&&sbUser)sbSaveLearnedRule(rule)}ls(RULES_KEY,rules);alert('학습 규칙이 저장되었습니다.')}
 
 let selectedTpl=null;
