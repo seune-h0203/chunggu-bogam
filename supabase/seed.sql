@@ -399,3 +399,45 @@ INSERT INTO treatment_prescription_map (treatment_category, treatment_codes, dia
  '도인운동요법 프로그램 내용(종류, 시간, 강도) 진료기록부 기재 필수')
 
 ON CONFLICT DO NOTHING;
+
+-- ────────────────────────────────────────────────────────────
+-- 6. 보험사별 심사 기준 (시연용 데이터 — 실제 보험사 기준은 별도 확인 필요)
+-- ────────────────────────────────────────────────────────────
+INSERT INTO insurer_rules (insurer_id, insurer_name, strict_categories, daily_multiplier, notes, rule_details) VALUES
+('samsung', '삼성화재',
+ ARRAY['추나','약침'], 1.00,
+ '추나·약침 동시 청구 시 삭감률 높음',
+ '{"strictCombo":["추나+약침"],"weeklyYakcimLimit":3,"chuna8weekReview":true}'),
+('hyundai', '현대해상',
+ ARRAY['첩약'], 1.00,
+ '첩약 7일 초과 시 엄격 심사',
+ '{"cheopyak7dayStrict":true,"chunaDocRequired":"8week"}'),
+('db', 'DB손해보험',
+ ARRAY['추나','첩약'], 0.90,
+ '다종시술 3종 이상 시 높은 삭감률',
+ '{"multiTreatmentThreshold":3,"dailyMultiplierApplied":true}'),
+('kb', 'KB손해보험',
+ ARRAY['약침'], 1.00,
+ '약침 주 3회 한도 엄격 적용',
+ '{"weeklyYakcimLimit":3,"yakcimStrictEnforce":true}'),
+('meritz', '메리츠화재',
+ ARRAY['추나'], 1.00,
+ '복잡추나 사유서 필수 요구 경향',
+ '{"complexChunaDocRequired":true}'),
+('hanwha', '한화손해보험',
+ ARRAY[]::TEXT[], 1.00,
+ '비교적 표준적 심사 기준',
+ '{}'),
+('heungkuk', '흥국화재',
+ ARRAY['추나','약침'], 1.00,
+ '8주 초과 시 소견서 적극 요구',
+ '{"week8StrictReview":true}'),
+('mggener', 'MG손해보험',
+ ARRAY[]::TEXT[], 1.00,
+ '',
+ '{}'),
+('lotte', '롯데손해보험',
+ ARRAY['추나'], 1.00,
+ '',
+ '{"chunaDocPreferred":true}')
+ON CONFLICT DO NOTHING;

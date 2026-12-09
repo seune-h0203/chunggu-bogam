@@ -209,6 +209,148 @@ CREATE TRIGGER trg_combo_rules_updated
   FOR EACH ROW EXECUTE FUNCTION update_updated_at();
 
 -- ────────────────────────────────────────────────────────────
+-- 11. 한의원/조직 (Clinics / Organizations)
+-- ────────────────────────────────────────────────────────────
+CREATE TABLE clinics (
+  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+  name TEXT NOT NULL,
+  business_number TEXT,
+  owner_user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  plan TEXT DEFAULT 'free' CHECK (plan IN ('free','basic','pro','enterprise')),
+  settings JSONB DEFAULT '{}',
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX idx_clinics_owner ON clinics(owner_user_id);
+
+CREATE TRIGGER trg_clinics_updated
+  BEFORE UPDATE ON clinics
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- ────────────────────────────────────────────────────────────
+-- 12. 한의원 멤버 (Clinic Members)
+-- ────────────────────────────────────────────────────────────
+CREATE TABLE clinic_members (
+  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+  clinic_id UUID REFERENCES clinics(id) ON DELETE CASCADE NOT NULL,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+  role TEXT DEFAULT 'member' CHECK (role IN ('owner','admin','member','viewer')),
+  invited_at TIMESTAMPTZ DEFAULT NOW(),
+  joined_at TIMESTAMPTZ,
+  is_active BOOLEAN DEFAULT TRUE,
+  UNIQUE(clinic_id, user_id)
+);
+
+CREATE INDEX idx_clinic_members_clinic ON clinic_members(clinic_id);
+CREATE INDEX idx_clinic_members_user ON clinic_members(user_id);
+
+-- ────────────────────────────────────────────────────────────
+-- 13. 환자 레코드 (Patient Records — 차트번호 기반, PII 미포함)
+-- ────────────────────────────────────────────────────────────
+CREATE TABLE patients (
+  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
+  clinic_id UUID REFERENCES clinics(id) ON DELETE CASCADE NOT NULL,
+  chart_number TEXT NOT NULL,
+  accident_date DATE,
+  insurer TEXT,
+  body_parts TEXT[] DEFAULT '{}',
+  status TEXT DEFAULT 'active' CHECK (status IN ('active','discharged','suspended')),
+  first_visit DATE,
+  total_visits INTEGER DEFAULT 0,
+  notes TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW(),
+  UNIQUE(clinic_id, chart_number)
+);
+
+CREATE INDEX idx_patients_clinic ON patients(clinic_id);
+CREATE INDEX idx_patients_chart ON patients(chart_number);
+CREATE INDEX idx_patients_status ON patients(status) WHERE status = 'active';
+
+CREATE TRIGGER trg_patients_updated
+  BEFORE UPDATE ON patients
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- ────────────────────────────────────────────────────────────
+-- 14. 보험사별 심사 기준 (Insurer-Specific Rules)
+-- ────────────────────────────────────────────────────────────
+CREATE TABLE insurer_rules (
+  id SERIAL PRIMARY KEY,
+  insurer_id TEXT NOT NULL,
+  insurer_name TEXT NOT NULL,
+  strict_categories TEXT[] DEFAULT '{}',
+  daily_multiplier NUMERIC(3,2) DEFAULT 1.00,
+  notes TEXT,
+  rule_details JSONB DEFAULT '{}',
+  effective_date DATE DEFAULT '2026-01-01',
+  is_active BOOLEAN DEFAULT TRUE,
+  created_at TIMESTAMPTZ DEFAULT NOW(),
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX idx_insurer_rules_id ON insurer_rules(insurer_id) WHERE is_active = TRUE;
+
+CREATE TRIGGER trg_insurer_rules_updated
+  BEFORE UPDATE ON insurer_rules
+  FOR EACH ROW EXECUTE FUNCTION update_updated_at();
+
+-- ────────────────────────────────────────────────────────────
+-- 15. check_results에 clinic_id, insurer, body_parts 컬럼 추가
+-- ────────────────────────────────────────────────────────────
+ALTER TABLE check_results ADD COLUMN IF NOT EXISTS clinic_id UUID REFERENCES clinics(id) ON DELETE SET NULL;
+ALTER TABLE check_results ADD COLUMN IF NOT EXISTS insurer TEXT;
+ALTER TABLE check_results ADD COLUMN IF NOT EXISTS body_parts TEXT[] DEFAULT '{}';
+ALTER TABLE check_results ADD COLUMN IF NOT EXISTS patient_chart TEXT;
+
+CREATE INDEX idx_check_results_clinic ON check_results(clinic_id);
+CREATE INDEX idx_check_results_insurer ON check_results(insurer);
+
+-- ────────────────────────────────────────────────────────────
+-- 16. 다사용자 RLS 정책
+-- ────────────────────────────────────────────────────────────
+
+-- clinics: 소속 멤버만 조회, owner/admin만 수정
+ALTER TABLE clinics ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "clinics_read" ON clinics FOR SELECT USING (
+  owner_user_id = auth.uid() OR
+  id IN (SELECT clinic_id FROM clinic_members WHERE user_id = auth.uid() AND is_active = TRUE)
+);
+CREATE POLICY "clinics_write" ON clinics FOR INSERT WITH CHECK (owner_user_id = auth.uid());
+CREATE POLICY "clinics_update" ON clinics FOR UPDATE USING (
+  owner_user_id = auth.uid() OR
+  id IN (SELECT clinic_id FROM clinic_members WHERE user_id = auth.uid() AND role IN ('owner','admin') AND is_active = TRUE)
+);
+
+-- clinic_members: 같은 한의원 멤버만 조회, owner/admin만 관리
+ALTER TABLE clinic_members ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "clinic_members_read" ON clinic_members FOR SELECT USING (
+  clinic_id IN (SELECT clinic_id FROM clinic_members cm WHERE cm.user_id = auth.uid() AND cm.is_active = TRUE)
+);
+CREATE POLICY "clinic_members_manage" ON clinic_members FOR ALL USING (
+  clinic_id IN (SELECT clinic_id FROM clinic_members cm WHERE cm.user_id = auth.uid() AND cm.role IN ('owner','admin') AND cm.is_active = TRUE)
+);
+
+-- patients: 소속 한의원 멤버만 CRUD
+ALTER TABLE patients ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "patients_clinic_access" ON patients FOR ALL USING (
+  clinic_id IN (SELECT clinic_id FROM clinic_members WHERE user_id = auth.uid() AND is_active = TRUE)
+) WITH CHECK (
+  clinic_id IN (SELECT clinic_id FROM clinic_members WHERE user_id = auth.uid() AND is_active = TRUE)
+);
+
+-- insurer_rules: 누구나 읽기 가능 (참조 테이블)
+ALTER TABLE insurer_rules ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "insurer_rules_read" ON insurer_rules FOR SELECT USING (true);
+
+-- check_results: 기존 정책 유지 + clinic 멤버도 조회 가능
+CREATE POLICY "check_results_clinic_read" ON check_results FOR SELECT USING (
+  clinic_id IS NOT NULL AND clinic_id IN (
+    SELECT clinic_id FROM clinic_members WHERE user_id = auth.uid() AND is_active = TRUE
+  )
+);
+
+-- ────────────────────────────────────────────────────────────
 -- 11. 서버사이드 청구 점검 함수 (PostgreSQL Function)
 -- ────────────────────────────────────────────────────────────
 CREATE OR REPLACE FUNCTION check_claim(
