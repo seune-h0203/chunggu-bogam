@@ -85,6 +85,8 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 .l-header.scrolled{border-bottom-color:#E8E5E0;box-shadow:0 1px 8px rgba(0,0,0,.04)}
 .l-header-inner{max-width:1140px;margin:0 auto;padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between}
 .l-logo{display:flex;align-items:center;gap:10px;font-size:1.125rem;font-weight:800;color:#1A2234;letter-spacing:-.03em}
+.l-logo svg{flex-shrink:0;animation:logoEntry .6s cubic-bezier(.22,1,.36,1) both}
+@keyframes logoEntry{from{opacity:0;transform:scale(.8) rotate(-8deg)}to{opacity:1;transform:scale(1) rotate(0)}}
 .l-nav{display:flex;align-items:center;gap:32px}
 .l-nav a{font-size:.875rem;color:#566171;font-weight:500;transition:color .15s}
 .l-nav a:hover{color:#1A2234;text-decoration:none}
@@ -123,7 +125,7 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 .l-partners::before{left:0;background:linear-gradient(90deg,#fff 0%,transparent 100%)}
 .l-partners::after{right:0;background:linear-gradient(270deg,#fff 0%,transparent 100%)}
 .l-partners-label{text-align:center;font-size:13px;color:#9ca3af;letter-spacing:.04em;margin-bottom:20px;padding:0 32px}
-.l-partners-track{display:flex;width:max-content;animation:partnerScroll 30s linear infinite;will-change:transform}
+.l-partners-track{display:flex;width:max-content;animation:partnerScroll 12s linear infinite;will-change:transform}
 .l-partners-track:hover{animation-play-state:paused}
 .l-partners-set{display:flex;align-items:center;gap:56px;padding:0 28px}
 .l-partners-set img{height:44px;opacity:.65;transition:opacity .3s;filter:none}
@@ -220,6 +222,7 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 .s-layout{display:grid;grid-template-columns:var(--sidebar-w) 1fr;grid-template-rows:var(--header-h) 1fr;min-height:100vh}
 .s-sidebar{grid-row:1/3;background:#1B1D1F;color:#fff;padding:20px 0;display:flex;flex-direction:column;overflow-y:auto}
 .s-sidebar-logo{display:flex;align-items:center;gap:10px;padding:0 20px 24px;font-size:1rem;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:12px}
+.s-sidebar-logo svg{flex-shrink:0}
 .s-nav{flex:1;display:flex;flex-direction:column;gap:2px;padding:0 8px}
 .s-nav-item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:var(--radius-sm);font-size:.875rem;font-weight:500;color:rgba(255,255,255,.55);cursor:pointer;transition:color .15s,background .15s}
 .s-nav-item:hover{color:#fff;background:rgba(255,255,255,.06)}
@@ -392,26 +395,26 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 @keyframes toastOut{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-20px) scale(.95)}}
 @keyframes borderGlow{0%,100%{border-color:var(--pri-light)}50%{border-color:var(--pri)}}
 
-.reveal{opacity:0;transform:translateY(48px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.reveal{opacity:0;transform:translateY(64px);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1)}
 .reveal.visible{opacity:1;transform:translateY(0)}
-.reveal-left{opacity:0;transform:translateX(-60px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.reveal-left{opacity:0;transform:translateX(-80px);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1)}
 .reveal-left.visible{opacity:1;transform:translateX(0)}
-.reveal-right{opacity:0;transform:translateX(60px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.reveal-right{opacity:0;transform:translateX(80px);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1)}
 .reveal-right.visible{opacity:1;transform:translateX(0)}
-.reveal-scale{opacity:0;transform:scale(.85);transition:opacity .7s cubic-bezier(.16,1,.3,1),transform .7s cubic-bezier(.16,1,.3,1)}
+.reveal-scale{opacity:0;transform:scale(.8);transition:opacity .9s cubic-bezier(.16,1,.3,1),transform .9s cubic-bezier(.16,1,.3,1)}
 .reveal-scale.visible{opacity:1;transform:scale(1)}
-.reveal-rotate{opacity:0;transform:translateY(40px) rotate(3deg);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1)}
+.reveal-rotate{opacity:0;transform:translateY(50px) rotate(4deg);transition:opacity 1s cubic-bezier(.16,1,.3,1),transform 1s cubic-bezier(.16,1,.3,1)}
 .reveal-rotate.visible{opacity:1;transform:translateY(0) rotate(0)}
-.stagger-1{transition-delay:.12s}.stagger-2{transition-delay:.24s}.stagger-3{transition-delay:.36s}.stagger-4{transition-delay:.48s}.stagger-5{transition-delay:.6s}
+.stagger-1{transition-delay:.15s;animation-delay:.15s}.stagger-2{transition-delay:.3s;animation-delay:.3s}.stagger-3{transition-delay:.45s;animation-delay:.45s}.stagger-4{transition-delay:.6s;animation-delay:.6s}.stagger-5{transition-delay:.75s;animation-delay:.75s}
 
 .l-why-card{transform-origin:center bottom}
-.l-why-card.visible{animation:cardPop .6s cubic-bezier(.16,1,.3,1) forwards}
-@keyframes cardPop{0%{opacity:0;transform:translateY(40px) scale(.95)}60%{opacity:1;transform:translateY(-4px) scale(1.01)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.l-why-card.visible{animation:cardPop .8s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes cardPop{0%{opacity:0;transform:translateY(60px) scale(.88)}50%{opacity:1;transform:translateY(-8px) scale(1.02)}70%{transform:translateY(3px) scale(.995)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .l-why-card:hover{transform:translateY(-6px);box-shadow:0 12px 32px rgba(0,0,0,.08);border-color:#C4C1BB}
 
 .l-flow-step{transform-origin:center}
-.l-flow-step.visible{animation:stepReveal .7s cubic-bezier(.16,1,.3,1) forwards}
-@keyframes stepReveal{0%{opacity:0;transform:translateY(32px) scale(.9)}100%{opacity:1;transform:translateY(0) scale(1)}}
+.l-flow-step.visible{animation:stepReveal .8s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes stepReveal{0%{opacity:0;transform:translateY(50px) scale(.85)}60%{opacity:1;transform:translateY(-5px) scale(1.01)}100%{opacity:1;transform:translateY(0) scale(1)}}
 .l-flow-num{transition:transform .3s,box-shadow .3s}
 .l-flow-step:hover .l-flow-num{transform:scale(1.15);box-shadow:0 4px 16px rgba(27,100,242,.3)}
 
@@ -650,6 +653,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 <header class="l-header" id="lHeader">
   <div class="l-header-inner">
     <div class="l-logo">
+      <svg width="26" height="24" viewBox="3 8 87 72" role="img" aria-label="청구보감"><g transform="translate(0 -10) scale(.29)"><path fill="#1B64F2" fill-rule="evenodd" d="M260.93,51.74 L256.37,47.84 L249.53,45.56 L118.00,45.56 L109.21,46.86 L100.42,49.47 L91.63,53.37 L85.12,57.28 L77.30,63.47 L69.81,71.28 L63.63,80.07 L59.40,88.53 L20.65,188.81 L20.00,192.07 L20.00,198.26 L20.98,202.16 L22.93,206.07 L27.16,210.63 L31.40,212.91 L34.65,213.88 L72.09,214.21 L72.42,214.86 L66.88,234.72 L94.56,143.56 L100.09,132.81 L104.00,127.93 L109.21,123.05 L117.35,117.84 L131.35,112.63 L142.42,110.35 L181.81,104.81 L207.53,99.60 L232.60,92.77 L244.98,88.53 L256.70,83.65 L257.02,83.98 L226.42,165.37 L221.53,174.81 L215.35,182.95 L204.28,193.05 L198.09,197.28 L188.65,202.49 L170.09,209.65 L160.33,212.26 L146.65,214.53 L201.02,213.23 L209.81,211.28 L217.30,207.70 L221.53,204.77 L227.40,198.91 L231.30,193.05 L234.88,184.58 L247.91,129.88 L264.51,66.72 L264.19,58.26Z"/><path fill="#142E54" fill-rule="evenodd" d="M296.74,138.67 L292.51,134.12 L289.26,132.16 L285.35,130.86 L248.23,130.53 L236.19,180.67 L233.91,188.16 L231.63,193.05 L227.72,198.91 L219.26,206.72 L211.44,210.95 L203.30,213.23 L144.37,214.86 L118.33,219.09 L100.74,224.30 L92.28,227.88 L83.49,232.77 L74.70,239.28 L69.16,244.81 L64.60,251.00 L61.35,257.84 L60.70,263.37 L62.33,268.26 L66.23,272.16 L71.44,274.12 L212.74,274.12 L225.77,271.51 L239.44,265.65 L250.51,258.16 L259.30,249.70 L266.47,240.26 L270.70,232.44 L283.40,196.30 L298.70,156.58 L299.67,151.70 L299.67,147.14 L299.02,143.56Z"/></g></svg>
       <span>청구보감</span>
     </div>
     <nav class="l-nav" aria-label="주요 메뉴">
@@ -736,22 +740,22 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 <!-- Why -->
 <section class="l-why" id="why">
   <div class="l-why-inner">
-    <div class="l-why-header reveal">
+    <div class="l-why-header reveal-left">
       <h2>청구 업무에서 확인해야 할 것이<br>생각보다 많습니다</h2>
       <p>수가 코드별 단가, 일일·주간 횟수 한도, 선별집중심사 조합 규칙, 필수 기재 항목까지. 하나하나 대조하려면 시간이 걸립니다.</p>
     </div>
     <div class="l-why-grid">
-      <div class="l-why-card">
+      <div class="l-why-card stagger-1">
         <div class="l-why-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7v5c0 5.55 3.84 10.74 10 12 6.16-1.26 10-6.45 10-12V7L12 2z"/></svg></div>
         <h3>기준이 자주 바뀝니다</h3>
         <p>고시 단가, 선별집중심사 대상 항목, 조합 제한은 수시로 개정됩니다. 최신 기준을 놓치면 삭감 위험이 높아집니다.</p>
       </div>
-      <div class="l-why-card">
+      <div class="l-why-card stagger-2">
         <div class="l-why-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
         <h3>조합별 제한이 복잡합니다</h3>
         <p>추나와 약침을 동시에 청구하면 선별집중심사 대상이 됩니다. 약침은 주 3회, 첩약은 7일분 한도를 넘기면 사유서가 필요합니다.</p>
       </div>
-      <div class="l-why-card">
+      <div class="l-why-card stagger-3">
         <div class="l-why-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
         <h3>필수 기재를 빠뜨리기 쉽습니다</h3>
         <p>치료 부위, 시술 사유, 치료 기간 등 필수 기재 사항이 누락되면 삭감 사유가 됩니다.</p>
@@ -763,18 +767,18 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 <!-- Features (tabbed) -->
 <section class="l-feat" id="features">
   <div class="l-feat-inner">
-    <div class="l-feat-header reveal">
+    <div class="l-feat-header reveal-scale">
       <h2>무엇을 확인할 수 있나요</h2>
       <p>청구 항목 점검부터 통보서 분석, 문서 준비까지 한 곳에서 살펴봅니다.</p>
     </div>
-    <div class="l-feat-tabs reveal" role="tablist">
+    <div class="l-feat-tabs reveal-left" role="tablist">
       <button class="l-feat-tab active" role="tab" aria-selected="true" onclick="switchFeatTab(this,0)">사전점검</button>
       <button class="l-feat-tab" role="tab" aria-selected="false" onclick="switchFeatTab(this,1)">통보서 분석</button>
       <button class="l-feat-tab" role="tab" aria-selected="false" onclick="switchFeatTab(this,2)">문서 작성</button>
       <button class="l-feat-tab" role="tab" aria-selected="false" onclick="switchFeatTab(this,3)">기준 조회</button>
     </div>
 
-    <div class="l-feat-panel active reveal" id="featPanel0">
+    <div class="l-feat-panel active reveal-right" id="featPanel0">
       <div class="l-feat-desc">
         <h3>청구 사전점검</h3>
         <p>수가 코드와 횟수를 입력하면, 시연용 기준 단가·횟수 한도·선별집중심사 조합 규칙을 자동으로 대조합니다. 확인이 필요한 항목, 이유, 확인할 곳을 안내합니다.</p>
@@ -854,24 +858,24 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 <!-- Flow -->
 <section class="l-flow" id="flow">
   <div class="l-flow-inner">
-    <div class="l-flow-header reveal">
+    <div class="l-flow-header reveal-scale">
       <h2>세 단계로 살펴봅니다</h2>
       <p>입력하고, 대조하고, 확인합니다.</p>
     </div>
     <div class="l-flow-steps">
-      <div class="l-flow-step">
+      <div class="l-flow-step stagger-1">
         <div class="l-flow-num">1</div>
         <h3>청구 항목 입력</h3>
         <p>수가 코드와 횟수를 직접 입력하거나, EMR에서 내보낸 CSV 파일을 업로드합니다.</p>
       </div>
       <div class="l-flow-arrow reveal stagger-1"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
-      <div class="l-flow-step">
+      <div class="l-flow-step stagger-2">
         <div class="l-flow-num">2</div>
         <h3>규칙 대조</h3>
         <p>시연용 단가 기준, 횟수 한도, 선별집중심사 조합 규칙을 자동으로 대조합니다.</p>
       </div>
       <div class="l-flow-arrow reveal stagger-2"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
-      <div class="l-flow-step">
+      <div class="l-flow-step stagger-3">
         <div class="l-flow-num">3</div>
         <h3>결과 확인</h3>
         <p>항목별 위험도와 확인이 필요한 이유를 보고, 필요한 문서 양식을 바로 준비합니다.</p>
@@ -883,20 +887,20 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 <!-- Examples -->
 <section class="l-examples" id="examples">
   <div class="l-examples-inner">
-    <div class="l-examples-text reveal">
+    <div class="l-examples-text reveal-left">
       <h2>이런 확인을 돕습니다</h2>
       <p>청구 업무 중 놓치기 쉬운 항목을 미리 짚어 드립니다.</p>
       <div class="l-example-list">
-        <div class="l-example-item ok">
+        <div class="l-example-item ok reveal-left stagger-1">
           <div><strong>단가·횟수 대조</strong><span>체침 3회 × 4,400원 — 시연용 기준 단가·한도 이내</span></div>
         </div>
-        <div class="l-example-item warn">
+        <div class="l-example-item warn reveal-left stagger-2">
           <div><strong>조합 규칙 확인</strong><span>추나+약침 동시 청구 → 선별집중심사 대상, 사유 기재 확인</span></div>
         </div>
-        <div class="l-example-item alert">
+        <div class="l-example-item alert reveal-left stagger-3">
           <div><strong>횟수 한도 초과</strong><span>약침 주 3회 한도 초과 가능 → 주단위 횟수 확인 필요</span></div>
         </div>
-        <div class="l-example-item ok">
+        <div class="l-example-item ok reveal-left stagger-4">
           <div><strong>필수 기재 체크</strong><span>치료 부위, 시술 사유, 사고와의 인과관계 기재 여부</span></div>
         </div>
       </div>
@@ -924,7 +928,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 <!-- FAQ -->
 <section class="l-faq" id="faq">
   <div class="l-faq-inner">
-    <div class="l-faq-header reveal"><h2>자주 묻는 질문</h2></div>
+    <div class="l-faq-header reveal-left"><h2>자주 묻는 질문</h2></div>
     <div class="l-faq-list" id="faqList">
       <div class="l-faq-item reveal"><button class="l-faq-q" aria-expanded="false" onclick="toggleFaq(this)">이 프로그램의 점검 결과는 심평원의 공식 판정인가요?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><div class="l-faq-a"><p>아닙니다. 이 프로그램은 공개된 고시 기준을 바탕으로 삭감 위험을 <strong>사전에 점검</strong>하는 보조 도구입니다. 심평원의 공식 심사 결과를 대체하지 않으며, 최종 판단은 반드시 의료인과 청구 담당자가 내려야 합니다.</p></div></div>
       <div class="l-faq-item reveal stagger-1"><button class="l-faq-q" aria-expanded="false" onclick="toggleFaq(this)">수가 단가와 기준은 어떤 자료를 근거로 하나요?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button><div class="l-faq-a"><p>건강보험심사평가원이 공개한 수가 고시와 선별집중심사 기준을 참고하여 구성하였습니다. 다만 프로그램에 내장된 단가와 규칙은 <strong>시연용 데이터</strong>이며, 실제 적용 시 반드시 최신 고시 원문을 대조하시기 바랍니다.</p></div></div>
@@ -936,7 +940,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 </section>
 
 <!-- CTA -->
-<section class="l-cta reveal">
+<section class="l-cta reveal-scale">
   <div class="l-cta-inner">
     <h2>청구 전에 한 번 더 확인하세요</h2>
     <p>지금 바로 사전점검 흐름을 체험해 보세요.</p>
@@ -950,6 +954,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
   <div class="l-footer-inner">
     <div>
       <div class="l-footer-logo">
+        <svg width="22" height="22" viewBox="0 0 320 290"><path fill="#fff" fill-rule="evenodd" d="M260.93,51.74 L256.37,47.84 L249.53,45.56 L118.00,45.56 L109.21,46.86 L100.42,49.47 L91.63,53.37 L85.12,57.28 L77.30,63.47 L69.81,71.28 L63.63,80.07 L59.40,88.53 L20.65,188.81 L20.00,192.07 L20.00,198.26 L20.98,202.16 L22.93,206.07 L27.16,210.63 L31.40,212.91 L34.65,213.88 L72.09,214.21 L72.42,214.86 L66.88,234.72 L94.56,143.56 L100.09,132.81 L104.00,127.93 L109.21,123.05 L117.35,117.84 L131.35,112.63 L142.42,110.35 L181.81,104.81 L207.53,99.60 L232.60,92.77 L244.98,88.53 L256.70,83.65 L257.02,83.98 L226.42,165.37 L221.53,174.81 L215.35,182.95 L204.28,193.05 L198.09,197.28 L188.65,202.49 L170.09,209.65 L160.33,212.26 L146.65,214.53 L201.02,213.23 L209.81,211.28 L217.30,207.70 L221.53,204.77 L227.40,198.91 L231.30,193.05 L234.88,184.58 L247.91,129.88 L264.51,66.72 L264.19,58.26Z"/><path fill="rgba(255,255,255,0.7)" fill-rule="evenodd" d="M296.74,138.67 L292.51,134.12 L289.26,132.16 L285.35,130.86 L248.23,130.53 L236.19,180.67 L233.91,188.16 L231.63,193.05 L227.72,198.91 L219.26,206.72 L211.44,210.95 L203.30,213.23 L144.37,214.86 L118.33,219.09 L100.74,224.30 L92.28,227.88 L83.49,232.77 L74.70,239.28 L69.16,244.81 L64.60,251.00 L61.35,257.84 L60.70,263.37 L62.33,268.26 L66.23,272.16 L71.44,274.12 L212.74,274.12 L225.77,271.51 L239.44,265.65 L250.51,258.16 L259.30,249.70 L266.47,240.26 L270.70,232.44 L283.40,196.30 L298.70,156.58 L299.67,151.70 L299.67,147.14 L299.02,143.56Z"/></svg>
         <span class="svc-name">청구보감</span>
       </div>
       <p>한의원 자동차보험 청구 사전점검</p>
@@ -1001,6 +1006,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 <div class="s-layout">
   <nav class="s-sidebar">
     <div class="s-sidebar-logo">
+      <svg width="20" height="20" viewBox="0 0 320 290"><path fill="#fff" fill-rule="evenodd" d="M260.93,51.74 L256.37,47.84 L249.53,45.56 L118.00,45.56 L109.21,46.86 L100.42,49.47 L91.63,53.37 L85.12,57.28 L77.30,63.47 L69.81,71.28 L63.63,80.07 L59.40,88.53 L20.65,188.81 L20.00,192.07 L20.00,198.26 L20.98,202.16 L22.93,206.07 L27.16,210.63 L31.40,212.91 L34.65,213.88 L72.09,214.21 L72.42,214.86 L66.88,234.72 L94.56,143.56 L100.09,132.81 L104.00,127.93 L109.21,123.05 L117.35,117.84 L131.35,112.63 L142.42,110.35 L181.81,104.81 L207.53,99.60 L232.60,92.77 L244.98,88.53 L256.70,83.65 L257.02,83.98 L226.42,165.37 L221.53,174.81 L215.35,182.95 L204.28,193.05 L198.09,197.28 L188.65,202.49 L170.09,209.65 L160.33,212.26 L146.65,214.53 L201.02,213.23 L209.81,211.28 L217.30,207.70 L221.53,204.77 L227.40,198.91 L231.30,193.05 L234.88,184.58 L247.91,129.88 L264.51,66.72 L264.19,58.26Z"/><path fill="rgba(255,255,255,0.7)" fill-rule="evenodd" d="M296.74,138.67 L292.51,134.12 L289.26,132.16 L285.35,130.86 L248.23,130.53 L236.19,180.67 L233.91,188.16 L231.63,193.05 L227.72,198.91 L219.26,206.72 L211.44,210.95 L203.30,213.23 L144.37,214.86 L118.33,219.09 L100.74,224.30 L92.28,227.88 L83.49,232.77 L74.70,239.28 L69.16,244.81 L64.60,251.00 L61.35,257.84 L60.70,263.37 L62.33,268.26 L66.23,272.16 L71.44,274.12 L212.74,274.12 L225.77,271.51 L239.44,265.65 L250.51,258.16 L259.30,249.70 L266.47,240.26 L270.70,232.44 L283.40,196.30 L298.70,156.58 L299.67,151.70 L299.67,147.14 L299.02,143.56Z"/></svg>
       <span class="svc-name">청구보감</span>
     </div>
     <div class="s-nav">
@@ -1999,7 +2005,7 @@ function disconnectSupabase(){localStorage.removeItem(SB_KEY);sb=null;sbUser=nul
 function showSbTestResult(msg,isErr){const el=document.getElementById('sbTestResult');el.style.display='block';el.style.color=isErr?'var(--danger)':'var(--success)';el.textContent=msg}
 function loadSbConfig(){const cfg=getSbConfig();if(cfg){if(document.getElementById('sbUrl'))document.getElementById('sbUrl').value=cfg.url||'';if(document.getElementById('sbAnonKey'))document.getElementById('sbAnonKey').value=cfg.key||''}}
 
-const revealObs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');revealObs.unobserve(e.target)}})},{threshold:.08,rootMargin:'0px 0px -60px 0px'});
+const revealObs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');revealObs.unobserve(e.target)}})},{threshold:.05,rootMargin:'0px 0px -40px 0px'});
 document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.reveal-scale,.reveal-rotate').forEach(el=>revealObs.observe(el));
 document.querySelectorAll('.l-why-card,.l-flow-step').forEach(el=>revealObs.observe(el));
 document.addEventListener('click',function(e){const btn=e.target.closest('.btn');if(!btn)return;const r=document.createElement('span');r.className='ripple';const rect=btn.getBoundingClientRect();const sz=Math.max(rect.width,rect.height);r.style.width=r.style.height=sz+'px';r.style.left=(e.clientX-rect.left-sz/2)+'px';r.style.top=(e.clientY-rect.top-sz/2)+'px';btn.appendChild(r);setTimeout(()=>r.remove(),600)});
