@@ -766,6 +766,33 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 
 
 
+
+/* Editorial clinic imagery */
+#landing .l-hero{background:#f5f8f7;padding:clamp(56px,7vw,92px) 32px 82px}
+#landing .l-hero-inner{max-width:1200px;grid-template-columns:minmax(0, .9fr) minmax(0,1.1fr);gap:42px 64px;align-items:center}
+#landing .l-hero-text{max-width:540px}
+#landing .l-hero-text h1{font-size:clamp(2.1rem,4.1vw,3.5rem);line-height:1.28;letter-spacing:-.055em;word-break:keep-all;color:#142d2b}
+#landing .l-hero-sub{font-size:1.05rem;line-height:1.85;color:#536964;word-break:keep-all}
+#landing .clinic-hero-photo{margin:0;position:relative}
+#landing .clinic-hero-photo img{display:block;width:100%;height:clamp(330px,36vw,490px);object-fit:cover;object-position:68% center;border-radius:6px}
+#landing .clinic-hero-photo figcaption,#landing .clinic-story figcaption{font-size:.7rem;color:#6b7d78;margin-top:8px;text-align:right}
+#landing .l-product{grid-column:1/-1;width:min(100%,820px);margin:30px auto 0}
+#landing .clinic-demo-heading{text-align:center;margin-bottom:22px;color:#203d39}
+#landing .clinic-demo-heading span{font-size:1.3rem;font-weight:700;letter-spacing:-.03em}
+#landing .clinic-demo-heading p{font-size:.875rem;color:#63766f;margin-top:6px}
+#landing .clinic-story{padding:clamp(76px,9vw,120px) 32px;background:#fff}
+#landing .clinic-story--documents{background:#f3f7f5}
+#landing .clinic-story-inner{max-width:1160px;margin:auto;display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(48px,7vw,96px);align-items:center}
+#landing .clinic-story--documents .clinic-story-inner{grid-template-columns:.92fr 1.08fr}
+#landing .clinic-story figure{margin:0;min-width:0}
+#landing .clinic-story figure img{display:block;width:100%;height:clamp(300px,34vw,440px);object-fit:cover;border-radius:6px}
+#landing .clinic-story-copy{max-width:460px}
+#landing .clinic-story-kicker{font-size:.85rem;font-weight:700;color:#34746b;margin:0 0 16px}
+#landing .clinic-story-copy h2{font-size:clamp(2rem,3.3vw,2.8rem);line-height:1.32;letter-spacing:-.045em;color:#19332f;word-break:keep-all;margin:0 0 22px}
+#landing .clinic-story-copy>p:not(.clinic-story-kicker){font-size:1rem;line-height:1.9;color:#596c68;word-break:keep-all;margin:0}
+#landing .clinic-story-copy a{display:inline-block;margin-top:26px;font-size:.95rem;font-weight:700;color:#21675d;text-decoration:none}
+#landing .clinic-story-copy a:hover{text-decoration:underline}
+@media(max-width:800px){#landing .l-hero{padding:48px 22px 64px}#landing .l-hero-inner,#landing .clinic-story-inner,#landing .clinic-story--documents .clinic-story-inner{grid-template-columns:1fr;gap:32px}#landing .l-product{grid-column:auto;margin-top:14px}#landing .clinic-hero-photo img{height:auto;aspect-ratio:4/3}#landing .clinic-story{padding:72px 22px}#landing .clinic-story--documents .clinic-story-copy{order:2}#landing .clinic-story figure img{height:auto;aspect-ratio:4/3}#landing .clinic-story-copy{max-width:none}}
 </style>
 </head>
 <body>
@@ -841,14 +868,16 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 <section class="l-hero">
   <div class="l-hero-inner">
     <div class="l-hero-text">
-      <h1>자동차보험 청구,<br>제출 전에 한 번 더.</h1>
-      <p class="l-hero-sub">시술 조합과 청구 항목을 미리 살펴보고,<br>확인이 필요한 이유를 한곳에서 확인하세요.</p>
+      <h1>진료에 집중할 수 있도록,<br>청구는 한 번 더 꼼꼼하게.</h1>
+      <p class="l-hero-sub">한의원의 자동차보험 청구 업무를 위한 사전점검 도구.<br>청구 항목과 확인이 필요한 이유를 한곳에서 살펴보세요.</p>
       <div class="l-hero-actions">
         <button class="btn btn-pri btn-lg" onclick="showLogin()">시연해보기</button>
         <a href="#features" class="btn btn-sec btn-lg">주요 기능 살펴보기</a>
       </div>
     </div>
+    <figure class="clinic-hero-photo"><img src="assets/story-01-hero.svg" alt="한의원에서 차트와 서류를 확인하는 모습을 표현한 이미지" fetchpriority="high"><figcaption>한의원 업무 장면을 표현한 이미지</figcaption></figure>
     <div class="l-product">
+      <div class="clinic-demo-heading"><span>청구보감 미리보기</span><p>확인이 필요한 항목을 한눈에 살펴보세요.</p></div>
       <div class="l-product-frame">
         <div class="l-product-bar"><div class="l-product-dot"></div><div class="l-product-dot"></div><div class="l-product-dot"></div><span class="l-product-label">청구보감 — 사전점검</span></div>
         <div class="l-product-body">
@@ -901,6 +930,12 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 </div>
 </section>
 
+<section class="clinic-story clinic-story--workflow" aria-label="한의원 업무와 청구보감">
+  <div class="clinic-story-inner">
+    <figure><img src="assets/story-02-workflow.svg" loading="lazy" alt="한의원에서 업무 내용을 함께 확인하는 모습을 표현한 이미지"><figcaption>한의원 업무 장면을 표현한 이미지</figcaption></figure>
+    <div class="clinic-story-copy"><p class="clinic-story-kicker">한의원의 일상에 맞춰</p><h2>바쁜 하루에도,<br>확인은 차분하게.</h2><p>진료가 끝난 뒤에도 확인할 청구 항목은 남습니다. 청구보감은 시술 조합과 횟수, 준비할 서류를 살펴보는 과정을 돕습니다.</p><a href="#features">기능 살펴보기 <span aria-hidden="true">↗</span></a></div>
+  </div>
+</section>
 <!-- Why -->
 <!-- Problem -->
 <section class="l-problem" id="problem">
@@ -1041,6 +1076,12 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 </section>
 
 <!-- Flow -->
+<section class="clinic-story clinic-story--documents" aria-label="문서 준비">
+  <div class="clinic-story-inner">
+    <div class="clinic-story-copy"><p class="clinic-story-kicker">기록과 문서 준비</p><h2>필요한 기록을<br>놓치지 않도록.</h2><p>확인이 필요한 항목을 살펴보고 소견서와 진료기록 양식을 준비할 수 있습니다. 내용과 최종 판단은 의료인이 직접 확인합니다.</p><a href="#features">문서 기능 살펴보기 <span aria-hidden="true">↗</span></a></div>
+    <figure><img src="assets/story-03-documents.svg" loading="lazy" alt="진료 문서를 살펴보는 모습을 표현한 이미지"><figcaption>문서 준비 장면을 표현한 이미지</figcaption></figure>
+  </div>
+</section>
 <!-- AI vs Rule-based -->
 <section class="l-ai" id="ai-info">
   <div class="l-ai-inner">
@@ -1181,6 +1222,12 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
   </div>
 </section>
 
+<section class="clinic-story clinic-story--people" aria-label="한의원과 함께">
+  <div class="clinic-story-inner">
+    <figure><img src="assets/story-04-closing.svg" loading="lazy" alt="한의원 의료진의 일상을 표현한 이미지"><figcaption>한의원 일상을 표현한 이미지</figcaption></figure>
+    <div class="clinic-story-copy"><p class="clinic-story-kicker">한의원의 하루를 위해</p><h2>진료가 중심이 되는<br>하루를 응원합니다.</h2><p>청구보감은 한의원의 업무를 이해하는 보조 도구를 만들어갑니다. 지금 시연으로 필요한 기능을 직접 살펴보세요.</p></div>
+  </div>
+</section>
 <!-- CTA -->
 <section class="l-cta reveal-scale">
   <div class="l-cta-inner">
