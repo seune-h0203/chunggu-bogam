@@ -799,6 +799,20 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 @keyframes clinicFilmFade{0%{opacity:0}4%{opacity:1}25%{opacity:1}29%,100%{opacity:0}}
 @media(max-width:700px){#landing .film-hero{min-height:620px;min-height:calc(100svh - 64px)}#landing .film-hero-inner{padding:80px 24px}#landing .film-hero h1{font-size:clamp(2.15rem,8vw,3rem)}#landing .film-hero-shade{background:linear-gradient(180deg,rgba(15,23,42,1) 0%,rgba(15,23,42,.85) 60%,rgba(15,23,42,.6) 100%)}#landing .film-hero-slide{background-position:62% center}#landing .l-hero{padding:60px 22px}}
 @media(prefers-reduced-motion:reduce){#landing .film-hero-video{display:none}#landing .film-hero-slide{animation:none;opacity:0}#landing .film-hero-slide--one{opacity:1}}
+.voice-fab{position:fixed;bottom:24px;right:24px;z-index:9000;width:56px;height:56px;border-radius:50%;background:var(--pri);color:#fff;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.18);display:none;align-items:center;justify-content:center;transition:transform .2s,background .2s}
+.voice-fab:hover{transform:scale(1.08)}
+.voice-fab.recording{background:#EF4444;animation:voicePulse 1.2s ease infinite}
+@keyframes voicePulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5)}50%{box-shadow:0 0 0 14px rgba(239,68,68,0)}}
+.voice-overlay{position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.voice-overlay.active{opacity:1;pointer-events:auto}
+.voice-panel{background:#fff;border-radius:var(--radius-lg);padding:32px;width:min(480px,calc(100vw - 32px));max-height:80vh;overflow-y:auto;box-shadow:0 24px 48px rgba(0,0,0,.2)}
+.voice-transcript{margin:16px 0;padding:12px 16px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);min-height:60px;font-size:.875rem;line-height:1.6;white-space:pre-wrap;max-height:200px;overflow-y:auto}
+.voice-status{font-size:.8125rem;color:var(--text-sec);margin-bottom:12px}
+.voice-fields{margin-top:16px}
+.voice-field-row{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:.875rem;border-bottom:1px solid var(--border-light)}
+.voice-field-row .vf-label{flex-shrink:0;width:80px;font-weight:600;color:var(--text-sec)}
+.voice-field-row .vf-value{flex:1;color:var(--text)}
+.voice-field-row .vf-check{color:var(--success);font-weight:700}
 </style>
 </head>
 <body>
@@ -1298,6 +1312,30 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 
 <!-- ═══════════ SERVICE ═══════════ -->
 <div id="service">
+<button class="voice-fab" id="voiceFab" onclick="toggleVoiceRecord()" title="음성으로 입력">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="1" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="23" x2="12" y2="19"/></svg>
+</button>
+<div class="voice-overlay" id="voiceOverlay">
+  <div class="voice-panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <h3 style="font-size:1.125rem;font-weight:700">음성 입력</h3>
+      <button class="btn btn-ghost btn-sm" onclick="closeVoicePanel()" style="font-size:1.25rem;padding:4px 8px">&times;</button>
+    </div>
+    <div class="voice-status" id="voiceStatus">마이크 버튼을 누르면 녹음이 시작됩니다.</div>
+    <div style="text-align:center;margin:16px 0">
+      <button class="btn btn-pri" id="voiceRecBtn" onclick="toggleVoiceRecord()" style="border-radius:50%;width:64px;height:64px;padding:0">
+        <svg id="voiceMicIcon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="1" width="6" height="12" rx="3"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="23" x2="12" y2="19"/></svg>
+        <svg id="voiceStopIcon" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      </button>
+    </div>
+    <div class="voice-transcript" id="voiceTranscript" style="color:var(--muted);font-style:italic">녹음된 내용이 여기에 표시됩니다...</div>
+    <div class="voice-fields" id="voiceFields" style="display:none"></div>
+    <div id="voiceActions" style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeVoicePanel()">취소</button>
+      <button class="btn btn-pri" id="voiceApplyBtn" onclick="applyVoiceFields()" style="display:none">입력 적용</button>
+    </div>
+  </div>
+</div>
 <div class="s-layout">
   <nav class="s-sidebar">
     <div class="s-sidebar-logo">
@@ -2340,6 +2378,162 @@ async function runAICheckAnalysis(issues,context){
   ['inItems','inDx','inAccDate','inClaimDate'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('input',scheduleCheck)});
   var admit=document.getElementById('inAdmit');if(admit)admit.addEventListener('change',scheduleCheck);
   var ins=document.getElementById('inInsurer');if(ins)ins.addEventListener('change',scheduleCheck);
+})();
+
+// ═══ VOICE INPUT ═══
+let voiceRecognition=null,voiceIsRecording=false,voiceParsedFields=null;
+function showVoiceFab(){const f=document.getElementById('voiceFab');if(f)f.style.display='flex'}
+function hideVoiceFab(){const f=document.getElementById('voiceFab');if(f)f.style.display='none'}
+function toggleVoiceRecord(){
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){showToast('이 브라우저는 음성 인식을 지원하지 않습니다. Chrome을 사용하세요.','error');return}
+  if(voiceIsRecording){stopVoiceRecord();return}
+  const ov=document.getElementById('voiceOverlay');ov.classList.add('active');
+  startVoiceRecord();
+}
+function startVoiceRecord(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  voiceRecognition=new SR();voiceRecognition.lang='ko-KR';voiceRecognition.continuous=true;voiceRecognition.interimResults=true;
+  let finalText='';
+  document.getElementById('voiceStatus').textContent='녹음 중... 말씀하세요.';
+  document.getElementById('voiceTranscript').textContent='';
+  document.getElementById('voiceTranscript').style.cssText='';
+  document.getElementById('voiceFields').style.display='none';
+  document.getElementById('voiceApplyBtn').style.display='none';
+  document.getElementById('voiceMicIcon').style.display='none';
+  document.getElementById('voiceStopIcon').style.display='';
+  document.getElementById('voiceRecBtn').style.background='#EF4444';
+  const fab=document.getElementById('voiceFab');fab.classList.add('recording');
+  voiceIsRecording=true;
+  voiceRecognition.onresult=function(e){
+    let interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)finalText+=e.results[i][0].transcript+' ';
+      else interim+=e.results[i][0].transcript;
+    }
+    document.getElementById('voiceTranscript').textContent=(finalText+interim).trim()||'듣고 있습니다...';
+  };
+  voiceRecognition.onerror=function(e){
+    if(e.error==='no-speech'){document.getElementById('voiceStatus').textContent='음성이 감지되지 않았습니다. 다시 시도하세요.'}
+    else{document.getElementById('voiceStatus').textContent='오류: '+e.error}
+    resetVoiceUI();
+  };
+  voiceRecognition.onend=function(){
+    if(voiceIsRecording){voiceIsRecording=false;resetVoiceUI();const t=finalText.trim();if(t)parseVoiceInput(t);else document.getElementById('voiceStatus').textContent='인식된 텍스트가 없습니다.'}
+  };
+  voiceRecognition.start();
+}
+function stopVoiceRecord(){voiceIsRecording=false;if(voiceRecognition)voiceRecognition.stop();resetVoiceUI()}
+function resetVoiceUI(){
+  document.getElementById('voiceMicIcon').style.display='';
+  document.getElementById('voiceStopIcon').style.display='none';
+  document.getElementById('voiceRecBtn').style.background='';
+  document.getElementById('voiceFab').classList.remove('recording');
+}
+function closeVoicePanel(){
+  document.getElementById('voiceOverlay').classList.remove('active');
+  if(voiceIsRecording)stopVoiceRecord();
+  voiceParsedFields=null;
+}
+async function parseVoiceInput(text){
+  document.getElementById('voiceStatus').innerHTML='<div class="spinner" style="width:16px;height:16px;display:inline-block;vertical-align:middle;margin-right:6px"></div>내용을 분석 중...';
+  const sysPrompt=`당신은 한의원 자동차보험 청구 데이터 추출기입니다.
+사용자가 말한 내용에서 다음 필드를 추출하여 JSON으로 반환하세요:
+- dx: 진단명 또는 상병코드 (예: S13.4, M54.5)
+- accDate: 사고일 (YYYY-MM-DD 형식, 상대 날짜는 오늘 ${new Date().toISOString().slice(0,10)} 기준 계산)
+- claimDate: 청구일 (YYYY-MM-DD 형식)
+- admit: 입원 여부 ("Y" 또는 "N")
+- insurer: 보험사 이름 (삼성화재, 현대해상, DB손해보험, KB손해보험, 메리츠화재, 한화손해보험, 흥국화재, MG손해보험, 롯데손해보험 중 하나)
+- items: 시술 항목 배열 (예: ["침", "추나", "약침", "부항"])
+- bodyParts: 시술 부위 배열 (예: ["경추", "요추"])
+- patientChart: 차트번호
+- patientMemo: 추가 메모
+
+추출할 수 없는 필드는 null로 설정하세요.
+반드시 유효한 JSON만 반환하세요. 설명 없이 JSON만.`;
+  const result=await callAI(sysPrompt,text,500);
+  if(!result){
+    document.getElementById('voiceStatus').textContent='AI 분석에 실패했습니다. 설정에서 API 키를 확인하세요.';
+    if(!getAIKey()){showToast('설정 탭에서 AI API 키를 등록하세요.','error')}
+    return;
+  }
+  try{
+    const jsonMatch=result.match(/\{[\s\S]*\}/);
+    if(!jsonMatch)throw new Error('JSON not found');
+    voiceParsedFields=JSON.parse(jsonMatch[0]);
+    renderVoiceFields(voiceParsedFields);
+  }catch(e){
+    document.getElementById('voiceStatus').textContent='분석 결과를 파싱할 수 없습니다.';
+    console.warn('Voice parse error:',e,result);
+  }
+}
+function renderVoiceFields(f){
+  const labels={dx:'진단코드',accDate:'사고일',claimDate:'청구일',admit:'입원 여부',insurer:'보험사',items:'시술 항목',bodyParts:'시술 부위',patientChart:'차트번호',patientMemo:'메모'};
+  let html='';let count=0;
+  for(const[k,v]of Object.entries(f)){
+    if(v===null||v===undefined||(Array.isArray(v)&&!v.length))continue;
+    const display=Array.isArray(v)?v.join(', '):v==='Y'?'입원':v==='N'?'외래':String(v);
+    html+=`<div class="voice-field-row"><span class="vf-label">${labels[k]||k}</span><span class="vf-value">${display}</span><span class="vf-check">&#10003;</span></div>`;
+    count++;
+  }
+  if(!count){document.getElementById('voiceStatus').textContent='추출된 필드가 없습니다.';return}
+  document.getElementById('voiceStatus').textContent=count+'개 필드를 인식했습니다.';
+  document.getElementById('voiceFields').innerHTML=html;
+  document.getElementById('voiceFields').style.display='';
+  document.getElementById('voiceApplyBtn').style.display='';
+}
+function applyVoiceFields(){
+  const f=voiceParsedFields;if(!f)return;
+  const checkNav=document.querySelector('[data-panel="check"]');
+  if(checkNav)switchPanel(checkNav);
+  setTimeout(function(){
+    if(f.dx){const el=document.getElementById('inDx');if(el){el.value=f.dx;el.dispatchEvent(new Event('input'))}}
+    if(f.accDate){const el=document.getElementById('inAccDate');if(el){el.value=f.accDate;el.dispatchEvent(new Event('change'))}}
+    if(f.claimDate){const el=document.getElementById('inClaimDate');if(el){el.value=f.claimDate;el.dispatchEvent(new Event('change'))}}
+    if(f.admit){const el=document.getElementById('inAdmit');if(el){el.value=f.admit;el.dispatchEvent(new Event('change'))}}
+    if(f.insurer){
+      const el=document.getElementById('inInsurer');if(el){
+        const ins=INSURERS.find(i=>i.name===f.insurer);
+        if(ins){el.value=ins.id;el.dispatchEvent(new Event('change'))}
+      }
+    }
+    if(f.patientChart){const el=document.getElementById('inPatientChart');if(el)el.value=f.patientChart}
+    if(f.bodyParts&&f.bodyParts.length){
+      const btns=document.querySelectorAll('#bodyPartSelector .body-part-btn');
+      btns.forEach(function(btn){
+        const label=btn.textContent.trim();
+        if(f.bodyParts.some(function(bp){return label.includes(bp)||bp.includes(label)})){
+          if(!btn.classList.contains('selected'))btn.click();
+        }
+      });
+    }
+    if(f.items&&f.items.length){
+      const catMap={'침':['침'],'부항':['부항'],'뜸':['뜸'],'추나':['추나'],'약침':['약침'],'첩약':['첩약'],'처치':['처치'],'물리치료':['물리치료'],'검사':['검사']};
+      f.items.forEach(function(item){
+        const catBtns=document.querySelectorAll('#feeCats .fee-cat-btn');
+        catBtns.forEach(function(btn){
+          if(btn.textContent.trim()===item||item.includes(btn.textContent.trim())){
+            btn.click();
+            setTimeout(function(){
+              const gridItems=document.querySelectorAll('#feeItemsGrid .fee-item-btn');
+              if(gridItems.length>0)gridItems[0].click();
+            },100);
+          }
+        });
+      });
+    }
+    closeVoicePanel();
+    showToast('음성 입력 내용이 적용되었습니다.','success');
+    setTimeout(function(){runCheck()},500);
+  },200);
+}
+// Show fab when in app view
+(function initVoiceFab(){
+  const obs=new MutationObserver(function(){
+    const layout=document.querySelector('.s-layout');
+    if(layout&&layout.offsetParent!==null)showVoiceFab();else hideVoiceFab();
+  });
+  obs.observe(document.body,{childList:true,subtree:true,attributes:true});
+  setTimeout(function(){const layout=document.querySelector('.s-layout');if(layout&&layout.offsetParent!==null)showVoiceFab()},500);
 })();
 
 function connectSupabase(){const url=document.getElementById('sbUrl').value.trim(),key=document.getElementById('sbAnonKey').value.trim();if(!url||!key){showSbTestResult('URL과 Anon Key를 모두 입력하세요.',true);return}setSbConfig(url,key);if(initSupabase()){showSbTestResult('연동 설정이 저장되었습니다. 로그인 시 DB 모드로 동작합니다.',false);updateConnectionUI()}else{showSbTestResult('Supabase 초기화에 실패했습니다. URL과 Key를 확인하세요.',true)}}
