@@ -781,7 +781,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 #landing .film-hero-slide--three{background-image:url('assets/story-03-documents.svg');animation-delay:14s}
 #landing .film-hero-slide--four{background-image:url('assets/story-04-closing.svg');animation-delay:21s}
 #landing .film-hero-video{object-fit:cover;opacity:0;animation:clinicFilmFade 28s linear infinite}
-#landing .film-hero-shade{z-index:-1;background:linear-gradient(90deg,rgba(15,23,42,1) 0%,rgba(15,23,42,1) 42%,rgba(15,23,42,.7) 62%,rgba(15,23,42,.3) 100%)}
+#landing .film-hero-shade{z-index:-1;background:linear-gradient(90deg,rgba(15,23,42,1) 0%,rgba(15,23,42,1) 55%,rgba(15,23,42,.85) 75%,rgba(15,23,42,.5) 100%)}
 #landing .film-hero-note{position:absolute;right:20px;bottom:14px;font-size:.7rem;color:rgba(255,255,255,.8)}
 #landing .film-hero-inner{width:min(1200px,100%);margin:auto;padding:96px 32px}
 #landing .film-hero h1{font-size:clamp(2.5rem,5vw,4.3rem);line-height:1.24;letter-spacing:-.055em;color:#fff;word-break:keep-all;max-width:780px;margin:0 0 24px;font-weight:750}
@@ -797,7 +797,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 #landing .l-hero .l-product{width:100%}
 #landing .l-hero .l-product:before{content:"청구보감 미리보기";display:block;text-align:center;font-size:clamp(1.4rem,2.3vw,2rem);font-weight:700;letter-spacing:-.03em;color:#17243A;margin-bottom:24px}
 @keyframes clinicFilmFade{0%{opacity:0}4%{opacity:1}25%{opacity:1}29%,100%{opacity:0}}
-@media(max-width:700px){#landing .film-hero{min-height:620px;min-height:calc(100svh - 64px)}#landing .film-hero-inner{padding:80px 24px}#landing .film-hero h1{font-size:clamp(2.15rem,8vw,3rem)}#landing .film-hero-shade{background:linear-gradient(90deg,rgba(15,23,42,1),rgba(15,23,42,.55))}#landing .film-hero-slide{background-position:62% center}#landing .l-hero{padding:60px 22px}}
+@media(max-width:700px){#landing .film-hero{min-height:620px;min-height:calc(100svh - 64px)}#landing .film-hero-inner{padding:80px 24px}#landing .film-hero h1{font-size:clamp(2.15rem,8vw,3rem)}#landing .film-hero-shade{background:linear-gradient(180deg,rgba(15,23,42,1) 0%,rgba(15,23,42,.85) 60%,rgba(15,23,42,.6) 100%)}#landing .film-hero-slide{background-position:62% center}#landing .l-hero{padding:60px 22px}}
 @media(prefers-reduced-motion:reduce){#landing .film-hero-video{display:none}#landing .film-hero-slide{animation:none;opacity:0}#landing .film-hero-slide--one{opacity:1}}
 </style>
 </head>
@@ -1340,6 +1340,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
           시연 데이터로 사전점검 체험하기
         </button>
       </div>
+      <div id="dashAlerts" style="margin-bottom:24px"></div>
       <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">바로가기</h3>
       <div class="dash-actions">
         <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=check]'))"><div class="dash-action-icon" style="background:var(--pri-light)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg></div><div><h3>청구 사전점검</h3><p>수가·횟수·조합 규칙을 자동으로 대조하여 확인 필요 항목을 찾습니다.</p></div></div>
@@ -1823,7 +1824,24 @@ const panelDescs={dashboard:'청구 현황과 주요 기능을 한눈에 확인�
 function switchPanel(el){const p=el.dataset?el.dataset.panel:el.getAttribute('data-panel');if(!p)return;document.querySelectorAll('.s-nav-item').forEach(n=>n.classList.remove('active'));document.querySelector(`.s-nav-item[data-panel="${p}"]`).classList.add('active');document.querySelectorAll('.s-panel').forEach(x=>x.classList.remove('active'));document.getElementById('p-'+p).classList.add('active');document.getElementById('panelTitle').textContent=panelTitles[p]||'';const descEl=document.getElementById('panelDesc');if(descEl)descEl.textContent=panelDescs[p]||'';if(p==='history')renderHistory();if(p==='lookup')searchFee();if(p==='records')initChecklist();if(p==='dashboard')updateDashboard();if(p==='patients'){renderPatientList();checkPatientAlerts()}if(p==='benchmark')renderBenchmark()}
 function toggleFaq(btn){const a=btn.nextElementSibling,o=a.classList.contains('open');document.querySelectorAll('.l-faq-q').forEach(q=>{q.classList.remove('open');q.setAttribute('aria-expanded','false')});document.querySelectorAll('.l-faq-a').forEach(x=>x.classList.remove('open'));if(!o){btn.classList.add('open');btn.setAttribute('aria-expanded','true');a.classList.add('open')}}
 function switchFeatTab(btn,idx){document.querySelectorAll('.l-feat-tab').forEach(t=>{t.classList.remove('active');t.setAttribute('aria-selected','false')});const panels=document.querySelectorAll('.l-feat-panel');panels.forEach(p=>{if(p.classList.contains('active')){p.style.opacity='0';p.style.transform='translateY(12px)';setTimeout(()=>{p.classList.remove('active');p.style.opacity='';p.style.transform=''},200)}else{p.classList.remove('active')}});btn.classList.add('active');btn.setAttribute('aria-selected','true');setTimeout(()=>{const panel=document.getElementById('featPanel'+idx);if(panel){panel.classList.add('active');panel.style.opacity='0';panel.style.transform='translateY(16px)';requestAnimationFrame(()=>{panel.style.transition='opacity .4s cubic-bezier(.16,1,.3,1),transform .4s cubic-bezier(.16,1,.3,1)';panel.style.opacity='1';panel.style.transform='translateY(0)';setTimeout(()=>{panel.style.transition='';panel.style.opacity='';panel.style.transform=''},400)})}},220)}
-function updateDashboard(){const h=ls(HIST_KEY)||[],r=ls(RULES_KEY)||[],m=new Date().toISOString().slice(0,7),mh=h.filter(x=>x.date&&x.date.startsWith(m)),ti=mh.reduce((s,x)=>s+(x.issueCount||0),0);document.getElementById('dashCheckCount').textContent=mh.length+'건';document.getElementById('dashIssueCount').textContent=ti+'건';document.getElementById('dashRuleCount').textContent=r.length+'건'}
+function updateDashboard(){const h=ls(HIST_KEY)||[],r=ls(RULES_KEY)||[],m=new Date().toISOString().slice(0,7),mh=h.filter(x=>x.date&&x.date.startsWith(m)),ti=mh.reduce((s,x)=>s+(x.issueCount||0),0);document.getElementById('dashCheckCount').textContent=mh.length+'건';document.getElementById('dashIssueCount').textContent=ti+'건';document.getElementById('dashRuleCount').textContent=r.length+'건';renderDashAlerts()}
+async function renderDashAlerts(){
+  const el=document.getElementById('dashAlerts');if(!el)return;
+  const pts=await getPatients();if(!pts.length){el.innerHTML='';return}
+  const now=Date.now(),alerts=[];
+  for(const p of pts){
+    if(!p.accDate)continue;
+    const days=Math.ceil((now-new Date(p.accDate).getTime())/86400000);
+    if(days>=49&&days<56)alerts.push({type:'warn',chart:p.chart,msg:`사고일로부터 ${days}일 — 8주(56일) 한도 임박`,sub:'소견서 준비를 권장합니다.'});
+    else if(days>=56)alerts.push({type:'danger',chart:p.chart,msg:`사고일로부터 ${days}일 — 8주 초과`,sub:'8주 초과 소견서가 필요합니다.'});
+    if((p.totalVisits||0)>=20)alerts.push({type:'info',chart:p.chart,msg:`총 내원 ${p.totalVisits}회 — 장기 치료`,sub:'치료 계획서 갱신을 검토하세요.'});
+  }
+  if(!alerts.length){el.innerHTML='';return}
+  el.innerHTML='<h3 style="font-size:1rem;font-weight:700;margin-bottom:12px">환자 알림</h3>'+alerts.map(a=>{
+    const bg=a.type==='danger'?'var(--danger-bg)':a.type==='warn'?'#FFF7ED':'var(--pri-50)';
+    const bc=a.type==='danger'?'var(--danger)':a.type==='warn'?'var(--warning)':'var(--pri)';
+    return `<div style="padding:12px 16px;background:${bg};border-left:3px solid ${bc};border-radius:var(--radius-sm);margin-bottom:8px"><div style="font-size:.875rem;font-weight:600">${a.chart} — ${a.msg}</div><div style="font-size:.8125rem;color:var(--text-sec)">${a.sub}</div></div>`
+  }).join('')}
 
 const COL_ALIASES={code:['코드','수가코드','행위코드','code','item_code','EDI코드'],times:['횟수','회','수량','qty','times','count'],price:['단가','금액','price','amount','수가단가'],days:['일수','일','days']};
 function parseCSV(t){const L=t.trim().split(/\r?\n/).filter(l=>l.trim());if(L.length<2)return[];const hdr=L[0].split(',').map(h=>h.trim().replace(/"/g,''));const cm={};for(const[f,al]of Object.entries(COL_ALIASES)){const i=hdr.findIndex(h=>al.some(a=>h.toLowerCase()===a.toLowerCase()));if(i>=0)cm[f]=i}if(cm.code===undefined)return[];const rows=[];for(let i=1;i<L.length;i++){const c=L[i].split(',').map(x=>x.trim().replace(/"/g,''));const code=c[cm.code]||'';if(!code)continue;rows.push({code,times:parseInt(c[cm.times])||1,price:parseInt(c[cm.price])||0})}return rows}
@@ -1877,6 +1895,7 @@ async function runCheck(){
   // ═══ INSURER-SPECIFIC CHECKS ═══
   const insurerId=document.getElementById('inInsurer')?.value;
   const insurer=INSURERS.find(i=>i.id===insurerId);
+  if(insurer){issues.push({id:'INS-00',risk:'info',title:`${insurer.name} 선택됨`,body:`보험사마다 심사 기준과 삭감 경향이 다를 수 있습니다. ${insurer.name}의 최신 심사 경향을 확인하세요.`,fix:'보험사별 심사 기준 차이는 시술 조합, 횟수 한도, 소견서 요구 수준 등에서 발생할 수 있습니다. 해당 보험사의 최근 심사 경향을 참고하세요.'})}
   if(insurer&&insurer.strictCats.length){
     const strictHits=insurer.strictCats.filter(cat=>catSet.has(cat));
     if(strictHits.length>=2){issues.push({id:'INS-01',risk:'high',title:`${insurer.name}: 엄격 심사 항목 조합`,body:`${insurer.name}${josa(insurer.name,'은는')} ${strictHits.join('+')} 동시 청구 시 삭감률이 높은 것으로 알려져 있습니다.`,fix:`${insurer.name} 심사 경향에 맞게 각 항목의 의학적 필요성을 더 상세히 기재하세요.`})}
@@ -2320,6 +2339,7 @@ async function runAICheckAnalysis(issues,context){
   function scheduleCheck(){clearTimeout(timer);var raw=document.getElementById('inItems').value.trim();if(!raw)return;timer=setTimeout(function(){runCheck()},800)}
   ['inItems','inDx','inAccDate','inClaimDate'].forEach(function(id){var el=document.getElementById(id);if(el)el.addEventListener('input',scheduleCheck)});
   var admit=document.getElementById('inAdmit');if(admit)admit.addEventListener('change',scheduleCheck);
+  var ins=document.getElementById('inInsurer');if(ins)ins.addEventListener('change',scheduleCheck);
 })();
 
 function connectSupabase(){const url=document.getElementById('sbUrl').value.trim(),key=document.getElementById('sbAnonKey').value.trim();if(!url||!key){showSbTestResult('URL과 Anon Key를 모두 입력하세요.',true);return}setSbConfig(url,key);if(initSupabase()){showSbTestResult('연동 설정이 저장되었습니다. 로그인 시 DB 모드로 동작합니다.',false);updateConnectionUI()}else{showSbTestResult('Supabase 초기화에 실패했습니다. URL과 Key를 확인하세요.',true)}}
