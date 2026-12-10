@@ -767,6 +767,11 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 
 
 
+
+/* Keep the final call to action still. */
+#landing .l-cta .btn{transition:none}
+#landing .l-cta .btn:hover,#landing .l-cta .btn:active{transform:none}
+#landing .l-cta .btn .ripple{display:none}
 </style>
 </head>
 <body>
@@ -1187,7 +1192,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 
 
 <!-- CTA -->
-<section class="l-cta reveal-scale">
+<section class="l-cta">
   <div class="l-cta-inner">
     <h2>지금 바로 체험해 보세요</h2>
     <p>청구 항목의 조합과 횟수를 미리 살펴보고,<br>확인이 필요한 이유를 한곳에서 확인하세요.</p>
