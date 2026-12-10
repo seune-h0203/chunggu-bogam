@@ -782,6 +782,19 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 #landing .l-partners-set{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-items:center;gap:30px 36px;max-width:900px;width:100%;margin:0 auto;padding:12px 32px}
 #landing .l-partners-set img{max-width:100%;height:32px;object-fit:contain;opacity:.7}
 @media(max-width:600px){#landing .l-partners-set{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 30px}#landing .l-partners-set img{height:28px}}
+
+/* Quiet landing interactions: preserve the opening and useful state feedback. */
+#landing :is(.l-faq-item,.l-example-item):hover{transform:none;box-shadow:none}
+#landing .l-example-item:hover{border-left-width:initial}
+#landing .l-flow-step:hover .l-flow-num{transform:none;box-shadow:none}
+#landing .btn{transition:background-color .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease}
+#landing .btn:hover,#landing .btn:active{transform:none}
+#landing .btn .ripple{display:none}
+#landing .l-faq-a{transition:max-height .25s ease,padding .25s ease,opacity .2s ease}
+#landing .l-faq-q svg{transition:transform .2s ease}
+@media (prefers-reduced-motion:reduce){
+  #landing .l-faq-a,#landing .l-faq-q svg,#landing .btn{transition:none}
+}
 </style>
 </head>
 <body>
