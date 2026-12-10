@@ -1032,6 +1032,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
         <div>
           <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">분석 결과</h3>
           <div id="translateResults" style="color:var(--muted);padding:24px;text-align:center">통보서 이미지를 업로드하거나 조정사유 코드를 직접 입력하세요.</div>
+          <div id="aiTranslateWrap" style="display:none;margin-top:16px"></div>
           <div class="mt-6"><button class="btn btn-sec btn-sm" onclick="saveAsRule()" id="btnSaveRule" style="display:none">이 결과를 학습 규칙으로 저장</button></div>
         </div>
       </div>
@@ -1540,7 +1541,33 @@ function handleOCR(inp){const f=inp.files[0];if(!f)return;const el=document.getE
 async function doOCR(f){const el=document.getElementById('translateResults');try{const r=await Tesseract.recognize(f,'kor+eng',{logger:m=>{if(m.status==='recognizing text')el.innerHTML=`<div style="padding:24px;text-align:center">텍스트 인식 중... ${Math.round((m.progress||0)*100)}%</div>`}});const t=r.data.text;if(!t.trim()){el.innerHTML='<div style="padding:24px;text-align:center;color:var(--muted)">텍스트를 인식하지 못했습니다.</div>';return}renderTranslateResults(extractAdjCodes(t))}catch(e){el.innerHTML=`<div style="padding:24px;text-align:center;color:var(--danger)">OCR 오류: ${e.message}</div>`}}
 function extractAdjCodes(t){const f=[];let m;const p=/[A-Z]\d{4}/g;while((m=p.exec(t))!==null)if(ADJ_CODES[m[0]])f.push(m[0]);return[...new Set(f)]}
 function translateCode(){const c=document.getElementById('codeInput').value.trim().toUpperCase();if(!c)return;const allInputs=c.split(/[,\s]+/).filter(x=>x);const known=allInputs.filter(x=>ADJ_CODES[x]);const unknown=allInputs.filter(x=>!ADJ_CODES[x]);renderTranslateResults(known,unknown)}
-function renderTranslateResults(codes,unknownCodes){const el=document.getElementById('translateResults');const unk=unknownCodes||[];if(!codes.length&&!unk.length){el.innerHTML='<div style="padding:24px;text-align:center;color:var(--muted)">인식된 조정사유 코드가 없습니다.</div>';document.getElementById('btnSaveRule').style.display='none';return}let html='';if(unk.length){html+=`<div style="padding:12px 16px;background:var(--pri-50);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:12px"><div style="font-size:.8125rem;color:var(--text-sec);font-weight:600;margin-bottom:4px">확인할 수 없는 코드</div><div style="font-size:.8125rem;color:var(--muted)">${unk.map(c=>`<span class="badge" style="margin-right:4px">${c}</span>`).join('')}</div><div style="font-size:.75rem;color:var(--muted);margin-top:4px">등록되지 않은 코드입니다. 코드를 다시 확인하거나, 최신 고시 원문을 참고하세요.</div></div>`}if(!codes.length){el.innerHTML=html;document.getElementById('btnSaveRule').style.display='none';return}lastTranslateResults=codes;const cn={A:'금액',F:'횟수/기간',K:'급여구분',B:'중복/포괄',J:'상병관련',M:'선별심사',D:'입원',T:'치료기간',N:'기재/서식',C:'조합/다종'};html+=codes.map(code=>{const a=ADJ_CODES[code];if(!a)return'';return`<div class="code-result-item"><div class="flex items-center" style="gap:8px;margin-bottom:8px"><span class="badge badge-blue">${cn[a.cat]||a.cat}</span><span class="font-mono fw-600">${code}</span></div><div class="fw-600" style="margin-bottom:4px">${a.msg}</div><div class="result-fix">${a.fix}</div></div>`}).join('');el.innerHTML=html;document.getElementById('btnSaveRule').style.display='inline-flex'}
+function renderTranslateResults(codes,unknownCodes){const el=document.getElementById('translateResults');const unk=unknownCodes||[];if(!codes.length&&!unk.length){el.innerHTML='<div style="padding:24px;text-align:center;color:var(--muted)">인식된 조정사유 코드가 없습니다.</div>';document.getElementById('btnSaveRule').style.display='none';return}let html='';if(unk.length){html+=`<div style="padding:12px 16px;background:var(--pri-50);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:12px"><div style="font-size:.8125rem;color:var(--text-sec);font-weight:600;margin-bottom:4px">확인할 수 없는 코드</div><div style="font-size:.8125rem;color:var(--muted)">${unk.map(c=>`<span class="badge" style="margin-right:4px">${c}</span>`).join('')}</div><div style="font-size:.75rem;color:var(--muted);margin-top:4px">등록되지 않은 코드입니다. 코드를 다시 확인하거나, 최신 고시 원문을 참고하세요.</div></div>`}if(!codes.length){el.innerHTML=html;document.getElementById('btnSaveRule').style.display='none';return}lastTranslateResults=codes;const cn={A:'금액',F:'횟수/기간',K:'급여구분',B:'중복/포괄',J:'상병관련',M:'선별심사',D:'입원',T:'치료기간',N:'기재/서식',C:'조합/다종'};html+=codes.map(code=>{const a=ADJ_CODES[code];if(!a)return'';return`<div class="code-result-item"><div class="flex items-center" style="gap:8px;margin-bottom:8px"><span class="badge badge-blue">${cn[a.cat]||a.cat}</span><span class="font-mono fw-600">${code}</span></div><div class="fw-600" style="margin-bottom:4px">${a.msg}</div><div class="result-fix">${a.fix}</div></div>`}).join('');el.innerHTML=html;document.getElementById('btnSaveRule').style.display='inline-flex';runAITranslateAnalysis(codes)}
+async function runAITranslateAnalysis(codes){
+  if(!codes.length)return;
+  const wrap=document.getElementById('aiTranslateWrap');
+  if(!wrap)return;
+  wrap.style.display='block';
+  wrap.innerHTML='<div class="ai-summary-box"><h4><span class="ai-badge">AI</span> AI 삭감 패턴 분석</h4><div class="ai-loading"><div class="spinner"></div>조정사유를 분석하고 있습니다...</div></div>';
+  const sysPrompt=`당신은 한의원 자동차보험 심사 결과 통보서 조정사유를 분석하는 AI입니다.
+
+규칙:
+1. "삭감 확실", "불인정 확정" 같은 확정적 표현을 사용하지 마세요.
+2. 조정사유 코드 조합에서 보이는 삭감 패턴을 분석하세요.
+3. 각 코드별 대응 방향을 간결하게 안내하세요.
+4. 이의신청 가능성이 있는 항목은 별도로 안내하세요.
+5. 400자 이내로 간결하게 작성하세요.`;
+  const codeText=codes.map(c=>{const a=ADJ_CODES[c];return a?`${c}: ${a.msg} (대응: ${a.fix})`:`${c}: 미등록 코드`}).join('\n');
+  const userPrompt=`통보서 조정사유 코드 (${codes.length}건):\n${codeText}\n\n위 조정사유 코드의 삭감 패턴을 분석하고 대응 방향을 안내해 주세요.`;
+  let result=await callAI(sysPrompt,userPrompt,800);
+  let isDemo=false;
+  if(!result){
+    result=`■ 조정사유 분석 (${codes.length}건)\n\n`;
+    codes.forEach(c=>{const a=ADJ_CODES[c];if(a)result+=`▸ ${c} — ${a.msg}\n  대응: ${a.fix}\n\n`});
+    result+=`■ 권장 조치\n• 삭감 항목의 진료기록부를 확인하고, 사유 기재가 충분한지 검토하세요.\n• 반복 삭감 패턴이 있다면 학습 규칙으로 저장하여 다음 청구에 반영하세요.`;
+    isDemo=true;
+  }
+  wrap.innerHTML=`<div class="ai-summary-box"><h4><span class="ai-badge">AI</span> AI 삭감 패턴 분석</h4><div class="ai-content">${result.replace(/\n/g,'<br>')}</div><div class="ai-disclaimer">${isDemo?'(시연용 데이터) ':''}이 분석은 AI가 조정사유를 요약한 것이며, 정확한 조정사유는 심평원 원본 통보서를 확인하세요.</div></div>`;
+}
 function saveAsRule(){if(!lastTranslateResults||!lastTranslateResults.length)return;if(!appSettings.saveRules){alert('학습 규칙 저장이 꺼져 있습니다.');return}const c=prompt('관련 수가 코드 (쉼표 구분):');if(!c)return;const cl=c.split(/[,\s]+/).filter(x=>x);const rules=ls(RULES_KEY)||[];for(const adj of lastTranslateResults){const a=ADJ_CODES[adj];if(!a)continue;const rule={adjCode:adj,codes:cl,fix:a.fix,date:new Date().toISOString()};rules.push(rule);if(sbConnected()&&sbUser)sbSaveLearnedRule(rule)}ls(RULES_KEY,rules);alert('학습 규칙이 저장되었습니다.')}
 
 let selectedTpl=null;
@@ -1879,7 +1906,7 @@ async function runAICheckAnalysis(issues,context){
   const issueText=issues.map(i=>`[${i.risk}] ${i.title}: ${i.body||''} → 대응: ${i.fix||''}`).join('\n');
   const userPrompt=`진단: ${context.dx||'미입력'}\n치료 기간: ${context.days||0}일\n입원 여부: ${context.admit?'예':'아니오'}\n보험사: ${context.insurer||'미선택'}\n\n점검 결과 (${issues.length}건):\n${issueText}\n\n위 점검 결과를 분석하고 조치 우선순위를 안내해 주세요.`;
   await new Promise(r=>setTimeout(r,1500));
-  let result=await callClaudeAPI(sysPrompt,userPrompt,1000);
+  let result=await callAI(sysPrompt,userPrompt,1000);
   let isDemo=false;
   if(!result){result=getDemoCheckAnalysis(issues,context);isDemo=true}
   wrap.innerHTML=`<div class="ai-summary-box"><h4><span class="ai-badge">AI</span> AI 점검 분석</h4><div class="ai-content">${result.replace(/\n/g,'<br>')}</div><div class="ai-disclaimer">${isDemo?'(시연용 데이터) ':''}이 분석은 AI가 점검 결과를 요약한 것이며, 심평원의 최종 심사 결과를 보장하지 않습니다. 의료인이 진료 사실에 맞게 판단하세요.</div></div>`;

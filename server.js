@@ -30,13 +30,19 @@ const server = http.createServer(async (req, res) => {
       try {
         const { system, prompt } = JSON.parse(body);
         const fullPrompt = `${system}\n\n---\n\n${prompt}`;
+        const tmpFile = path.join(__dirname, '.ai-prompt-tmp.txt');
+        fs.writeFileSync(tmpFile, fullPrompt, 'utf8');
         const result = execSync(
-          `echo ${JSON.stringify(fullPrompt)} | claude --print --model claude-sonnet-4-20250514`,
-          { encoding: 'utf8', timeout: 30000, maxBuffer: 1024 * 1024 }
+          `claude --print --model claude-haiku-5-5 < "${tmpFile}"`,
+          { encoding: 'utf8', timeout: 60000, maxBuffer: 1024 * 1024, shell: true }
         );
+        try { fs.unlinkSync(tmpFile); } catch (_) {}
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ text: result.trim() }));
       } catch (e) {
+        const tmpFile = path.join(__dirname, '.ai-prompt-tmp.txt');
+        try { fs.unlinkSync(tmpFile); } catch (_) {}
+        console.error('AI 호출 실패:', e.message?.substring(0, 200));
         res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
         res.end(JSON.stringify({ error: e.message }));
       }
