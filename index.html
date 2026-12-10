@@ -89,23 +89,23 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 .intro-content{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .intro-content.hidden{visibility:hidden;opacity:0}
 .intro-fragments{position:absolute;inset:0;overflow:hidden}
-.intro-frag{position:absolute;font-size:.75rem;font-weight:500;font-variant-numeric:tabular-nums;color:rgba(148,163,184,0);letter-spacing:.02em;white-space:nowrap;will-change:transform,opacity}
+.intro-frag{position:absolute;font-size:clamp(.85rem,1vw,1rem);font-weight:600;font-variant-numeric:tabular-nums;color:rgba(193,211,232,0);letter-spacing:.02em;white-space:nowrap;will-change:transform,opacity}
 .intro-frag-line{position:absolute;background:rgba(59,130,246,.12);height:1px;will-change:transform,opacity}
 .intro-center{position:relative;z-index:2;text-align:center;padding:0 24px}
 .intro-kw-row{display:flex;gap:28px;justify-content:center;margin-bottom:32px}
-.intro-kw{display:flex;align-items:center;gap:7px;color:rgba(255,255,255,0);font-size:.8125rem;font-weight:600;letter-spacing:.01em;will-change:opacity,transform}
+.intro-kw{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,0);opacity:0;font-size:1rem;font-weight:700;letter-spacing:.01em;will-change:opacity,transform}
 .intro-kw svg{width:16px;height:16px;stroke:#3B82F6;fill:none;stroke-width:2;flex-shrink:0}
 .intro-kw-bar{width:0;height:2px;background:#3B82F6;border-radius:1px;margin:-4px auto 28px;will-change:width,opacity}
 .intro-brand{display:flex;flex-direction:column;align-items:center;gap:14px}
 .intro-brand-logo{will-change:transform,opacity}
 .intro-brand-logo svg{margin:0 auto}
-.intro-brand-name{font-size:1.5rem;font-weight:800;color:rgba(255,255,255,0);letter-spacing:-.03em}
+.intro-brand-name{font-size:2.15rem;font-weight:800;color:rgba(255,255,255,0);letter-spacing:-.03em}
 .intro-tagline{margin-top:6px;overflow:hidden}
 .intro-tagline-line{color:rgba(255,255,255,0);font-size:clamp(1.25rem,3vw,1.625rem);font-weight:700;letter-spacing:-.02em;line-height:1.6;will-change:transform,opacity}
 .intro-skip{position:fixed;bottom:24px;right:24px;z-index:10001;padding:8px 16px;border-radius:6px;font-size:.75rem;font-weight:500;color:rgba(255,255,255,.3);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);cursor:pointer;transition:all .2s;font-family:inherit;pointer-events:auto}
 .intro-skip:hover{color:rgba(255,255,255,.55);background:rgba(255,255,255,.09)}
 @media(prefers-reduced-motion:reduce){.intro-overlay,.intro-content,.intro-skip{display:none!important}}
-@media(max-width:600px){.intro-kw-row{flex-direction:column;gap:14px;align-items:center}.intro-brand-name{font-size:1.25rem}.intro-tagline-line{font-size:1.125rem}}
+@media(max-width:600px){.intro-kw-row{flex-direction:column;gap:14px;align-items:center}.intro-brand-name{font-size:1.8rem}.intro-tagline-line{font-size:1.125rem}}
 
 /* ═══ LANDING ═══ */
 #landing{display:block}
@@ -838,7 +838,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
     <div class="intro-kw-bar" id="introBar"></div>
     <div class="intro-brand">
       <div class="intro-brand-logo" id="introBrandLogo">
-        <svg width="44" height="40" viewBox="3 8 87 72" aria-hidden="true"><g transform="translate(0 -10) scale(.29)"><path fill="#3B82F6" d="M260.93,51.74 L256.37,47.84 L249.53,45.56 L118.00,45.56 L109.21,46.86 L100.42,49.47 L91.63,53.37 L85.12,57.28 L77.30,63.47 L69.81,71.28 L63.63,80.07 L59.40,88.53 L20.65,188.81 L20.00,192.07 L20.00,198.26 L20.98,202.16 L22.93,206.07 L27.16,210.63 L31.40,212.91 L34.65,213.88 L72.09,214.21 L72.42,214.86 L66.88,234.72 L94.56,143.56 L100.09,132.81 L104.00,127.93 L109.21,123.05 L117.35,117.84 L131.35,112.63 L142.42,110.35 L181.81,104.81 L207.53,99.60 L232.60,92.77 L244.98,88.53 L256.70,83.65 L257.02,83.98 L226.42,165.37 L221.53,174.81 L215.35,182.95 L204.28,193.05 L198.09,197.28 L188.65,202.49 L170.09,209.65 L160.33,212.26 L146.65,214.53 L201.02,213.23 L209.81,211.28 L217.30,207.70 L221.53,204.77 L227.40,198.91 L231.30,193.05 L234.88,184.58 L247.91,129.88 L264.51,66.72 L264.19,58.26Z"/><path fill="rgba(255,255,255,.45)" d="M296.74,138.67 L292.51,134.12 L289.26,132.16 L285.35,130.86 L248.23,130.53 L236.19,180.67 L233.91,188.16 L231.63,193.05 L227.72,198.91 L219.26,206.72 L211.44,210.95 L203.30,213.23 L144.37,214.86 L118.33,219.09 L100.74,224.30 L92.28,227.88 L83.49,232.77 L74.70,239.28 L69.16,244.81 L64.60,251.00 L61.35,257.84 L60.70,263.37 L62.33,268.26 L66.23,272.16 L71.44,274.12 L212.74,274.12 L225.77,271.51 L239.44,265.65 L250.51,258.16 L259.30,249.70 L266.47,240.26 L270.70,232.44 L283.40,196.30 L298.70,156.58 L299.67,151.70 L299.67,147.14 L299.02,143.56Z"/></g></svg>
+        <svg width="76" height="70" viewBox="3 8 87 72" aria-hidden="true"><g transform="translate(0 -10) scale(.29)"><path fill="#3B82F6" d="M260.93,51.74 L256.37,47.84 L249.53,45.56 L118.00,45.56 L109.21,46.86 L100.42,49.47 L91.63,53.37 L85.12,57.28 L77.30,63.47 L69.81,71.28 L63.63,80.07 L59.40,88.53 L20.65,188.81 L20.00,192.07 L20.00,198.26 L20.98,202.16 L22.93,206.07 L27.16,210.63 L31.40,212.91 L34.65,213.88 L72.09,214.21 L72.42,214.86 L66.88,234.72 L94.56,143.56 L100.09,132.81 L104.00,127.93 L109.21,123.05 L117.35,117.84 L131.35,112.63 L142.42,110.35 L181.81,104.81 L207.53,99.60 L232.60,92.77 L244.98,88.53 L256.70,83.65 L257.02,83.98 L226.42,165.37 L221.53,174.81 L215.35,182.95 L204.28,193.05 L198.09,197.28 L188.65,202.49 L170.09,209.65 L160.33,212.26 L146.65,214.53 L201.02,213.23 L209.81,211.28 L217.30,207.70 L221.53,204.77 L227.40,198.91 L231.30,193.05 L234.88,184.58 L247.91,129.88 L264.51,66.72 L264.19,58.26Z"/><path fill="rgba(255,255,255,.45)" d="M296.74,138.67 L292.51,134.12 L289.26,132.16 L285.35,130.86 L248.23,130.53 L236.19,180.67 L233.91,188.16 L231.63,193.05 L227.72,198.91 L219.26,206.72 L211.44,210.95 L203.30,213.23 L144.37,214.86 L118.33,219.09 L100.74,224.30 L92.28,227.88 L83.49,232.77 L74.70,239.28 L69.16,244.81 L64.60,251.00 L61.35,257.84 L60.70,263.37 L62.33,268.26 L66.23,272.16 L71.44,274.12 L212.74,274.12 L225.77,271.51 L239.44,265.65 L250.51,258.16 L259.30,249.70 L266.47,240.26 L270.70,232.44 L283.40,196.30 L298.70,156.58 L299.67,151.70 L299.67,147.14 L299.02,143.56Z"/></g></svg>
       </div>
       <span class="intro-brand-name" id="introBrandName">청구보감</span>
       <div class="intro-tagline">
@@ -2345,28 +2345,28 @@ function loadSbConfig(){const cfg=getSbConfig();if(cfg){if(document.getElementBy
   var introBottom=overlay.querySelector('.intro-bottom');
   frags.forEach(function(f){f.style.left=f.dataset.ox;f.style.top=f.dataset.oy});
   fragLines.forEach(function(f){f.style.left=f.dataset.ox;f.style.top=f.dataset.oy});
-  tl.to(frags,{color:'rgba(148,163,184,.35)',duration:.6,stagger:{each:.06,from:'random'},ease:'power2.out'},0);
+  tl.to(frags,{color:'rgba(193,211,232,.9)',duration:.6,stagger:{each:.06,from:'random'},ease:'power2.out'},0);
   tl.to(fragLines,{opacity:.4,duration:.5,stagger:.1,ease:'power2.out'},.2);
   var cx=window.innerWidth/2,cy=window.innerHeight/2;
-  tl.to(frags,{left:'50%',top:'50%',xPercent:-50,yPercent:-50,x:function(i){return(i%3-1)*60},y:function(i){return(Math.floor(i/3)-1)*18},color:'rgba(148,163,184,.15)',duration:.8,stagger:.03,ease:'power3.inOut'},1.0);
+  tl.to(frags,{left:'50%',top:'50%',xPercent:-50,yPercent:-50,x:function(i){return(i%3-1)*60},y:function(i){return(Math.floor(i/3)-1)*18},color:'rgba(193,211,232,.65)',duration:.8,stagger:.03,ease:'power3.inOut'},1.0);
   tl.to(fragLines,{left:'50%',top:'50%',xPercent:-50,opacity:0,duration:.6,stagger:.05,ease:'power3.inOut'},1.0);
   tl.to(frags,{opacity:0,scale:.6,duration:.35,stagger:.02,ease:'power2.in'},1.9);
-  tl.to(kws,{color:'rgba(255,255,255,.8)',y:0,duration:.45,stagger:.12,ease:'power2.out'},2.2);
+  tl.to(kws,{color:'rgba(255,255,255,1)',opacity:1,y:0,duration:.45,stagger:.12,ease:'power2.out'},2.2);
   tl.fromTo(kws,{y:12},{y:0,duration:.45,stagger:.12,ease:'power2.out'},2.2);
   tl.to(bar,{width:40,opacity:1,duration:.35,ease:'power2.out'},2.8);
   tl.fromTo(logo,{scale:.5,opacity:0},{scale:1,opacity:1,duration:.5,ease:'back.out(1.4)'},3.0);
   tl.to(brandName,{color:'rgba(255,255,255,1)',duration:.4,ease:'power2.out'},3.2);
   tl.fromTo(taglines[0],{y:20,opacity:0,color:'rgba(255,255,255,0)'},{y:0,opacity:1,color:'rgba(255,255,255,.85)',duration:.45,ease:'power2.out'},3.5);
   tl.fromTo(taglines[1],{y:20,opacity:0,color:'rgba(255,255,255,0)'},{y:0,opacity:1,color:'rgba(255,255,255,.85)',duration:.45,ease:'power2.out'},3.75);
-  tl.to(content,{opacity:0,duration:.3,ease:'power2.in'},4.5);
-  tl.to(introTop,{yPercent:-100,duration:.7,ease:'power3.inOut'},4.6);
-  tl.to(introBottom,{yPercent:100,duration:.7,ease:'power3.inOut'},4.6);
-  tl.fromTo('.l-hero-text h1',{y:30,opacity:0},{y:0,opacity:1,duration:.5,ease:'power2.out'},5.0);
-  tl.fromTo('.l-hero-sub',{y:20,opacity:0},{y:0,opacity:1,duration:.4,ease:'power2.out'},5.15);
-  tl.fromTo('.l-hero-actions',{y:16,opacity:0},{y:0,opacity:1,duration:.4,ease:'power2.out'},5.3);
-  tl.fromTo('.l-product',{y:30,opacity:0},{y:0,opacity:1,duration:.5,ease:'power2.out'},5.3);
+  tl.to(content,{opacity:0,duration:.3,ease:'power2.in'},5.25);
+  tl.to(introTop,{yPercent:-100,duration:.7,ease:'power3.inOut'},5.35);
+  tl.to(introBottom,{yPercent:100,duration:.7,ease:'power3.inOut'},5.35);
+  tl.fromTo('.l-hero-text h1',{y:30,opacity:0},{y:0,opacity:1,duration:.5,ease:'power2.out'},5.75);
+  tl.fromTo('.l-hero-sub',{y:20,opacity:0},{y:0,opacity:1,duration:.4,ease:'power2.out'},5.9);
+  tl.fromTo('.l-hero-actions',{y:16,opacity:0},{y:0,opacity:1,duration:.4,ease:'power2.out'},6.05);
+  tl.fromTo('.l-product',{y:30,opacity:0},{y:0,opacity:1,duration:.5,ease:'power2.out'},6.05);
   skip.addEventListener('click',function(){tl.progress(1)});
-  setTimeout(function(){if(tl.progress()<.8)tl.progress(1)},8000);
+  setTimeout(function(){if(tl.progress()<.8)tl.progress(1)},9000);
 })();
 
 const revealObs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');revealObs.unobserve(e.target)}})},{threshold:.05,rootMargin:'0px 0px -40px 0px'});
