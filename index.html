@@ -512,6 +512,12 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 .bm-bar-track{flex:1;height:24px;background:var(--bg);border-radius:4px;overflow:hidden;position:relative}
 .bm-bar-fill{height:100%;border-radius:4px;transition:width .6s cubic-bezier(.22,1,.36,1)}
 .bm-bar-val{width:48px;font-size:.75rem;font-weight:600;text-align:right;flex-shrink:0}
+.donut-wrap{display:flex;align-items:center;gap:32px;flex-wrap:wrap;justify-content:center;padding:8px 0}
+.donut-legend{display:flex;flex-direction:column;gap:6px;min-width:180px}
+.donut-legend-item{display:flex;align-items:center;gap:8px;font-size:.8125rem}
+.donut-legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.donut-legend-label{flex:1;color:var(--text)}
+.donut-legend-val{font-weight:600;color:var(--text);min-width:36px;text-align:right}
 
 .stt-box{border:1px solid var(--border);border-radius:12px;padding:20px;background:#fff;margin-bottom:20px}
 .stt-controls{display:flex;align-items:center;gap:12px;margin-bottom:12px}
@@ -644,20 +650,9 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
     </div>
     <div class="l-product">
       <div class="l-product-frame">
-        <div class="l-product-bar"><div class="l-product-dot"></div><div class="l-product-dot"></div><div class="l-product-dot"></div><span class="l-product-label">청구보감 — 사전점검</span></div>
-        <div class="l-product-body">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
-            <svg width="16" height="16" viewBox="0 0 100 100"><path fill="#1B64F2" fill-rule="evenodd" d="M 14 31 H 42 V 18 H 57 V 31 H 77 C 85 31 90 36 90 44 V 59 C 90 62 89 64 87 66 L 70 83 C 68 85 65 86 62 86 H 23 C 13 86 9 80 10 72 C 10 68 12 65 16 61 L 42 40 H 14 Z M 34 72 H 61 V 64 C 61 59 64 56 69 56 H 77 V 43 H 60 C 57 48 53 53 48 57 L 34 70 Z"/></svg>
-            <span style="font-weight:700;font-size:.8125rem;color:#1A2234">사전점검 결과</span>
-            <span style="margin-left:auto;font-size:.6875rem;padding:3px 8px;border-radius:100px;background:#FFF8EB;color:#D97706;font-weight:600">확인 필요 2건</span>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:6px">
-            <div class="l-mock-result" style="border-left:3px solid var(--pri)"><span class="l-mock-badge ok">적정</span><span class="l-mock-text">체침 단가·횟수 — 시연용 기준 이내</span></div>
-            <div class="l-mock-result" style="border-left:3px solid #D97706"><span class="l-mock-badge warn">확인</span><span class="l-mock-text">추나+약침 동시 청구 → 사유 기재 확인</span></div>
-            <div class="l-mock-result" style="border-left:3px solid var(--pri)"><span class="l-mock-badge ok">적정</span><span class="l-mock-text">추나(단순) 단가 — 시연용 기준 이내</span></div>
-            <div class="l-mock-result" style="border-left:3px solid #DC2626"><span class="l-mock-badge high">높음</span><span class="l-mock-text">약침 주 3회 한도 초과 가능 → 주단위 확인</span></div>
-          </div>
-          <div class="l-mock-note">※ 시연용 데이터 기반 예시입니다.</div>
+        <div class="l-product-bar"><div class="l-product-dot"></div><div class="l-product-dot"></div><div class="l-product-dot"></div><span class="l-product-label">청구보감 — 실제 사전점검 화면</span></div>
+        <div class="l-product-body" style="padding:0;overflow:hidden">
+          <img src="app-screenshot.jpg" alt="청구보감 사전점검 결과 화면 — 시연용 데이터 기반 예시" style="width:100%;display:block;border-radius:0 0 10px 10px" loading="lazy">
         </div>
       </div>
     </div>
@@ -2309,12 +2304,19 @@ function renderBenchmark(){
   hist.forEach(h=>{if(h.issues)h.issues.forEach(id=>{issueCounts[id]=(issueCounts[id]||0)+1})});
   const sorted=Object.entries(issueCounts).sort((a,b)=>b[1]-a[1]);
   document.getElementById('bmTopIssue').textContent=sorted.length?sorted[0][0]:'없음';
-  const maxCount=sorted.length?sorted[0][1]:1;
-  document.getElementById('bmIssueChart').innerHTML=sorted.length?sorted.slice(0,10).map(([id,cnt])=>{
-    const pct=Math.round(cnt/maxCount*100);
-    const color=id.startsWith('B-')||id.startsWith('A-')?'var(--danger)':id.startsWith('M-')?'var(--warning)':'var(--pri)';
-    return `<div class="bm-bar-row"><div class="bm-bar-label">${id}</div><div class="bm-bar-track"><div class="bm-bar-fill" style="width:${pct}%;background:${color}"></div></div><div class="bm-bar-val">${cnt}건</div></div>`
-  }).join(''):'<div style="text-align:center;color:var(--muted);padding:20px">점검 이력이 없습니다.</div>';
+  const totalIssues=sorted.reduce((s,e)=>s+e[1],0)||1;
+  if(sorted.length){
+    const top=sorted.slice(0,8);const rest=sorted.slice(8);
+    if(rest.length){const restCnt=rest.reduce((s,e)=>s+e[1],0);top.push(['기타',restCnt])}
+    const COLORS=['#dc2626','#d97706','#1b64f2','#059669','#8b5cf6','#ec4899','#f59e0b','#06b6d4','#6b7280'];
+    const getColor=(id,i)=>id.startsWith('B-')||id.startsWith('A-')?'#dc2626':id.startsWith('M-')?'#d97706':id.startsWith('T-')?'#059669':COLORS[Math.min(i,COLORS.length-1)];
+    const r=70,cx=90,cy=90,stroke=28;
+    let acc=0;const C=2*Math.PI*r;
+    const paths=top.map(([id,cnt],i)=>{const frac=cnt/totalIssues;const dash=C*frac;const gap=C-dash;const offset=-C*acc+C/4;acc+=frac;const color=getColor(id,i);return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-dasharray="${dash.toFixed(2)} ${gap.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" style="transition:stroke-dasharray .6s ease"/>`}).join('');
+    const svg=`<svg viewBox="0 0 180 180" width="160" height="160" style="flex-shrink:0">${paths}<text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="20" font-weight="700" fill="var(--text)">${totalIssues}</text><text x="${cx}" y="${cy+12}" text-anchor="middle" font-size="10" fill="var(--muted)">전체 건수</text></svg>`;
+    const legend=top.map(([id,cnt],i)=>{const color=getColor(id,i);const pct=Math.round(cnt/totalIssues*100);return `<div class="donut-legend-item"><span class="donut-legend-dot" style="background:${color}"></span><span class="donut-legend-label">${id}</span><span class="donut-legend-val">${cnt}건 (${pct}%)</span></div>`}).join('');
+    document.getElementById('bmIssueChart').innerHTML=`<div class="donut-wrap">${svg}<div class="donut-legend">${legend}</div></div>`;
+  }else{document.getElementById('bmIssueChart').innerHTML='<div style="text-align:center;color:var(--muted);padding:20px">점검 이력이 없습니다.</div>'}
   const insurerCounts={};
   hist.forEach(h=>{if(h.insurer){const key=h.insurer;insurerCounts[key]=(insurerCounts[key]||0)+1}});
   const insSorted=Object.entries(insurerCounts).sort((a,b)=>b[1]-a[1]);

@@ -50,6 +50,13 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  const MIME={'.jpg':'image/jpeg','.jpeg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.css':'text/css','.js':'text/javascript','.json':'application/json','.ico':'image/x-icon','.woff2':'font/woff2'};
+  const safePath=path.join(__dirname,decodeURIComponent(req.url.split('?')[0]));
+  if(safePath.startsWith(__dirname)&&fs.existsSync(safePath)&&fs.statSync(safePath).isFile()){
+    const ext=path.extname(safePath).toLowerCase();
+    res.writeHead(200,{'Content-Type':MIME[ext]||'application/octet-stream'});
+    fs.createReadStream(safePath).pipe(res);return
+  }
   res.writeHead(404);
   res.end('Not found');
 });
