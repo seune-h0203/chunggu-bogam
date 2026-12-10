@@ -772,6 +772,35 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 #landing .l-cta .btn{transition:none}
 #landing .l-cta .btn:hover,#landing .l-cta .btn:active{transform:none}
 #landing .l-cta .btn .ripple{display:none}
+
+/* Landing film and product preview */
+#landing .film-hero{position:relative;isolation:isolate;overflow:hidden;min-height:min(720px,calc(100svh - 68px));display:flex;align-items:center;background:#243a36;color:white}
+#landing .film-hero-media,#landing .film-hero-shade,#landing .film-hero-slide,#landing .film-hero-video{position:absolute;inset:0;width:100%;height:100%}
+#landing .film-hero-media{z-index:-2}
+#landing .film-hero-slide{background-size:cover;background-position:center;opacity:0;animation:clinicFilmFade 28s linear infinite}
+#landing .film-hero-slide--one{background-image:url('assets/story-01-hero.svg')}
+#landing .film-hero-slide--two{background-image:url('assets/story-02-workflow.svg');animation-delay:7s}
+#landing .film-hero-slide--three{background-image:url('assets/story-03-documents.svg');animation-delay:14s}
+#landing .film-hero-slide--four{background-image:url('assets/story-04-closing.svg');animation-delay:21s}
+#landing .film-hero-video{object-fit:cover}
+#landing .film-hero-shade{z-index:-1;background:linear-gradient(90deg,rgba(12,28,27,.88) 0%,rgba(16,34,32,.72) 46%,rgba(16,34,32,.26) 100%)}
+#landing .film-hero-note{position:absolute;right:20px;bottom:14px;font-size:.7rem;color:rgba(255,255,255,.8)}
+#landing .film-hero-inner{width:min(1200px,100%);margin:auto;padding:96px 32px}
+#landing .film-hero h1{font-size:clamp(2.5rem,5vw,4.3rem);line-height:1.24;letter-spacing:-.055em;color:#fff;word-break:keep-all;max-width:780px;margin:0 0 24px;font-weight:750}
+#landing .film-hero p{font-size:clamp(1rem,1.4vw,1.1rem);line-height:1.85;color:rgba(255,255,255,.88);word-break:keep-all;margin:0}
+#landing .film-hero-actions{display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin-top:34px}
+#landing .film-hero-primary{background:#fff;color:#17332f;box-shadow:none}
+#landing .film-hero-primary:hover{background:#edf5f2}
+#landing .film-hero-link{font-size:.95rem;color:#fff;font-weight:600;text-decoration:none}
+#landing .film-hero-link:hover{text-decoration:underline}
+#landing .l-hero{background:#f5f8f7;padding:clamp(56px,7vw,90px) 32px}
+#landing .l-hero-inner{display:block;min-height:0;max-width:850px}
+#landing .l-hero-text{display:none}
+#landing .l-product{width:100%}
+#landing .l-product:before{content:"청구보감 미리보기";display:block;text-align:center;font-size:clamp(1.4rem,2.3vw,2rem);font-weight:700;letter-spacing:-.03em;color:#17332f;margin-bottom:24px}
+@keyframes clinicFilmFade{0%{opacity:0}4%{opacity:1}25%{opacity:1}29%,100%{opacity:0}}
+@media(max-width:700px){#landing .film-hero{min-height:620px;min-height:calc(100svh - 64px)}#landing .film-hero-inner{padding:80px 24px}#landing .film-hero h1{font-size:clamp(2.15rem,8vw,3rem)}#landing .film-hero-shade{background:linear-gradient(90deg,rgba(12,28,27,.88),rgba(12,28,27,.48))}#landing .film-hero-slide{background-position:62% center}#landing .l-hero{padding:60px 22px}}
+@media(prefers-reduced-motion:reduce){#landing .film-hero-slide{animation:none;opacity:0}#landing .film-hero-slide--one{opacity:1}}
 </style>
 </head>
 <body>
@@ -844,6 +873,25 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 </header>
 
 <!-- Hero -->
+<section class="film-hero" aria-label="청구보감 소개">
+  <div class="film-hero-media" aria-hidden="true">
+    <div class="film-hero-slide film-hero-slide--one"></div>
+    <div class="film-hero-slide film-hero-slide--two"></div>
+    <div class="film-hero-slide film-hero-slide--three"></div>
+    <div class="film-hero-slide film-hero-slide--four"></div>
+    <video class="film-hero-video" muted loop playsinline preload="none" hidden></video>
+  </div>
+  <div class="film-hero-shade"></div>
+  <small class="film-hero-note">연출 이미지</small>
+  <div class="film-hero-inner">
+    <h1>진료에 집중할 수 있도록,<br>청구는 한 번 더 꼼꼼하게.</h1>
+    <p>한의원의 자동차보험 청구 업무를 위한 사전점검 도구.<br>청구 항목과 확인이 필요한 이유를 한곳에서 살펴보세요.</p>
+    <div class="film-hero-actions">
+      <button class="btn btn-lg film-hero-primary" onclick="showLogin()">시연해보기</button>
+      <a class="film-hero-link" href="#features">주요 기능 살펴보기 <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</section>
 <section class="l-hero">
   <div class="l-hero-inner">
     <div class="l-hero-text">
