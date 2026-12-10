@@ -102,9 +102,7 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 .intro-brand-name{font-size:2.15rem;font-weight:800;color:rgba(255,255,255,0);letter-spacing:-.03em}
 .intro-tagline{margin-top:6px;overflow:hidden}
 .intro-tagline-line{color:rgba(255,255,255,0);font-size:clamp(1.25rem,3vw,1.625rem);font-weight:700;letter-spacing:-.02em;line-height:1.6;will-change:transform,opacity}
-.intro-skip{position:fixed;bottom:24px;right:24px;z-index:10001;padding:8px 16px;border-radius:6px;font-size:.75rem;font-weight:500;color:rgba(255,255,255,.3);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);cursor:pointer;transition:all .2s;font-family:inherit;pointer-events:auto}
-.intro-skip:hover{color:rgba(255,255,255,.55);background:rgba(255,255,255,.09)}
-@media(prefers-reduced-motion:reduce){.intro-overlay,.intro-content,.intro-skip{display:none!important}}
+@media(prefers-reduced-motion:reduce){.intro-overlay,.intro-content{display:none!important}}
 @media(max-width:600px){.intro-kw-row{flex-direction:column;gap:14px;align-items:center}.intro-brand-name{font-size:1.8rem}.intro-tagline-line{font-size:1.125rem}}
 
 /* ═══ LANDING ═══ */
@@ -848,7 +846,6 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
     </div>
   </div>
 </div>
-<button class="intro-skip" id="introSkip" aria-label="오프닝 건너뛰기">건너뛰기</button>
 
 <header class="l-header" id="lHeader">
   <div class="l-header-inner">
@@ -2324,15 +2321,14 @@ function loadSbConfig(){const cfg=getSbConfig();if(cfg){if(document.getElementBy
 (function(){
   var overlay=document.getElementById('introOverlay');
   var content=document.getElementById('introContent');
-  var skip=document.getElementById('introSkip');
   if(!overlay||!content||typeof gsap==='undefined'){
-    if(overlay)overlay.remove();if(content)content.remove();if(skip)skip.remove();return;
+    if(overlay)overlay.remove();if(content)content.remove();return;
   }
   var reducedMotion=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
   if(reducedMotion){
-    overlay.remove();content.remove();skip.remove();return;
+    overlay.remove();content.remove();return;
   }
-  function cleanup(){overlay.remove();content.remove();if(skip)skip.remove()}
+  function cleanup(){overlay.remove();content.remove()}
   var tl=gsap.timeline({onComplete:cleanup});
   var frags=document.querySelectorAll('.intro-frag');
   var fragLines=document.querySelectorAll('.intro-frag-line');
@@ -2365,7 +2361,6 @@ function loadSbConfig(){const cfg=getSbConfig();if(cfg){if(document.getElementBy
   tl.fromTo('.l-hero-sub',{y:20,opacity:0},{y:0,opacity:1,duration:.4,ease:'power2.out'},5.9);
   tl.fromTo('.l-hero-actions',{y:16,opacity:0},{y:0,opacity:1,duration:.4,ease:'power2.out'},6.05);
   tl.fromTo('.l-product',{y:30,opacity:0},{y:0,opacity:1,duration:.5,ease:'power2.out'},6.05);
-  skip.addEventListener('click',function(){tl.progress(1)});
   setTimeout(function(){if(tl.progress()<.8)tl.progress(1)},9000);
 })();
 
