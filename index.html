@@ -782,7 +782,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 #landing .film-hero-slide--two{background-image:url('assets/story-02-workflow.svg');animation-delay:7s}
 #landing .film-hero-slide--three{background-image:url('assets/story-03-documents.svg');animation-delay:14s}
 #landing .film-hero-slide--four{background-image:url('assets/story-04-closing.svg');animation-delay:21s}
-#landing .film-hero-video{object-fit:cover}
+#landing .film-hero-video{object-fit:cover;opacity:0;animation:clinicFilmFade 28s linear infinite}
 #landing .film-hero-shade{z-index:-1;background:linear-gradient(90deg,rgba(12,28,27,.88) 0%,rgba(16,34,32,.72) 46%,rgba(16,34,32,.26) 100%)}
 #landing .film-hero-note{position:absolute;right:20px;bottom:14px;font-size:.7rem;color:rgba(255,255,255,.8)}
 #landing .film-hero-inner{width:min(1200px,100%);margin:auto;padding:96px 32px}
@@ -800,7 +800,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 #landing .l-hero .l-product:before{content:"청구보감 미리보기";display:block;text-align:center;font-size:clamp(1.4rem,2.3vw,2rem);font-weight:700;letter-spacing:-.03em;color:#17332f;margin-bottom:24px}
 @keyframes clinicFilmFade{0%{opacity:0}4%{opacity:1}25%{opacity:1}29%,100%{opacity:0}}
 @media(max-width:700px){#landing .film-hero{min-height:620px;min-height:calc(100svh - 64px)}#landing .film-hero-inner{padding:80px 24px}#landing .film-hero h1{font-size:clamp(2.15rem,8vw,3rem)}#landing .film-hero-shade{background:linear-gradient(90deg,rgba(12,28,27,.88),rgba(12,28,27,.48))}#landing .film-hero-slide{background-position:62% center}#landing .l-hero{padding:60px 22px}}
-@media(prefers-reduced-motion:reduce){#landing .film-hero-slide{animation:none;opacity:0}#landing .film-hero-slide--one{opacity:1}}
+@media(prefers-reduced-motion:reduce){#landing .film-hero-video{display:none}#landing .film-hero-slide{animation:none;opacity:0}#landing .film-hero-slide--one{opacity:1}}
 </style>
 </head>
 <body>
@@ -879,10 +879,10 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
     <div class="film-hero-slide film-hero-slide--two"></div>
     <div class="film-hero-slide film-hero-slide--three"></div>
     <div class="film-hero-slide film-hero-slide--four"></div>
-    <video class="film-hero-video" muted loop playsinline preload="none" hidden></video>
+    <video class="film-hero-video" autoplay muted loop playsinline preload="metadata" aria-hidden="true" src="https://d8j0ntlcm91z4.cloudfront.net/user_3MZTHOhgxh3LCxA7G8OrVr3CRSo/hf_20261210_162832_4102154e-06df-45eb-8c21-97e1f700c1db.mp4"></video>
   </div>
   <div class="film-hero-shade"></div>
-  <small class="film-hero-note">연출 이미지</small>
+  <small class="film-hero-note">AI 연출 영상 및 이미지</small>
   <div class="film-hero-inner">
     <h1>진료에 집중할 수 있도록,<br>청구는 한 번 더 꼼꼼하게.</h1>
     <p>한의원의 자동차보험 청구 업무를 위한 사전점검 도구.<br>청구 항목과 확인이 필요한 이유를 한곳에서 살펴보세요.</p>
