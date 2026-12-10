@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@latest/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <style>
 :root {
   --pri: #1B64F2;
@@ -80,30 +81,31 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 .badge-red{background:var(--danger-bg);color:var(--danger)}
 
 /* ═══ OPENING INTRO ═══ */
-.intro{position:fixed;inset:0;z-index:9999;background:#0F172A;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .8s ease,visibility .8s}
-.intro.done{opacity:0;visibility:hidden;pointer-events:none}
-.intro-bg{position:absolute;inset:0}
-.intro-particle{position:absolute;font-size:.6875rem;font-weight:500;color:rgba(148,163,184,.25);letter-spacing:.03em;white-space:nowrap;opacity:0;animation:introParticle var(--dur,4s) ease var(--d,0s) forwards}
-@keyframes introParticle{0%{opacity:0;transform:translate(var(--tx,0),var(--ty,0)) scale(.7)}25%{opacity:.5}60%{opacity:.25;transform:translate(calc(var(--tx,0)*.2),calc(var(--ty,0)*.2)) scale(1)}100%{opacity:0;transform:translate(0,0) scale(.8)}}
-.intro-center{position:relative;z-index:2;text-align:center;max-width:480px;padding:0 24px}
-.intro-steps{display:flex;gap:24px;justify-content:center;margin-bottom:28px}
-.intro-step{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.7);font-size:.8125rem;font-weight:600;letter-spacing:.01em;opacity:0;transform:translateY(10px)}
-.intro-step svg{width:16px;height:16px;stroke:var(--pri);fill:none;stroke-width:2}
-.intro-step:nth-child(1){animation:introWord .5s ease 1.8s forwards}
-.intro-step:nth-child(2){animation:introWord .5s ease 2.2s forwards}
-.intro-step:nth-child(3){animation:introWord .5s ease 2.6s forwards}
-@keyframes introWord{to{opacity:1;transform:translateY(0)}}
-.intro-line{width:40px;height:1px;background:rgba(255,255,255,.15);margin:0 auto 24px;opacity:0;animation:introLine .4s ease 3s forwards}
-@keyframes introLine{to{opacity:1}}
-.intro-tagline{color:#fff;font-size:clamp(1.375rem,3vw,1.75rem);font-weight:700;letter-spacing:-.02em;line-height:1.5;opacity:0;animation:introTag .7s ease 3.2s forwards}
-@keyframes introTag{to{opacity:1}}
-.intro-logo-mark{margin-top:24px;opacity:0;animation:introLogo .6s ease 3.8s forwards}
-@keyframes introLogo{to{opacity:1}}
-.intro-logo-mark svg{margin:0 auto}
-.intro-skip{position:fixed;bottom:24px;right:24px;z-index:10000;padding:8px 16px;border-radius:6px;font-size:.75rem;font-weight:500;color:rgba(255,255,255,.35);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:all .2s;font-family:inherit}
-.intro-skip:hover{color:rgba(255,255,255,.6);background:rgba(255,255,255,.1)}
-@media(prefers-reduced-motion:reduce){.intro{display:none}}
-@media(max-width:600px){.intro-steps{flex-direction:column;gap:12px;align-items:center}}
+.intro-overlay{position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:auto}
+.intro-overlay.done{pointer-events:none}
+.intro-top,.intro-bottom{position:absolute;left:0;right:0;background:#0F172A;will-change:transform}
+.intro-top{top:0;height:50%}
+.intro-bottom{bottom:0;height:50%}
+.intro-content{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.intro-content.hidden{visibility:hidden;opacity:0}
+.intro-fragments{position:absolute;inset:0;overflow:hidden}
+.intro-frag{position:absolute;font-size:.75rem;font-weight:500;font-variant-numeric:tabular-nums;color:rgba(148,163,184,0);letter-spacing:.02em;white-space:nowrap;will-change:transform,opacity}
+.intro-frag-line{position:absolute;background:rgba(59,130,246,.12);height:1px;will-change:transform,opacity}
+.intro-center{position:relative;z-index:2;text-align:center;padding:0 24px}
+.intro-kw-row{display:flex;gap:28px;justify-content:center;margin-bottom:32px}
+.intro-kw{display:flex;align-items:center;gap:7px;color:rgba(255,255,255,0);font-size:.8125rem;font-weight:600;letter-spacing:.01em;will-change:opacity,transform}
+.intro-kw svg{width:16px;height:16px;stroke:#3B82F6;fill:none;stroke-width:2;flex-shrink:0}
+.intro-kw-bar{width:0;height:2px;background:#3B82F6;border-radius:1px;margin:-4px auto 28px;will-change:width,opacity}
+.intro-brand{display:flex;flex-direction:column;align-items:center;gap:14px}
+.intro-brand-logo{will-change:transform,opacity}
+.intro-brand-logo svg{margin:0 auto}
+.intro-brand-name{font-size:1.5rem;font-weight:800;color:rgba(255,255,255,0);letter-spacing:-.03em}
+.intro-tagline{margin-top:6px;overflow:hidden}
+.intro-tagline-line{color:rgba(255,255,255,0);font-size:clamp(1.25rem,3vw,1.625rem);font-weight:700;letter-spacing:-.02em;line-height:1.6;will-change:transform,opacity}
+.intro-skip{position:fixed;bottom:24px;right:24px;z-index:10001;padding:8px 16px;border-radius:6px;font-size:.75rem;font-weight:500;color:rgba(255,255,255,.3);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);cursor:pointer;transition:all .2s;font-family:inherit;pointer-events:auto}
+.intro-skip:hover{color:rgba(255,255,255,.55);background:rgba(255,255,255,.09)}
+@media(prefers-reduced-motion:reduce){.intro-overlay,.intro-content,.intro-skip{display:none!important}}
+@media(max-width:600px){.intro-kw-row{flex-direction:column;gap:14px;align-items:center}.intro-brand-name{font-size:1.25rem}.intro-tagline-line{font-size:1.125rem}}
 
 /* ═══ LANDING ═══ */
 #landing{display:block}
@@ -719,33 +721,46 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 <div id="landing">
 
 <!-- Opening Intro -->
-<div class="intro" id="introOverlay" role="dialog" aria-label="오프닝">
-  <div class="intro-bg">
-    <span class="intro-particle" style="top:12%;left:8%;--tx:-40px;--ty:60px;--d:0s;--dur:4.5s">S13.4 경추 염좌</span>
-    <span class="intro-particle" style="top:25%;right:12%;--tx:50px;--ty:-30px;--d:.2s;--dur:4s">12.01 ~ 12.04</span>
-    <span class="intro-particle" style="bottom:30%;left:15%;--tx:-30px;--ty:-50px;--d:.4s;--dur:4.2s">추나 · 약침 · 체침</span>
-    <span class="intro-particle" style="top:40%;left:25%;--tx:-60px;--ty:20px;--d:.6s;--dur:3.8s">주 3회 × 4주</span>
-    <span class="intro-particle" style="bottom:20%;right:18%;--tx:40px;--ty:40px;--d:.3s;--dur:4.3s">선별집중심사 대상</span>
-    <span class="intro-particle" style="top:18%;left:45%;--tx:20px;--ty:70px;--d:.5s;--dur:4s">청구 항목 6종</span>
-    <span class="intro-particle" style="bottom:40%;right:30%;--tx:60px;--ty:-20px;--d:.1s;--dur:4.5s">40030 추나요법</span>
-    <span class="intro-particle" style="top:60%;left:10%;--tx:-50px;--ty:-40px;--d:.7s;--dur:3.9s">사유서 · 소견서</span>
-    <span class="intro-particle" style="top:35%;right:8%;--tx:30px;--ty:50px;--d:.8s;--dur:4.1s">8주 초과 치료</span>
-    <span class="intro-particle" style="bottom:15%;left:40%;--tx:-20px;--ty:30px;--d:.4s;--dur:4.4s">외래 · 입원 구분</span>
-  </div>
-  <div class="intro-center">
-    <div class="intro-steps">
-      <span class="intro-step"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>조합 점검</span>
-      <span class="intro-step"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>기준 확인</span>
-      <span class="intro-step"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>문서 준비</span>
-    </div>
-    <div class="intro-line"></div>
-    <p class="intro-tagline">복잡한 청구에,<br>명확한 확인을.</p>
-    <div class="intro-logo-mark">
-      <svg width="28" height="26" viewBox="3 8 87 72" aria-hidden="true"><g transform="translate(0 -10) scale(.29)"><path fill="#2563EB" d="M260.93,51.74 L256.37,47.84 L249.53,45.56 L118.00,45.56 L109.21,46.86 L100.42,49.47 L91.63,53.37 L85.12,57.28 L77.30,63.47 L69.81,71.28 L63.63,80.07 L59.40,88.53 L20.65,188.81 L20.00,192.07 L20.00,198.26 L20.98,202.16 L22.93,206.07 L27.16,210.63 L31.40,212.91 L34.65,213.88 L72.09,214.21 L72.42,214.86 L66.88,234.72 L94.56,143.56 L100.09,132.81 L104.00,127.93 L109.21,123.05 L117.35,117.84 L131.35,112.63 L142.42,110.35 L181.81,104.81 L207.53,99.60 L232.60,92.77 L244.98,88.53 L256.70,83.65 L257.02,83.98 L226.42,165.37 L221.53,174.81 L215.35,182.95 L204.28,193.05 L198.09,197.28 L188.65,202.49 L170.09,209.65 L160.33,212.26 L146.65,214.53 L201.02,213.23 L209.81,211.28 L217.30,207.70 L221.53,204.77 L227.40,198.91 L231.30,193.05 L234.88,184.58 L247.91,129.88 L264.51,66.72 L264.19,58.26Z"/><path fill="rgba(255,255,255,.5)" d="M296.74,138.67 L292.51,134.12 L289.26,132.16 L285.35,130.86 L248.23,130.53 L236.19,180.67 L233.91,188.16 L231.63,193.05 L227.72,198.91 L219.26,206.72 L211.44,210.95 L203.30,213.23 L144.37,214.86 L118.33,219.09 L100.74,224.30 L92.28,227.88 L83.49,232.77 L74.70,239.28 L69.16,244.81 L64.60,251.00 L61.35,257.84 L60.70,263.37 L62.33,268.26 L66.23,272.16 L71.44,274.12 L212.74,274.12 L225.77,271.51 L239.44,265.65 L250.51,258.16 L259.30,249.70 L266.47,240.26 L270.70,232.44 L283.40,196.30 L298.70,156.58 L299.67,151.70 L299.67,147.14 L299.02,143.56Z"/></g></svg>
-    </div>
-  </div>
-  <button class="intro-skip" id="introSkip" aria-label="오프닝 건너뛰기">건너뛰기</button>
+<div class="intro-overlay" id="introOverlay" role="dialog" aria-label="오프닝">
+  <div class="intro-top"></div>
+  <div class="intro-bottom"></div>
 </div>
+<div class="intro-content" id="introContent">
+  <div class="intro-fragments" id="introFragments">
+    <span class="intro-frag" data-ox="12%" data-oy="15%">S13.4</span>
+    <span class="intro-frag" data-ox="72%" data-oy="12%">12.01 ~ 12.04</span>
+    <span class="intro-frag" data-ox="18%" data-oy="55%">추나 · 약침</span>
+    <span class="intro-frag" data-ox="65%" data-oy="62%">주 3회 × 4주</span>
+    <span class="intro-frag" data-ox="25%" data-oy="78%">선별집중심사</span>
+    <span class="intro-frag" data-ox="78%" data-oy="38%">청구 항목 6종</span>
+    <span class="intro-frag" data-ox="8%" data-oy="38%">40030</span>
+    <span class="intro-frag" data-ox="55%" data-oy="82%">사유서 · 소견서</span>
+    <span class="intro-frag" data-ox="82%" data-oy="78%">8주 초과</span>
+    <span class="intro-frag" data-ox="40%" data-oy="22%">외래 · 입원</span>
+    <div class="intro-frag-line" data-ox="15%" data-oy="45%" style="width:120px"></div>
+    <div class="intro-frag-line" data-ox="55%" data-oy="30%" style="width:80px"></div>
+    <div class="intro-frag-line" data-ox="35%" data-oy="68%" style="width:100px"></div>
+  </div>
+  <div class="intro-center" id="introCenter">
+    <div class="intro-kw-row">
+      <span class="intro-kw"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>조합 점검</span>
+      <span class="intro-kw"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>기준 확인</span>
+      <span class="intro-kw"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>문서 준비</span>
+    </div>
+    <div class="intro-kw-bar" id="introBar"></div>
+    <div class="intro-brand">
+      <div class="intro-brand-logo" id="introBrandLogo">
+        <svg width="44" height="40" viewBox="3 8 87 72" aria-hidden="true"><g transform="translate(0 -10) scale(.29)"><path fill="#3B82F6" d="M260.93,51.74 L256.37,47.84 L249.53,45.56 L118.00,45.56 L109.21,46.86 L100.42,49.47 L91.63,53.37 L85.12,57.28 L77.30,63.47 L69.81,71.28 L63.63,80.07 L59.40,88.53 L20.65,188.81 L20.00,192.07 L20.00,198.26 L20.98,202.16 L22.93,206.07 L27.16,210.63 L31.40,212.91 L34.65,213.88 L72.09,214.21 L72.42,214.86 L66.88,234.72 L94.56,143.56 L100.09,132.81 L104.00,127.93 L109.21,123.05 L117.35,117.84 L131.35,112.63 L142.42,110.35 L181.81,104.81 L207.53,99.60 L232.60,92.77 L244.98,88.53 L256.70,83.65 L257.02,83.98 L226.42,165.37 L221.53,174.81 L215.35,182.95 L204.28,193.05 L198.09,197.28 L188.65,202.49 L170.09,209.65 L160.33,212.26 L146.65,214.53 L201.02,213.23 L209.81,211.28 L217.30,207.70 L221.53,204.77 L227.40,198.91 L231.30,193.05 L234.88,184.58 L247.91,129.88 L264.51,66.72 L264.19,58.26Z"/><path fill="rgba(255,255,255,.45)" d="M296.74,138.67 L292.51,134.12 L289.26,132.16 L285.35,130.86 L248.23,130.53 L236.19,180.67 L233.91,188.16 L231.63,193.05 L227.72,198.91 L219.26,206.72 L211.44,210.95 L203.30,213.23 L144.37,214.86 L118.33,219.09 L100.74,224.30 L92.28,227.88 L83.49,232.77 L74.70,239.28 L69.16,244.81 L64.60,251.00 L61.35,257.84 L60.70,263.37 L62.33,268.26 L66.23,272.16 L71.44,274.12 L212.74,274.12 L225.77,271.51 L239.44,265.65 L250.51,258.16 L259.30,249.70 L266.47,240.26 L270.70,232.44 L283.40,196.30 L298.70,156.58 L299.67,151.70 L299.67,147.14 L299.02,143.56Z"/></g></svg>
+      </div>
+      <span class="intro-brand-name" id="introBrandName">청구보감</span>
+      <div class="intro-tagline">
+        <div class="intro-tagline-line">복잡한 청구에,</div>
+        <div class="intro-tagline-line">명확한 확인을.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<button class="intro-skip" id="introSkip" aria-label="오프닝 건너뛰기">건너뛰기</button>
 
 <header class="l-header" id="lHeader">
   <div class="l-header-inner">
@@ -2179,13 +2194,51 @@ function showSbTestResult(msg,isErr){const el=document.getElementById('sbTestRes
 function loadSbConfig(){const cfg=getSbConfig();if(cfg){if(document.getElementById('sbUrl'))document.getElementById('sbUrl').value=cfg.url||'';if(document.getElementById('sbAnonKey'))document.getElementById('sbAnonKey').value=cfg.key||''}}
 
 (function(){
-  const intro=document.getElementById('introOverlay');
-  const skip=document.getElementById('introSkip');
-  if(!intro)return;
-  if(localStorage.getItem('cb_intro_seen')){intro.classList.add('done');intro.addEventListener('transitionend',()=>intro.remove(),{once:true});return}
-  function dismissIntro(){intro.classList.add('done');localStorage.setItem('cb_intro_seen','1');intro.addEventListener('transitionend',()=>intro.remove(),{once:true})}
-  skip.addEventListener('click',dismissIntro);
-  setTimeout(dismissIntro,5500);
+  var overlay=document.getElementById('introOverlay');
+  var content=document.getElementById('introContent');
+  var skip=document.getElementById('introSkip');
+  if(!overlay||!content||typeof gsap==='undefined'){
+    if(overlay)overlay.remove();if(content)content.remove();if(skip)skip.remove();return;
+  }
+  var reducedMotion=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(reducedMotion||localStorage.getItem('cb_intro_seen')){
+    overlay.remove();content.remove();skip.remove();return;
+  }
+  function cleanup(){overlay.remove();content.remove();skip.remove();localStorage.setItem('cb_intro_seen','1')}
+  var tl=gsap.timeline({onComplete:cleanup});
+  var frags=document.querySelectorAll('.intro-frag');
+  var fragLines=document.querySelectorAll('.intro-frag-line');
+  var kws=document.querySelectorAll('.intro-kw');
+  var bar=document.getElementById('introBar');
+  var logo=document.getElementById('introBrandLogo');
+  var brandName=document.getElementById('introBrandName');
+  var taglines=document.querySelectorAll('.intro-tagline-line');
+  var introTop=overlay.querySelector('.intro-top');
+  var introBottom=overlay.querySelector('.intro-bottom');
+  frags.forEach(function(f){f.style.left=f.dataset.ox;f.style.top=f.dataset.oy});
+  fragLines.forEach(function(f){f.style.left=f.dataset.ox;f.style.top=f.dataset.oy});
+  tl.to(frags,{color:'rgba(148,163,184,.35)',duration:.6,stagger:{each:.06,from:'random'},ease:'power2.out'},0);
+  tl.to(fragLines,{opacity:.4,duration:.5,stagger:.1,ease:'power2.out'},.2);
+  var cx=window.innerWidth/2,cy=window.innerHeight/2;
+  tl.to(frags,{left:'50%',top:'50%',xPercent:-50,yPercent:-50,x:function(i){return(i%3-1)*60},y:function(i){return(Math.floor(i/3)-1)*18},color:'rgba(148,163,184,.15)',duration:.8,stagger:.03,ease:'power3.inOut'},1.0);
+  tl.to(fragLines,{left:'50%',top:'50%',xPercent:-50,opacity:0,duration:.6,stagger:.05,ease:'power3.inOut'},1.0);
+  tl.to(frags,{opacity:0,scale:.6,duration:.35,stagger:.02,ease:'power2.in'},1.9);
+  tl.to(kws,{color:'rgba(255,255,255,.8)',y:0,duration:.45,stagger:.12,ease:'power2.out'},2.2);
+  tl.fromTo(kws,{y:12},{y:0,duration:.45,stagger:.12,ease:'power2.out'},2.2);
+  tl.to(bar,{width:40,opacity:1,duration:.35,ease:'power2.out'},2.8);
+  tl.fromTo(logo,{scale:.5,opacity:0},{scale:1,opacity:1,duration:.5,ease:'back.out(1.4)'},3.0);
+  tl.to(brandName,{color:'rgba(255,255,255,1)',duration:.4,ease:'power2.out'},3.2);
+  tl.fromTo(taglines[0],{y:20,opacity:0,color:'rgba(255,255,255,0)'},{y:0,opacity:1,color:'rgba(255,255,255,.85)',duration:.45,ease:'power2.out'},3.5);
+  tl.fromTo(taglines[1],{y:20,opacity:0,color:'rgba(255,255,255,0)'},{y:0,opacity:1,color:'rgba(255,255,255,.85)',duration:.45,ease:'power2.out'},3.75);
+  tl.to(content,{opacity:0,duration:.3,ease:'power2.in'},4.5);
+  tl.to(introTop,{yPercent:-100,duration:.7,ease:'power3.inOut'},4.6);
+  tl.to(introBottom,{yPercent:100,duration:.7,ease:'power3.inOut'},4.6);
+  tl.fromTo('.l-hero-text h1',{y:30,opacity:0},{y:0,opacity:1,duration:.5,ease:'power2.out'},5.0);
+  tl.fromTo('.l-hero-sub',{y:20,opacity:0},{y:0,opacity:1,duration:.4,ease:'power2.out'},5.15);
+  tl.fromTo('.l-hero-actions',{y:16,opacity:0},{y:0,opacity:1,duration:.4,ease:'power2.out'},5.3);
+  tl.fromTo('.l-product',{y:30,opacity:0},{y:0,opacity:1,duration:.5,ease:'power2.out'},5.3);
+  skip.addEventListener('click',function(){tl.progress(1)});
+  setTimeout(function(){if(tl.progress()<.8)tl.progress(1)},8000);
 })();
 
 const revealObs=new IntersectionObserver((entries)=>{entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');revealObs.unobserve(e.target)}})},{threshold:.05,rootMargin:'0px 0px -40px 0px'});
