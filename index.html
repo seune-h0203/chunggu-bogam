@@ -1518,9 +1518,10 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
     <div class="s-panel" id="p-lookup">
       <div class="s-panel-intro"><p>아래 데이터는 <strong>사전점검에서 자동 대조에 사용되는 시연용 수가 기준</strong>입니다. 실제 적용 전 최신 고시 원문을 대조하세요.</p></div>
       <div class="demo-banner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>시연용 데이터입니다. 실제 적용 전 최신 고시 원문을 대조하세요.</div>
-      <div style="display:flex;gap:8px;margin-bottom:20px">
+      <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap">
         <button class="checklist-cat active" onclick="showLookupTab('fee',this)">수가 조회</button>
         <button class="checklist-cat" onclick="showLookupTab('checklist',this)">기록부 체크리스트</button>
+        <button class="checklist-cat" onclick="showLookupTab('regulation',this)">규정 기준</button>
       </div>
       <div id="lookupTabFee">
         <div class="lookup-search"><input type="text" class="form-input" id="lookupQ" placeholder="수가 코드 또는 항목명 검색" oninput="searchFee()"><button class="btn btn-pri btn-sm" onclick="searchFee()">검색</button></div>
@@ -1530,6 +1531,9 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
         <p class="text-sm text-muted mb-4">선별집중심사 시 진료기록부에 기재해야 할 필수 항목을 확인합니다.</p>
         <div class="checklist-cats" id="checklistCats"></div>
         <div class="checklist-items" id="checklistItems"></div>
+      </div>
+      <div id="lookupTabRegulation" style="display:none">
+        <div id="regulationContent"></div>
       </div>
     </div>
 
@@ -1751,7 +1755,12 @@ const COMBO_RULES=[
 {id:'I-01',label:'입원+추나',match:r=>r.isAdmit&&r.hasChuna,body:()=>'입원 중 추나요법이 청구되었습니다.',fix:'입원 치료의 필요성과 추나 시행 사유를 각각 기재하세요.',checklist:['입원의 의학적 필요성 기재','외래 전환이 불가한 사유 기재','입원 중 추나 시행 사유 기재']},
 {id:'I-02',label:'입원+다종시술',match:r=>r.isAdmit&&r.catCount>=3,body:r=>`입원 중 ${r.catCount}종의 시술이 동시 청구되었습니다.`,fix:'입원 환경에서 다종 시술의 필요성을 기재하세요.',checklist:['입원 적정성 기재','각 시술의 개별 필요성 기재']},
 {id:'R-01',label:'물리치료 조합',match:r=>r.physioCount>=3,body:r=>`물리치료가 ${r.physioCount}종 청구되었습니다.`,fix:'각 물리치료 항목의 적응증을 확인하세요.',checklist:['각 물리치료의 적응증 기재','치료 부위 기재']},
-{id:'R-02',label:'검사 항목 과다',match:r=>r.examCount>=3,body:r=>`검사가 ${r.examCount}종 청구되었습니다.`,fix:'각 검사 항목의 의학적 필요성을 확인하세요.',checklist:['각 검사의 시행 사유 기재','진단을 위한 근거 기재']}
+{id:'R-02',label:'검사 항목 과다',match:r=>r.examCount>=3,body:r=>`검사가 ${r.examCount}종 청구되었습니다.`,fix:'각 검사 항목의 의학적 필요성을 확인하세요.',checklist:['각 검사의 시행 사유 기재','진단을 위한 근거 기재']},
+{id:'REG-01',label:'경상환자 치료횟수 기준 확인',match:r=>r.daysBetween>0,body:r=>{const w=Math.ceil(r.daysBetween/7);let lim='';if(w<=1)lim='매일 가능';else if(w<=3)lim='주 3회';else if(w<=10)lim='주 2회';else lim='주 1회 이내';return`사고 후 ${r.daysBetween}일(약 ${w}주) 경과. 경상환자 기준 현재 주차 치료횟수 한도: ${lim}. (자동차보험진료수가 기준)`},fix:'경상환자(염좌 등) 치료횟수 산정기준: 1주 매일, 2~3주 주3회, 4~10주 주2회, 10주 초과 주1회. 진료일별 내역과 대조하세요.',checklist:['진료일별 시술 횟수 확인','주차별 한도 초과 여부 확인','초과 시 치료 필요성 소견서 준비']},
+{id:'REG-02',label:'8주(56일) 초과 — 장기치료 심사 대상',match:r=>r.daysBetween>=56,body:r=>`사고 후 ${r.daysBetween}일 경과 (8주 초과). 2026.9.10 이후 사고 경상환자(12~14급)는 자배원 전문의료인 검토 대상. 사고일로부터 7주 이내에 장기치료 필요성 검토 신청이 필요합니다.`,fix:'8주 초과 치료 시: ① 진단서·진료기록부 사본 준비 ② 사고일로부터 7주 이내 보험사에 서류 제출 ③ 치료 경과·호전도를 객관적 지표(VAS, ROM)로 입증',checklist:['진단서 준비','진료기록부 사본 준비','치료 경과 요약(VAS, ROM 등 객관적 지표)','7주 이내 서류 제출 여부 확인','임산부·영유아 여부 확인(제외 대상)']},
+{id:'REG-03',label:'선별집중심사 대상 항목 포함',match:r=>r.hasChuna||r.hasYakcim||r.hasCheop||(r.catCount>=3),body:r=>{const items=[];if(r.hasChuna)items.push('추나요법');if(r.hasYakcim)items.push('약침술');if(r.hasCheop)items.push('첩약');if(r.catCount>=3)items.push(`다종시술(${r.catCount}종)`);return`${items.join(', ')}이(가) 2026년 선별집중심사 대상입니다. 심평원이 진료 경향 개선이 필요한 항목으로 선정한 항목이므로 기록부 기재에 주의하세요.`},fix:'선별집중심사 항목은 심사 시 각 항목의 적응증·시행 사유·기록부 기재가 더 엄격하게 확인됩니다.',checklist:['추나: 적응증·기법·ROM 기재','약침: 약제명·주입 부위·조제내역서','첩약: 변증·처방 근거·처방 일수','다종시술: 각 항목별 개별 필요성']},
+{id:'REG-04',label:'약침 조제내역서 작성 필요',match:r=>r.hasYakcim,body:()=>'약침 시행 시 약침관리시스템을 통해 자동차보험 약침 조제내역서(별지 제14호서식) 작성이 필요합니다. 약제비는 시술 부위와 관계없이 1회당 2,000원으로 산정합니다.',fix:'약침관리시스템에서 조제내역서를 작성했는지 확인하세요.',checklist:['약침관리시스템 조제내역서 작성 여부','약제명 및 용량 기재','약제비 산정 확인(1회당 2,000원)']},
+{id:'REG-05',label:'첩약 경상환자 7일 한도',match:r=>r.hasCheop&&r.cheopDays>7,body:r=>`첩약 ${r.cheopDays}일분 청구. 경상환자(염좌 등)의 경우 1회 처방 시 7일분 한도입니다. 일반 환자는 10일분까지 가능합니다.`,fix:'경상환자 첩약 7일 초과 처방 시: 환자 동의 확보, 한의사 소견 기재로 10일까지 연장 가능. 10일 초과는 불가.',checklist:['환자 경상/중상 구분 확인','7일 초과 시 환자 동의 확보','한의사 소견 기재','10일 초과 여부 확인']}
 ];
 
 const CHECKLIST={'공통':['환자 성별·연령','주소(Chief Complaint)','현병력(Present Illness)','과거력(Past History)','이학적 검사 소견','진단명 및 진단 근거','치료 계획','치료 내용(부위, 방법, 시간)','경과 기록'],'추나':['추나 적응증(관절 가동범위 제한 등)','추나 기법(HVLA, 근막이완 등) 명시','시행 부위 기재','시행 전후 소견(ROM 등)','단순/복잡 판단 근거','치료 반응 기록'],'약침':['약침 적응증','주입 부위 기재','사용 약제명 및 용량','시행 횟수(주 3회 한도 확인)','이상반응 관찰 기록'],'첩약':['변증(辨證) 기재','처방명 및 구성 약재','처방 일수 및 사유','복약 지도 내용','처방 변경 시 사유 기재'],'다종시술':['각 시술의 개별 적응증 기재','동시 시행의 의학적 필요성 기재','치료 계획 내 각 시술의 역할 기재'],'8주초과':['치료 경과 요약','호전도 평가(VAS, ROM 등 객관적 지표)','치료 지속의 의학적 필요성','향후 치료 계획','외래/입원 전환 검토 소견'],'입원':['입원의 의학적 필요성','외래 치료 불가 사유','일일 치료 내용 기재','퇴원 계획','입원 경과 기록(주 1회 이상)']};
@@ -1784,6 +1793,47 @@ const INSURERS=[
   {id:'mggener',name:'MG손해보험',strictCats:[],dailyMultiplier:1.0,note:''},
   {id:'lotte',name:'롯데손해보험',strictCats:[],dailyMultiplier:1.0,note:''}
 ];
+
+const FREQ_LIMITS=[
+  {weekFrom:0,weekTo:1,perWeek:7,label:'수상 1주 이내: 매일'},
+  {weekFrom:1,weekTo:3,perWeek:3,label:'2~3주차: 주 3회'},
+  {weekFrom:3,weekTo:10,perWeek:2,label:'4~10주차: 주 2회'},
+  {weekFrom:10,weekTo:999,perWeek:1,label:'10주 초과: 주 1회 이내'}
+];
+
+const SELECTIVE_REVIEW_2026={
+  items:['추나요법','약침술','첩약','다종시술 동시 시행'],
+  source:'심평원 2026년 자동차보험 선별집중심사 항목 안내',
+  chunaCodes:['40710','40720','40721'],
+  note:'선별집중심사는 진료 경향 개선이 필요한 항목을 선정·사전 안내하여 의료기관의 자율적 적정 진료를 유도하는 심사제도입니다.'
+};
+
+const WEEK8_RULE={
+  effectiveDate:'2026-09-10',
+  targetGrades:[12,13,14],
+  targetDx:['염좌','타박상'],
+  thresholdDays:56,
+  submitDeadlineWeek:7,
+  exempt:['임산부','영유아'],
+  note:'2026.9.10 이후 사고부터 경상환자(12~14급) 중 염좌·타박상 환자가 8주 초과 치료 시 자배원 전문의료인 검토 필요. 사고일로부터 7주 이내에 보험사에 서류 제출.',
+  source:'자동차손해배상보장법 시행규칙 개정, 금융위원회 2026.9.2 발표'
+};
+
+const CHEOP_LIMITS={
+  normalMaxDays:10,
+  mildMaxDays:7,
+  note:'첩약 1회 처방 시 10일분 한도 (경상환자 염좌 등은 7일). 환자 동의 및 한의사 소견 시 10일까지 가능.',
+  source:'자동차보험진료수가 기준 2026년 6월판'
+};
+
+const YAKCIM_ADMIN={
+  requireForm:true,
+  formName:'약침 조제내역서 (별지 제14호서식)',
+  drugCostPerSession:2000,
+  codes:{single:'93011',multi:'93012',drug:'93013'},
+  note:'자동차보험 약침 시행 시 약침관리시스템을 통해 조제내역서 작성 필수. 약제비 1회당 2,000원 산정.',
+  source:'자동차보험진료수가 기준 및 심의사례 2026년 6월판'
+};
 
 const selectedBodyParts=new Set();
 let appSettings={saveHistory:true,saveRules:true},lastTranslateResults=null;
@@ -1941,12 +1991,13 @@ async function runCheck(){
     if(r.times<=0){issues.push({id:'E-01',risk:'high',title:'횟수 0 또는 음수',body:`${fee.name}(${r.code}): ${r.times}회`,fix:'횟수가 0 이하입니다. 올바른 횟수를 입력하세요.'})}}
   for(const[cat,items]of Object.entries(dailyDupCheck)){if(items.length>=2){const totalDaily=items.reduce((s,i)=>s+1,0);if(totalDaily>1){const names=items.map(i=>`${i.name}(${i.code})`).join(', ');issues.push({id:'B-04',risk:'med',title:`동일 카테고리 일 1회 항목 중복`,body:`${cat.replace('_daily','')} 카테고리: ${names} — 각각 일 1회 한도`,fix:'같은 카테고리의 일 1회 한도 항목이 여러 개 청구되었습니다. 동시 산정 가능 여부를 확인하세요.'})}}}
   if(yakcimCount>0){const w=Math.max(1,Math.ceil(days/7)||4);if(yakcimCount>w*3)issues.push({id:'B-03',risk:'high',title:'약침 주간 한도 초과 가능성',body:`약침 총 ${yakcimCount}회 — 주 3회 기준 ${w}주간 최대 ${w*3}회`,fix:'약침 시행 횟수가 주 3회를 초과하지 않는지 주단위로 확인하세요.'})}
-  if(hasCheop&&cheopDays>7)issues.push({id:'B-05',risk:'med',title:'첩약 처방 일수 확인',body:`첩약 ${cheopDays}일분 — 7일 초과 처방 시 사유 확인 필요`,fix:'첩약 7일 초과 처방 사유를 진료기록부에 기재하세요.'});
+  if(hasCheop&&cheopDays>7)issues.push({id:'B-05',risk:'med',title:'첩약 처방 일수 확인',body:`첩약 ${cheopDays}일분 — 경상환자는 7일, 일반 환자는 10일 한도 (자동차보험진료수가 기준 2026년 6월판)`,fix:'경상환자 첩약 7일 초과 시 환자 동의 및 한의사 소견 필요. 10일 초과는 불가.'});
+  if(days>0){const totalWeeks=Math.ceil(days/7);let maxVisits=0;for(const fl of FREQ_LIMITS){const ws=Math.max(0,Math.min(totalWeeks,fl.weekTo)-fl.weekFrom);if(ws>0)maxVisits+=ws*fl.perWeek}const totalItems=itemRows.filter(r=>{const f=FEE_MAP[r.code];return f&&['침','부항','뜸','추나','물리치료','처치'].includes(f.cat)}).reduce((s,r)=>s+r.times,0);if(totalItems>maxVisits*1.5){const breakdown=FREQ_LIMITS.filter(fl=>Math.min(totalWeeks,fl.weekTo)>fl.weekFrom).map(fl=>{const ws=Math.min(totalWeeks,fl.weekTo)-fl.weekFrom;return`${fl.label}(${ws}주×${fl.perWeek}=${ws*fl.perWeek}회)`}).join(', ');issues.push({id:'FQ-01',risk:'high',title:'주차별 치료횟수 기준 초과 가능성',body:`${days}일(${totalWeeks}주) 기간 중 시술 총 ${totalItems}회 — 경상환자 주차별 기준 최대 ${maxVisits}회. 기준: ${breakdown}`,fix:'진료일별 내역을 확인하여 주차별 횟수 한도를 초과하지 않는지 점검하세요. (하루치 내역만으로 주간 총횟수를 확정할 수 없으므로 진료일별 확인 필요)'})}}
   if(catCount>=3)issues.push({id:'M-01',risk:'high',title:`다종시술 (${catCount}종) — 삭감 가능성 높음`,body:`${catCount}개 카테고리: ${[...catSet].join(', ')}`,fix:'각 시술의 개별 적응증과 동시 시행 필요성을 진료기록부에 기재하세요.'});
   if(days>=56)issues.push({id:'T-01',risk:'high',title:'8주(56일) 초과 치료',body:`사고일로부터 ${days}일 경과`,fix:'치료 경과와 호전도를 객관적 지표(VAS, ROM 등)로 작성한 소견서를 준비하세요.'});
   if(dx){const p=dx.charAt(0).toUpperCase();if(!['S','T','M','G'].includes(p))issues.push({id:'J-01',risk:'med',title:'비사고 관련 진단코드 가능성',body:`진단코드 ${dx}`,fix:'자동차보험 청구에 적합한 진단코드인지 확인하세요.'})}
   if(admit)issues.push({id:'D-01',risk:'med',title:'입원 적정성 확인',body:'입원 치료로 청구됨',fix:'외래 치료로 불충분한 사유와 입원의 의학적 필요성을 기재하세요.'});
-  const ctx={hasChuna,hasYakcim,hasCheop,hasDoin,hasComplexChuna,chunaCount,yakcimCount,complexChunaCount,cheopDays,physioCount,examCount,catCount,isAdmit:admit,daysBetween:days};
+  const ctx={hasChuna,hasYakcim,hasCheop,hasDoin,hasComplexChuna,chunaCount,yakcimCount,complexChunaCount,cheopDays,physioCount,examCount,catCount,isAdmit:admit,daysBetween:days,hasPsych:itemRows.some(r=>r.code==='40061')};
   for(const rule of COMBO_RULES){if(rule.match(ctx))issues.push({id:rule.id,risk:'med',title:rule.label,body:rule.body(ctx),fix:rule.fix,checklist:rule.checklist})}
   const learned=ls(RULES_KEY)||[];
   for(const lr of learned){if(!lr.codes)continue;if(lr.codes.every(c=>itemRows.some(r=>r.code===c)))issues.push({id:'L-'+lr.adjCode,risk:'med',title:'과거 삭감 패턴 유사',body:`코드 ${lr.codes.join(', ')}이(가) 조정사유 ${lr.adjCode}로 삭감된 사례`,fix:lr.fix||'해당 항목의 의학적 필요성을 보강하세요.'})}
@@ -1955,7 +2006,7 @@ async function runCheck(){
   // ═══ INSURER-SPECIFIC CHECKS ═══
   const insurerId=document.getElementById('inInsurer')?.value;
   const insurer=INSURERS.find(i=>i.id===insurerId);
-  if(insurer){issues.push({id:'INS-00',risk:'info',title:`${insurer.name} 선택됨`,body:`보험사마다 심사 기준과 삭감 경향이 다를 수 있습니다. ${insurer.name}의 최신 심사 경향을 확인하세요.`,fix:'보험사별 심사 기준 차이는 시술 조합, 횟수 한도, 소견서 요구 수준 등에서 발생할 수 있습니다. 해당 보험사의 최근 심사 경향을 참고하세요.'})}
+  if(insurer){issues.push({id:'INS-00',risk:'info',title:`${insurer.name} 선택됨`,body:`모든 보험사는 심평원 자동차보험진료수가 기준에 따라 심사합니다. 2026년 선별집중심사 대상: 추나요법, 약침술, 첩약, 다종시술 동시 시행. 보험사별 심사 경향 차이는 시술 조합·횟수·소견서 요구 수준에서 나타날 수 있습니다.`,fix:'심평원 기준은 모든 보험사에 동일 적용됩니다. 보험사별 세부 심사 경향은 공개된 공식 데이터가 제한적이므로, 각 보험사 담당자에게 최신 경향을 확인하세요.'})}
   if(insurer&&insurer.strictCats.length){
     const strictHits=insurer.strictCats.filter(cat=>catSet.has(cat));
     if(strictHits.length>=2){issues.push({id:'INS-01',risk:'high',title:`${insurer.name}: 엄격 심사 항목 조합`,body:`${insurer.name}${josa(insurer.name,'은는')} ${strictHits.join('+')} 동시 청구 시 삭감률이 높은 것으로 알려져 있습니다.`,fix:`${insurer.name} 심사 경향에 맞게 각 항목의 의학적 필요성을 더 상세히 기재하세요.`})}
@@ -2374,7 +2425,15 @@ function clearRules(){if(!confirm('학습 규칙을 모두 삭제하시겠습니
 function clearAll(){if(!confirm('모든 데이터를 삭제하시겠습니까?'))return;ls(HIST_KEY,null);ls(RULES_KEY,null);ls(SETTINGS_KEY,null);updateDashboard();alert('삭제되었습니다.')}
 function searchFee(){const q=(document.getElementById('lookupQ').value||'').trim().toLowerCase(),g=document.getElementById('lookupGrid'),r=q?FEE_DB.filter(f=>f.code.toLowerCase().includes(q)||f.name.toLowerCase().includes(q)||f.cat.toLowerCase().includes(q)):FEE_DB;g.innerHTML=r.map(f=>`<div class="lookup-card"><div class="code">${f.code}${f.ssi?' · <span style="color:var(--warning)">선별집중심사</span>':''}</div><div class="name">${f.name}</div><div class="meta">카테고리: ${f.cat} · 시연용 단가: ${f.price.toLocaleString()}원${f.daily?' · 일 '+f.daily+'회':''}${f.weekly?' · 주 '+f.weekly+'회':''}</div></div>`).join('')||'<div style="padding:24px;text-align:center;color:var(--muted)">검색 결과가 없습니다.</div>'}
 
-function showLookupTab(tab,btn){document.getElementById('lookupTabFee').style.display=tab==='fee'?'':'none';document.getElementById('lookupTabChecklist').style.display=tab==='checklist'?'':'none';btn.parentElement.querySelectorAll('.checklist-cat').forEach(b=>b.classList.remove('active'));btn.classList.add('active');if(tab==='checklist')initChecklist();if(tab==='fee')searchFee()}
+function showLookupTab(tab,btn){document.getElementById('lookupTabFee').style.display=tab==='fee'?'':'none';document.getElementById('lookupTabChecklist').style.display=tab==='checklist'?'':'none';document.getElementById('lookupTabRegulation').style.display=tab==='regulation'?'':'none';btn.parentElement.querySelectorAll('.checklist-cat').forEach(b=>b.classList.remove('active'));btn.classList.add('active');if(tab==='checklist')initChecklist();if(tab==='fee')searchFee();if(tab==='regulation')renderRegulation()}
+function renderRegulation(){const el=document.getElementById('regulationContent');if(!el)return;el.innerHTML=`
+<div style="display:flex;flex-direction:column;gap:16px">
+<div class="result-card risk-info"><div class="result-title">경상환자 치료횟수 산정기준</div><div class="result-body">자동차보험진료수가 기준에 따른 경상환자(염좌 등) 주차별 치료횟수 한도:</div><table style="width:100%;margin-top:8px;font-size:.8125rem;border-collapse:collapse"><thead><tr style="border-bottom:1px solid var(--border)"><th style="text-align:left;padding:6px 8px">기간</th><th style="text-align:left;padding:6px 8px">횟수 한도</th></tr></thead><tbody>${FREQ_LIMITS.map(fl=>`<tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px">${fl.label.split(':')[0]}</td><td style="padding:6px 8px;font-weight:600">${fl.label.split(':')[1]||''}</td></tr>`).join('')}</tbody></table><div class="result-fix" style="margin-top:8px"><strong>출처:</strong> 자동차보험진료수가 기준 2026년 6월판</div></div>
+<div class="result-card risk-med"><div class="result-title">8주(56일) 초과 치료 심사</div><div class="result-body">${WEEK8_RULE.note}</div><div class="result-fix" style="margin-top:8px"><strong>대상:</strong> 상해등급 ${WEEK8_RULE.targetGrades.join(', ')}급 경상환자 중 ${WEEK8_RULE.targetDx.join('·')} 진단<br><strong>제외:</strong> ${WEEK8_RULE.exempt.join(', ')}<br><strong>출처:</strong> ${WEEK8_RULE.source}</div></div>
+<div class="result-card risk-med"><div class="result-title">2026년 선별집중심사 대상 (한방)</div><div class="result-body">${SELECTIVE_REVIEW_2026.items.map(i=>'<span class="badge badge-yellow" style="margin:2px">'+i+'</span>').join(' ')}</div><div class="result-fix" style="margin-top:8px">${SELECTIVE_REVIEW_2026.note}<br><strong>출처:</strong> ${SELECTIVE_REVIEW_2026.source}</div></div>
+<div class="result-card risk-info"><div class="result-title">첩약 처방일수 한도</div><div class="result-body">${CHEOP_LIMITS.note}</div><div class="result-fix" style="margin-top:8px"><strong>출처:</strong> ${CHEOP_LIMITS.source}</div></div>
+<div class="result-card risk-info"><div class="result-title">약침 조제내역서 의무</div><div class="result-body">${YAKCIM_ADMIN.note}</div><div class="result-fix" style="margin-top:8px"><strong>서식:</strong> ${YAKCIM_ADMIN.formName}<br><strong>약제비:</strong> 1회당 ${YAKCIM_ADMIN.drugCostPerSession.toLocaleString()}원<br><strong>출처:</strong> ${YAKCIM_ADMIN.source}</div></div>
+</div>`}
 let activeChecklistCat='공통';
 function initChecklist(){document.getElementById('checklistCats').innerHTML=Object.keys(CHECKLIST).map(c=>`<div class="checklist-cat ${c===activeChecklistCat?'active':''}" onclick="setChecklistCat('${c}')">${c}</div>`).join('');renderChecklist()}
 function setChecklistCat(c){activeChecklistCat=c;document.querySelectorAll('.checklist-cat').forEach(el=>el.classList.toggle('active',el.textContent===c));renderChecklist()}
