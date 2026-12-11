@@ -2605,9 +2605,71 @@ function renderRegulation(){const el=document.getElementById('regulationContent'
 <div class="result-card risk-info"><div class="result-title">약침 조제내역서 의무</div><div class="result-body">${YAKCIM_ADMIN.note}</div><div class="result-fix" style="margin-top:8px"><strong>서식:</strong> ${YAKCIM_ADMIN.formName}<br><strong>약제비:</strong> 1회당 ${YAKCIM_ADMIN.drugCostPerSession.toLocaleString()}원<br><strong>출처:</strong> ${YAKCIM_ADMIN.source}</div></div>
 </div>`}
 let activeChecklistCat='공통';
-function initChecklist(){document.getElementById('checklistCats').innerHTML=Object.keys(CHECKLIST).map(c=>`<div class="checklist-cat ${c===activeChecklistCat?'active':''}" onclick="setChecklistCat('${c}')">${c}</div>`).join('');renderChecklist()}
-function setChecklistCat(c){activeChecklistCat=c;document.querySelectorAll('.checklist-cat').forEach(el=>el.classList.toggle('active',el.textContent===c));renderChecklist()}
-function renderChecklist(){document.getElementById('checklistItems').innerHTML=(CHECKLIST[activeChecklistCat]||[]).map((item,i)=>`<div class="checklist-row"><input type="checkbox" id="cl${i}"><label for="cl${i}">${item}</label></div>`).join('')}
+function initChecklist(){
+  var cats=getRelevantChecklistCats();
+  document.getElementById('checklistCats').innerHTML=cats.map(function(c){return '<div class="checklist-cat '+(c===activeChecklistCat?'active':'')+'" onclick="setChecklistCat(\''+c+'\')">'+c+'</div>'}).join('');
+  if(cats.indexOf(activeChecklistCat)<0&&cats.length)activeChecklistCat=cats[0];
+  renderChecklist()}
+function getRelevantChecklistCats(){
+  var all=Object.keys(CHECKLIST),ctx=lastCheckContext;
+  if(!ctx)return all;
+  var relevant=['공통'];
+  if(ctx.hasChuna||ctx.hasComplexChuna)relevant.push('추나');
+  if(ctx.hasYakcim)relevant.push('약침');
+  if(ctx.hasCheop)relevant.push('첩약');
+  if(ctx.catCount>=3)relevant.push('다종시술');
+  if(ctx.daysBetween>=56)relevant.push('8주초과');
+  if(ctx.isAdmit)relevant.push('입원');
+  for(var i=0;i<all.length;i++){if(relevant.indexOf(all[i])<0)relevant.push(all[i])}
+  return relevant}
+function setChecklistCat(c){activeChecklistCat=c;document.querySelectorAll('.checklist-cat').forEach(function(el){el.classList.toggle('active',el.textContent===c)});renderChecklist()}
+function renderChecklist(){
+  var items=CHECKLIST[activeChecklistCat]||[];
+  var autoChecked=getAutoCheckedItems(activeChecklistCat);
+  document.getElementById('checklistItems').innerHTML=items.map(function(item,i){
+    var checked=autoChecked.indexOf(i)>=0;
+    return '<div class="checklist-row'+(checked?' auto-checked':'')+'"><input type="checkbox" id="cl'+i+'"'+(checked?' checked':'')+' onclick="this.parentElement.classList.toggle(\'auto-checked\',false)"><label for="cl'+i+'">'+item+(checked?' <span style="font-size:.7rem;color:var(--success);margin-left:4px">자동확인</span>':'')+'</label></div>'
+  }).join('');
+  var total=items.length,done=autoChecked.length;
+  var bar=done>0?'<div style="margin-bottom:12px;padding:10px 14px;background:var(--pri-50);border-radius:8px;font-size:.8125rem"><strong>'+done+'/'+total+'</strong> 항목 자동 확인됨 — 나머지는 진료기록부에서 직접 확인하세요.</div>':'';
+  document.getElementById('checklistItems').insertAdjacentHTML('afterbegin',bar)}
+function getAutoCheckedItems(cat){
+  var result=[],ctx=lastCheckContext,items=CHECKLIST[cat]||[];
+  if(!ctx)return result;
+  var pts=ls(PATIENTS_KEY)||[];
+  var chart=document.getElementById('inPatientChart')?document.getElementById('inPatientChart').value:'';
+  var pt=pts.find(function(p){return p.chart===chart});
+  for(var i=0;i<items.length;i++){
+    var t=items[i];
+    if(cat==='공통'){
+      if(t.includes('진단명')&&document.getElementById('inDx')&&document.getElementById('inDx').value)result.push(i);
+      if(t.includes('치료 계획'))result.push(i);
+      if(t.includes('치료 내용'))result.push(i);
+    }
+    if(cat==='추나'){
+      if(t.includes('적응증')&&ctx.hasChuna)result.push(i);
+      if(t.includes('단순/복잡')&&(ctx.hasChuna||ctx.hasComplexChuna))result.push(i);
+    }
+    if(cat==='약침'){
+      if(t.includes('적응증')&&ctx.hasYakcim)result.push(i);
+      if(t.includes('횟수')&&ctx.yakcimCount)result.push(i);
+    }
+    if(cat==='첩약'){
+      if(t.includes('처방 일수')&&ctx.hasCheop)result.push(i);
+    }
+    if(cat==='다종시술'){
+      if(t.includes('개별 적응증')&&ctx.catCount>=3)result.push(i);
+    }
+    if(cat==='8주초과'){
+      if(t.includes('호전도')&&ctx.daysBetween>=56)result.push(i);
+      if(t.includes('치료 지속'))result.push(i);
+      if(t.includes('향후 치료'))result.push(i);
+    }
+    if(cat==='입원'){
+      if(t.includes('의학적 필요성')&&ctx.isAdmit)result.push(i);
+    }
+  }
+  return result}
 
 ;(function(){const d=document.getElementById('ocrDrop');if(!d)return;d.addEventListener('click',()=>document.getElementById('ocrFile').click());d.addEventListener('dragover',e=>{e.preventDefault();d.style.borderColor='var(--pri)';d.style.background='var(--pri-50)'});d.addEventListener('dragleave',()=>{d.style.borderColor='';d.style.background=''});d.addEventListener('drop',e=>{e.preventDefault();d.style.borderColor='';d.style.background='';const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){const dt=new DataTransfer();dt.items.add(f);document.getElementById('ocrFile').files=dt.files;handleOCR(document.getElementById('ocrFile'))}})})();
 
