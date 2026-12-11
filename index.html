@@ -1459,27 +1459,13 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 
     <div class="s-panel" id="p-document">
       <div class="demo-banner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>이 화면은 문서 작성 보조용 시연입니다. 실제 진료 사실을 바탕으로 의료진이 직접 확인·작성해야 합니다.</div>
-      <div class="s-panel-intro"><p>소견서·사유서 양식을 제공합니다. 사고일 등 <strong>객관적 정보만 미리 채우고</strong>, 증상·소견·치료 계획은 <strong>의료인이 직접 작성</strong>합니다.</p></div>
-      <div class="stt-box" id="sttBox">
-        <h3 style="font-size:1rem;font-weight:700;margin-bottom:12px">음성 전사</h3>
-        <p class="text-sm text-muted" style="margin-bottom:12px">녹음 버튼을 누르면 음성을 실시간으로 텍스트로 변환합니다. 변환된 텍스트를 아래 문서 양식 필드에 삽입할 수 있습니다.</p>
-        <div class="stt-controls">
-          <button class="stt-btn stt-btn-rec" id="sttRecBtn" onclick="toggleSTT()" title="녹음 시작/중지"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
-          <div>
-            <div class="stt-status" id="sttStatus">대기 중</div>
-            <div class="stt-wave" id="sttWave" style="display:none"><span></span><span></span><span></span><span></span><span></span></div>
-          </div>
-        </div>
-        <div class="stt-transcript" id="sttTranscript" style="display:none"></div>
-        <div class="stt-actions" id="sttActions" style="display:none">
-          <button class="btn btn-pri btn-sm" onclick="insertSTTToField()">선택 필드에 삽입</button>
-          <button class="btn btn-sec btn-sm" onclick="copySTTText()">복사</button>
-          <button class="btn btn-ghost btn-sm" onclick="clearSTT()">지우기</button>
-        </div>
-        <div class="stt-field-select" id="sttFieldSelect" style="display:none">
-          <span class="text-sm text-muted" style="line-height:28px">삽입 위치:</span>
-        </div>
-        <div id="sttUnsupported" style="display:none" class="text-sm" style="color:var(--danger)">이 브라우저는 Web Speech API를 지원하지 않습니다. Chrome 브라우저를 사용해 주세요.</div>
+      <div class="s-panel-intro"><p>환자를 선택하고 양식을 고른 뒤, <strong>음성 녹음 또는 텍스트 입력</strong>으로 AI가 초안을 작성합니다. 증상·치료 경과·계획은 환자 데이터 기반으로 자동 채우고, <strong>진단명·시술 필요성·의료인 소견만 직접 작성</strong>합니다.</p></div>
+      <div class="form-group" style="margin-bottom:20px">
+        <label class="form-label" style="font-weight:700;font-size:1rem;margin-bottom:8px">환자 선택</label>
+        <select class="form-input" id="docPatient" onchange="populateDocFromPatient()">
+          <option value="">환자를 선택하면 데이터가 자동으로 채워집니다</option>
+        </select>
+        <p class="text-sm text-muted" style="margin-top:4px">환자 관리 탭에 등록된 환자의 사고일·진단명 등이 자동 반영됩니다.</p>
       </div>
       <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">문서 양식 선택</h3>
       <div class="doc-templates">
@@ -1493,7 +1479,33 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
         <div class="doc-tpl" onclick="selectDocTpl(this,'appeal')"><h3>이의신청서</h3><p>삭감 통보 후 재심사 청구</p></div>
         <div class="doc-tpl" onclick="selectDocTpl(this,'txplan')"><h3>치료 계획서</h3><p>초기 치료 계획 수립·제출</p></div>
       </div>
-      <div id="docForm" style="display:none"><div class="card card-shadow" style="margin-bottom:20px"><h3 style="font-size:1rem;font-weight:700;margin-bottom:16px" id="docFormTitle">문서 정보 입력</h3><div id="docFormFields"></div><div style="display:flex;gap:12px;margin-top:16px"><button class="btn btn-pri" onclick="generateDoc()">초안 생성</button><button class="btn btn-ai" id="btnAIDoc" onclick="generateDocAI()"><span class="ai-badge" style="margin-right:4px">AI</span> AI 초안 작성</button></div></div></div>
+      <div id="docForm" style="display:none">
+        <div class="card card-shadow" style="margin-bottom:20px">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px" id="docFormTitle">문서 정보 입력</h3>
+          <div id="docAutoFilled" style="display:none;padding:10px 14px;background:var(--pri-50);border-radius:8px;margin-bottom:16px;font-size:.8125rem;color:var(--pri)">
+            <strong>환자 데이터 반영됨</strong> — 사고일, 진단명 등이 자동 채워졌습니다. 확인 후 필요 시 수정하세요.
+          </div>
+          <div id="docFormFields"></div>
+          <div style="border-top:1px solid var(--border);padding-top:16px;margin-top:16px">
+            <h4 style="font-size:.9375rem;font-weight:700;margin-bottom:8px">음성/텍스트 입력</h4>
+            <p class="text-sm text-muted" style="margin-bottom:12px">진료 소견을 녹음하거나 직접 입력하면, 환자 데이터와 함께 AI가 초안을 작성합니다.</p>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+              <button class="stt-btn stt-btn-rec" id="sttRecBtn" onclick="toggleSTT()" title="녹음 시작/중지" style="flex-shrink:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></button>
+              <div style="flex:1">
+                <div class="stt-status" id="sttStatus">대기 중</div>
+                <div class="stt-wave" id="sttWave" style="display:none"><span></span><span></span><span></span><span></span><span></span></div>
+              </div>
+            </div>
+            <div class="stt-transcript" id="sttTranscript" style="display:none"></div>
+            <textarea class="form-input" id="sttManualInput" placeholder="음성 인식이 안 되면 여기에 직접 입력하세요.&#10;예: 경추부 통증 VAS 6, 두통 동반, 침 추나 약침 시행 중, 호전 추세..." rows="3" style="margin-top:8px"></textarea>
+            <div id="sttUnsupported" style="display:none;margin-top:8px;color:var(--danger)" class="text-sm">이 브라우저는 Web Speech API를 지원하지 않습니다. Chrome 브라우저를 사용해 주세요.</div>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:16px;flex-wrap:wrap">
+            <button class="btn btn-ai" id="btnAIDoc" onclick="generateDocFromVoice()" style="flex:1;min-width:200px"><span class="ai-badge" style="margin-right:4px">AI</span> AI 초안 작성</button>
+            <button class="btn btn-sec" onclick="generateDoc()" style="white-space:nowrap">양식 기반 초안</button>
+          </div>
+        </div>
+      </div>
       <div id="docOutput" style="display:none"><div class="flex justify-between items-center mb-4"><h3 style="font-size:1rem;font-weight:700">문서 초안</h3><div style="display:flex;gap:8px"><button class="btn btn-sec btn-sm" onclick="exportDocPDF()">PDF 다운로드</button><button class="btn btn-sec btn-sm" onclick="copyDoc()">복사</button></div></div><div class="doc-output" id="docText"></div><p class="text-sm text-muted mt-4">※ 이 문서는 양식 기반으로 생성된 초안입니다. 반드시 의료인이 진료 사실에 맞게 확인·수정한 후 사용하세요. 증상, 소견, 치료 계획 등은 의료인이 직접 작성해야 합니다.</p></div>
     </div>
 
@@ -2250,7 +2262,98 @@ function loadDemoNotice(){
   renderTranslateResults(codes);
   showToast('시연용 통보서 조정사유 코드가 불러와졌습니다.','info');
 }
-function selectDocTpl(el,tpl){document.querySelectorAll('.doc-tpl').forEach(t=>t.classList.remove('selected'));el.classList.add('selected');selectedTpl=tpl;showDocForm(tpl);updateAIButtons()}
+function selectDocTpl(el,tpl){document.querySelectorAll('.doc-tpl').forEach(t=>t.classList.remove('selected'));el.classList.add('selected');selectedTpl=tpl;showDocForm(tpl);updateAIButtons();populateDocPatientList().then(()=>populateDocFromPatient())}
+async function populateDocPatientList(){
+  const sel=document.getElementById('docPatient');if(!sel)return;
+  const pts=await getPatients();const prev=sel.value;
+  sel.innerHTML='<option value="">환자를 선택하면 데이터가 자동으로 채워집니다</option>';
+  pts.forEach(p=>{
+    const days=p.accDate?Math.floor((Date.now()-new Date(p.accDate))/86400000):0;
+    const o=document.createElement('option');o.value=p.chart;
+    o.textContent=p.chart+' — '+(p.dx||'진단명 미입력')+(days?' (사고 후 '+days+'일)':'');
+    sel.appendChild(o)});
+  if(prev)sel.value=prev}
+async function populateDocFromPatient(){
+  const chart=(document.getElementById('docPatient')||{}).value;
+  const banner=document.getElementById('docAutoFilled');
+  if(!chart){if(banner)banner.style.display='none';return}
+  const pts=await getPatients();const pt=pts.find(p=>p.chart===chart);if(!pt)return;
+  const dxEl=document.getElementById('docDx');if(dxEl&&pt.dx&&!dxEl.value)dxEl.value=pt.dx;
+  const accEl=document.getElementById('docAccDate');if(accEl&&pt.accDate&&!accEl.value)accEl.value=pt.accDate;
+  const txAcc=document.getElementById('docTxAccident');
+  if(txAcc&&pt.accDate&&!txAcc.value)txAcc.value=pt.accDate+' 교통사고';
+  if(banner)banner.style.display='block'}
+function buildPatientContext(pt){
+  if(!pt)return '';
+  const days=pt.accDate?Math.floor((Date.now()-new Date(pt.accDate))/86400000):0;
+  let c='\n환자 정보:\n- 차트번호: '+pt.chart;
+  c+='\n- 사고일: '+(pt.accDate||'미입력')+(days?' (사고 후 '+days+'일 경과)':'');
+  c+='\n- 진단명: '+(pt.dx||'미입력');
+  c+='\n- 보험사: '+(pt.insurer||'미입력');
+  c+='\n- 치료 부위: '+(pt.bodyPart||'미입력');
+  c+='\n- 총 내원 횟수: '+(pt.totalVisits||0)+'회';
+  if(pt.memo)c+='\n- 메모: '+pt.memo;
+  if(pt.checks&&pt.checks.length){const lc=pt.checks[pt.checks.length-1];c+='\n- 최근 점검: '+lc.date+' (위험항목 '+lc.issueCount+'건)'}
+  return c}
+async function generateDocFromVoice(){
+  if(!selectedTpl){showToast('문서 양식을 먼저 선택하세요.','error');return}
+  const voiceText=(sttFinalText||'').trim();
+  const manualText=(document.getElementById('sttManualInput')||{}).value||'';
+  const inputText=voiceText||manualText;
+  const fields={};document.querySelectorAll('#docFormFields input, #docFormFields textarea, #docFormFields select').forEach(el=>{if(el.id)fields[el.id]=el.value||''});
+  const chart=(document.getElementById('docPatient')||{}).value;
+  let ptContext='';
+  if(chart){const pts=await getPatients();const pt=pts.find(p=>p.chart===chart);if(pt)ptContext=buildPatientContext(pt)}
+  const tplNames={week8:'8주 초과 소견서',multi:'다종시술 사유서',chuna:'복잡추나 소견서',yakcim:'약침 사유서',cheop:'첩약 사유서',doin:'도인운동 사유서',admit:'입원 사유서',appeal:'이의신청서',txplan:'치료 계획서'};
+  const btn=document.getElementById('btnAIDoc');btn.disabled=true;
+  btn.innerHTML='<div class="ai-loading" style="padding:0"><div class="spinner"></div>AI 작성 중...</div>';
+  const sysPrompt='당신은 한의원 자동차보험 청구 문서 작성을 보조하는 AI입니다.\n'
+    +'의료인의 음성/텍스트 입력과 환자 데이터를 바탕으로 "'+tplNames[selectedTpl]+'" 초안을 작성합니다.\n\n'
+    +'작성 원칙:\n'
+    +'1. 환자 데이터의 객관적 정보(사고일, 경과 기간, 내원 횟수 등)는 자동 반영합니다.\n'
+    +'2. 현재 주요 증상, 치료 경과, 향후 치료 계획은 환자 데이터와 의료인 입력을 종합하여 작성합니다.\n'
+    +'3. 진단명은 의료인이 입력한 내용 또는 환자 데이터의 진단코드를 사용합니다.\n'
+    +'4. 시행시술 종류와 각 시술의 필요성은 의료인이 입력한 내용만 사용합니다.\n'
+    +'5. 의료인 소견란은 반드시 [의료인 직접 작성]으로 남겨두세요.\n'
+    +'6. 입력에 없는 진료 사실을 절대 만들어내지 마세요.\n'
+    +'7. 의학적 소견을 단정하지 마세요.\n'
+    +'8. 기존 한의원 보험 청구 문서 양식에 맞는 격식체 한국어로 작성하세요.\n'
+    +'9. 각 섹션을 번호로 구분하고, 마지막에 "작성일, 의료기관명, 의사명(서명)" 란을 넣으세요.';
+  let userPrompt='문서 종류: '+tplNames[selectedTpl];
+  if(ptContext)userPrompt+='\n'+ptContext;
+  if(inputText)userPrompt+='\n\n의료인 음성/텍스트 입력:\n'+inputText;
+  const fe=Object.entries(fields).filter(([k,v])=>v);
+  if(fe.length)userPrompt+='\n\n양식 입력 데이터:\n'+fe.map(([k,v])=>'- '+k+': '+v).join('\n');
+  userPrompt+='\n\n위 정보를 바탕으로 완성된 "'+tplNames[selectedTpl]+'" 초안을 작성해 주세요.';
+  await new Promise(r=>setTimeout(r,800));
+  let result=await callAI(sysPrompt,userPrompt,2000);let isDemo=false;
+  if(!result){result=getDemoDocDraftFromVoice(tplNames[selectedTpl],fields,ptContext,inputText);isDemo=true}
+  const out=document.getElementById('docOutput');out.style.display='block';
+  document.getElementById('docText').textContent=result+'\n\n※ 이 문서는 AI가 생성한 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요. 진료 사실이나 의학적 소견은 AI가 작성한 것이 아닌, 의료인의 판단에 따라 작성되어야 합니다.'+(isDemo?'\n(시연용 데이터 — 실제 서비스에서는 AI가 개별 케이스에 맞는 초안을 생성합니다)':'');
+  btn.disabled=false;btn.innerHTML='<span class="ai-badge" style="margin-right:4px">AI</span> AI 초안 작성'}
+function getDemoDocDraftFromVoice(tplName,fields,ptContext,inputText){
+  const dx=fields.docDx||'[진단명 기재]';const D=new Date().toLocaleDateString('ko-KR');
+  let accDate='',days=0,visits=0,bodyPart='';
+  if(ptContext){
+    const am=ptContext.match(/사고일: (\S+)/);if(am&&am[1]!=='미입력')accDate=am[1];
+    const dm=ptContext.match(/사고 후 (\d+)일/);if(dm)days=parseInt(dm[1]);
+    const vm=ptContext.match(/총 내원 횟수: (\d+)회/);if(vm)visits=parseInt(vm[1]);
+    const bm=ptContext.match(/치료 부위: (\S+)/);if(bm&&bm[1]!=='미입력')bodyPart=bm[1]}
+  let t=tplName+'\n\n1. 환자 정보\n   - 진단명: '+dx+'\n   - 사고일: '+(accDate||fields.docAccDate||'[기재]')+'\n';
+  if(days)t+='   - 경과 기간: 사고 후 '+days+'일\n';
+  if(visits)t+='   - 총 내원 횟수: '+visits+'회\n';
+  t+='\n2. 현재 주요 증상\n';
+  if(inputText)t+='   '+inputText+'\n';
+  else if(bodyPart)t+='   '+bodyPart+' 부위 통증 지속. [의료인 확인 필요]\n';
+  else t+='   [음성 또는 텍스트를 입력하면 자동 작성됩니다]\n';
+  t+='\n3. 치료 경과 및 소견\n';
+  if(days&&visits)t+='   사고 후 '+days+'일 경과, 총 '+visits+'회 내원하여 치료 중.\n   [의료인 직접 작성] 구체적 치료 경과 및 호전도를 기재하세요.\n';
+  else t+='   [환자 데이터 기반으로 자동 작성됩니다]\n';
+  t+='\n4. 향후 치료 계획\n';
+  if(days>56)t+='   8주(56일) 초과 치료 중으로, 지속적 치료가 필요한 상태.\n';
+  t+='   [의료인 직접 작성] 향후 치료 계획, 빈도, 기간을 기재하세요.\n\n';
+  t+='5. 의료인 소견\n   [의료인 직접 작성] 추가 치료가 필요한 의학적 근거를 기재하세요.\n\n';
+  t+='작성일: '+D+'\n의료기관명: _______________\n의 사 명: _______________ (서명)';return t}
 function showDocForm(tpl){const form=document.getElementById('docForm'),title=document.getElementById('docFormTitle'),fields=document.getElementById('docFormFields');form.style.display='block';document.getElementById('docOutput').style.display='none';if(tpl==='week8'){title.textContent='8주 초과 소견서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">사고일</label><input type="date" class="form-input" id="docAccDate"></div><div class="form-group mb-4"><label class="form-label">현재 주요 증상</label><textarea class="form-input" id="docSymptoms" placeholder="경추부 통증(VAS 6), 두통, 견비통"></textarea></div><div class="form-group mb-4"><label class="form-label">치료 경과 요약</label><textarea class="form-input" id="docProgress" placeholder="8주간 침, 추나요법 시행. VAS 8→6으로 개선 중"></textarea></div><div class="form-group mb-4"><label class="form-label">호전도 평가</label><textarea class="form-input" id="docEval" placeholder="VAS: 초진 8 → 현재 6, ROM: 굴곡 30° → 40°"></textarea></div>'}else if(tpl==='multi'){title.textContent='다종시술 사유서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">시행 시술 종류</label><textarea class="form-input" id="docTreatments" placeholder="침, 추나요법, 약침"></textarea></div><div class="form-group mb-4"><label class="form-label">각 시술의 필요성</label><textarea class="form-input" id="docReasons" rows="4" placeholder="침: 경추부 근육 이완&#10;추나: 관절 가동범위 회복&#10;약침: 국소 염증 완화"></textarea></div>'}else if(tpl==='chuna'){title.textContent='복잡추나 소견서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">단순추나로 불충분한 사유</label><textarea class="form-input" id="docChunaReason" placeholder="다분절 관절 가동범위 제한, 복합 근골격 병변"></textarea></div><div class="form-group mb-4"><label class="form-label">적용 기법</label><textarea class="form-input" id="docChunaTech" placeholder="HVLA, 근막이완술, 관절가동술"></textarea></div><div class="form-group mb-4"><label class="form-label">ROM 소견</label><textarea class="form-input" id="docROM" placeholder="경추 굴곡 30°(정상 45°), 회전 40°(정상 60°)"></textarea></div>'}else if(tpl==='yakcim'){title.textContent='약침 사유서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">약침 종류</label><select class="form-input" id="docYakcimType"><option value="일반약침">일반약침</option><option value="봉약침">봉약침</option><option value="자하거약침">자하거약침</option><option value="중성어혈약침">중성어혈약침</option><option value="소염약침">소염약침</option></select></div><div class="form-group mb-4"><label class="form-label">시술 부위</label><input type="text" class="form-input" id="docYakcimSite" placeholder="경추부 양측 협척혈, 풍지, 천주"></div><div class="form-group mb-4"><label class="form-label">시술 사유</label><textarea class="form-input" id="docYakcimReason" rows="3" placeholder="경추부 국소 염증 완화 및 통증 조절 목적"></textarea></div>'}else if(tpl==='cheop'){title.textContent='첩약 사유서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">처방명</label><input type="text" class="form-input" id="docCheopRx" placeholder="갈근탕 가감"></div><div class="form-group mb-4"><label class="form-label">처방 일수</label><input type="number" class="form-input" id="docCheopDays" placeholder="14" min="1"></div><div class="form-group mb-4"><label class="form-label">7일 초과 사유</label><textarea class="form-input" id="docCheopReason" rows="3" placeholder="급성기 이후 지속되는 근골격 통증 및 어혈 소견으로 장기 투약 필요"></textarea></div><div class="form-group mb-4"><label class="form-label">주요 약재 구성</label><textarea class="form-input" id="docCheopHerbs" placeholder="갈근, 작약, 감초, 대추, 생강 등"></textarea></div>'}else if(tpl==='doin'){title.textContent='도인운동요법 사유서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">적응증</label><textarea class="form-input" id="docDoinIndication" placeholder="경추부 관절 가동범위 제한, 근력 약화"></textarea></div><div class="form-group mb-4"><label class="form-label">운동 프로그램 내용</label><textarea class="form-input" id="docDoinProgram" rows="3" placeholder="경추 안정화 운동, 견갑골 안정화, 호흡 연동 스트레칭"></textarea></div><div class="form-group mb-4"><label class="form-label">기대 효과</label><textarea class="form-input" id="docDoinEffect" placeholder="관절 가동범위 회복, 재발 방지, 일상 복귀"></textarea></div>'}else if(tpl==='admit'){title.textContent='입원 사유서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">입원 사유</label><textarea class="form-input" id="docAdmitReason" rows="3" placeholder="급성기 중증 통증(VAS 8 이상), 보행 곤란, 일상생활 불가"></textarea></div><div class="form-group mb-4"><label class="form-label">입원 기간</label><input type="text" class="form-input" id="docAdmitPeriod" placeholder="2026-01-01 ~ 2026-01-14 (14일)"></div><div class="form-group mb-4"><label class="form-label">외래 치료로 불충분한 근거</label><textarea class="form-input" id="docAdmitOutpatient" rows="3" placeholder="통증 강도가 높아 안정 가료 필요, 집중 치료로 조기 회복 도모"></textarea></div>'}else if(tpl==='appeal'){title.textContent='이의신청서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">원 청구 내역 요약</label><textarea class="form-input" id="docAppealOriginal" placeholder="2026.01.01~01.31, 체침 12회, 추나(단순) 8회, 약침 8회"></textarea></div><div class="form-group mb-4"><label class="form-label">삭감 항목 및 사유</label><textarea class="form-input" id="docAppealCut" rows="3" placeholder="약침 3회 삭감 — 주 3회 한도 초과 (조정사유 D-01)"></textarea></div><div class="form-group mb-4"><label class="form-label">이의 사유</label><textarea class="form-input" id="docAppealReason" rows="4" placeholder="해당 기간 주간 시행 횟수 확인 결과 주 3회 이내 시행"></textarea></div><div class="form-group mb-4"><label class="form-label">첨부 근거 자료 목록</label><textarea class="form-input" id="docAppealEvidence" placeholder="진료기록부, 주간 시술 일지, 진료 일정표"></textarea></div>'}else if(tpl==='txplan'){title.textContent='치료 계획서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">사고 경위</label><textarea class="form-input" id="docTxAccident" placeholder="2026.01.01 추돌사고로 경추부 과신전 손상"></textarea></div><div class="form-group mb-4"><label class="form-label">현재 주요 증상</label><textarea class="form-input" id="docTxSymptoms" placeholder="경추부 통증(VAS 7), 두통, 견비통, ROM 제한"></textarea></div><div class="form-group mb-4"><label class="form-label">치료 계획</label><textarea class="form-input" id="docTxPlan" rows="4" placeholder="침 주 3회, 추나 주 2회, 약침 주 2회&#10;1~4주: 급성기 집중 치료&#10;5~8주: 회복기 치료 빈도 감소"></textarea></div><div class="form-group mb-4"><label class="form-label">예상 치료 기간</label><input type="text" class="form-input" id="docTxDuration" placeholder="8주 (필요 시 연장 검토)"></div>'}}
 function generateDoc(){if(!selectedTpl)return;let t='';const dx=(document.getElementById('docDx')||{}).value||'(미입력)';const D=new Date().toLocaleDateString('ko-KR');if(selectedTpl==='week8'){const acc=(document.getElementById('docAccDate')||{}).value||'(미입력)',sym=(document.getElementById('docSymptoms')||{}).value||'(미입력)',prog=(document.getElementById('docProgress')||{}).value||'(미입력)',ev=(document.getElementById('docEval')||{}).value||'(미입력)';t=`소  견  서\n\n1. 진단명: ${dx}\n2. 사고일: ${acc}\n\n3. 현재 주요 증상\n${sym==='(미입력)'?'[의료인 직접 작성] 환자의 현재 주요 증상을 기재하세요.':sym}\n\n4. 치료 경과 요약\n${prog==='(미입력)'?'[의료인 직접 작성] 치료 경과를 기재하세요.':prog}\n\n5. 호전도 평가\n${ev==='(미입력)'?'[의료인 직접 작성] VAS, ROM 등 객관적 지표를 기재하세요.':ev}\n\n6. 향후 치료 계획\n[의료인 직접 작성] 향후 치료 계획, 치료 지속의 의학적 필요성을 기재하세요.\n\n위와 같이 소견합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}else if(selectedTpl==='multi'){const tr=(document.getElementById('docTreatments')||{}).value||'(미입력)',re=(document.getElementById('docReasons')||{}).value||'(미입력)';t=`다종시술 사유서\n\n1. 진단명: ${dx}\n\n2. 시행 시술\n${tr==='(미입력)'?'[의료인 직접 작성] 시행한 시술 종류를 기재하세요.':tr}\n\n3. 각 시술의 의학적 필요성\n${re==='(미입력)'?'[의료인 직접 작성] 각 시술의 의학적 필요성을 기재하세요.':re}\n\n4. 종합 치료 계획\n[의료인 직접 작성] 종합 치료 계획과 다종 시술 병행의 의학적 필요성을 기재하세요.\n\n위와 같이 사유서를 제출합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}else if(selectedTpl==='chuna'){const re=(document.getElementById('docChunaReason')||{}).value||'(미입력)',te=(document.getElementById('docChunaTech')||{}).value||'(미입력)',ro=(document.getElementById('docROM')||{}).value||'(미입력)';t=`복잡추나 시행 소견서\n\n1. 진단명: ${dx}\n\n2. 복잡추나 시행 사유\n${re==='(미입력)'?'[의료인 직접 작성] 단순추나로 불충분한 사유를 기재하세요.':re}\n\n3. 적용 기법\n${te==='(미입력)'?'[의료인 직접 작성] 적용한 추나 기법을 기재하세요.':te}\n\n4. ROM 소견\n${ro==='(미입력)'?'[의료인 직접 작성] ROM 측정 소견을 기재하세요.':ro}\n\n5. 치료 경과 및 계획\n[의료인 직접 작성] 치료 경과, 복잡추나 지속의 의학적 필요성을 기재하세요.\n\n위와 같이 소견합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}else if(selectedTpl==='yakcim'){const yt=(document.getElementById('docYakcimType')||{}).value||'일반약침',ys=(document.getElementById('docYakcimSite')||{}).value||'(미입력)',yr=(document.getElementById('docYakcimReason')||{}).value||'(미입력)';t=`약침 시술 사유서\n\n1. 진단명: ${dx}\n\n2. 약침 종류: ${yt}\n\n3. 시술 부위\n${ys==='(미입력)'?'[의료인 직접 작성] 시술 부위 및 경혈을 기재하세요.':ys}\n\n4. 시술 사유\n${yr==='(미입력)'?'[의료인 직접 작성] 약침 시술의 의학적 필요성을 기재하세요.':yr}\n\n5. 치료 계획\n[의료인 직접 작성] 약침 시술 빈도, 기간, 기대 효과를 기재하세요.\n\n위와 같이 사유서를 제출합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}else if(selectedTpl==='cheop'){const rx=(document.getElementById('docCheopRx')||{}).value||'(미입력)',cd=(document.getElementById('docCheopDays')||{}).value||'(미입력)',cr=(document.getElementById('docCheopReason')||{}).value||'(미입력)',ch=(document.getElementById('docCheopHerbs')||{}).value||'(미입력)';t=`첩약 처방 사유서\n\n1. 진단명: ${dx}\n\n2. 처방명: ${rx}\n\n3. 처방 일수: ${cd}일\n\n4. 7일 초과 처방 사유\n${cr==='(미입력)'?'[의료인 직접 작성] 7일 초과 처방의 의학적 필요성을 기재하세요.':cr}\n\n5. 주요 약재 구성\n${ch==='(미입력)'?'[의료인 직접 작성] 처방의 주요 약재와 가감 사유를 기재하세요.':ch}\n\n6. 복약 경과 및 계획\n[의료인 직접 작성] 복약 후 경과, 지속 처방의 필요성을 기재하세요.\n\n위와 같이 사유서를 제출합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}else if(selectedTpl==='doin'){const di=(document.getElementById('docDoinIndication')||{}).value||'(미입력)',dp=(document.getElementById('docDoinProgram')||{}).value||'(미입력)',de=(document.getElementById('docDoinEffect')||{}).value||'(미입력)';t=`도인운동요법 사유서\n\n1. 진단명: ${dx}\n\n2. 적응증\n${di==='(미입력)'?'[의료인 직접 작성] 도인운동요법의 적응증을 기재하세요.':di}\n\n3. 운동 프로그램 내용\n${dp==='(미입력)'?'[의료인 직접 작성] 시행한 운동 프로그램을 기재하세요.':dp}\n\n4. 기대 효과\n${de==='(미입력)'?'[의료인 직접 작성] 기대되는 치료 효과를 기재하세요.':de}\n\n5. 치료 경과\n[의료인 직접 작성] 도인운동요법 시행 후 경과를 기재하세요.\n\n위와 같이 사유서를 제출합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}else if(selectedTpl==='admit'){const ar=(document.getElementById('docAdmitReason')||{}).value||'(미입력)',ap=(document.getElementById('docAdmitPeriod')||{}).value||'(미입력)',ao=(document.getElementById('docAdmitOutpatient')||{}).value||'(미입력)';t=`입원 사유서\n\n1. 진단명: ${dx}\n\n2. 입원 기간: ${ap}\n\n3. 입원 사유\n${ar==='(미입력)'?'[의료인 직접 작성] 입원 치료가 필요한 사유를 기재하세요.':ar}\n\n4. 외래 치료로 불충분한 근거\n${ao==='(미입력)'?'[의료인 직접 작성] 외래 치료가 불충분한 사유를 기재하세요.':ao}\n\n5. 입원 중 치료 계획\n[의료인 직접 작성] 입원 기간 중 시행할 치료 계획을 기재하세요.\n\n위와 같이 사유서를 제출합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}else if(selectedTpl==='appeal'){const ao=(document.getElementById('docAppealOriginal')||{}).value||'(미입력)',ac=(document.getElementById('docAppealCut')||{}).value||'(미입력)',ar=(document.getElementById('docAppealReason')||{}).value||'(미입력)',ae=(document.getElementById('docAppealEvidence')||{}).value||'(미입력)';t=`이의신청서\n\n1. 원 청구 내역\n${ao==='(미입력)'?'[의료인 직접 작성] 원 청구 내역을 기재하세요.':ao}\n\n2. 삭감 항목 및 사유\n${ac==='(미입력)'?'[의료인 직접 작성] 삭감된 항목과 조정사유를 기재하세요.':ac}\n\n3. 이의 사유\n${ar==='(미입력)'?'[의료인 직접 작성] 이의 신청의 근거를 기재하세요.':ar}\n\n4. 첨부 근거 자료\n${ae==='(미입력)'?'[의료인 직접 작성] 첨부할 근거 자료 목록을 기재하세요.':ae}\n\n위와 같이 이의를 신청합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}else if(selectedTpl==='txplan'){const ta=(document.getElementById('docTxAccident')||{}).value||'(미입력)',ts=(document.getElementById('docTxSymptoms')||{}).value||'(미입력)',tp=(document.getElementById('docTxPlan')||{}).value||'(미입력)',td=(document.getElementById('docTxDuration')||{}).value||'(미입력)';t=`치료 계획서\n\n1. 진단명: ${dx}\n\n2. 사고 경위\n${ta==='(미입력)'?'[의료인 직접 작성] 사고 경위를 기재하세요.':ta}\n\n3. 현재 주요 증상\n${ts==='(미입력)'?'[의료인 직접 작성] 현재 주요 증상을 기재하세요.':ts}\n\n4. 치료 계획\n${tp==='(미입력)'?'[의료인 직접 작성] 시술 종류, 빈도, 단계별 계획을 기재하세요.':tp}\n\n5. 예상 치료 기간: ${td}\n\n6. 비고\n[의료인 직접 작성] 추가 사항이 있으면 기재하세요.\n\n위와 같이 치료 계획서를 제출합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}document.getElementById('docOutput').style.display='block';document.getElementById('docText').textContent=t}
 function copyDoc(){const t=document.getElementById('docText').textContent;navigator.clipboard.writeText(t).then(()=>alert('복사되었습니다.')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);alert('복사되었습니다.')})}
@@ -2666,16 +2769,16 @@ function stopSTT(){
   document.getElementById('sttWave').style.display='none';
   sttInterimText='';renderSTTTranscript();
   updateSTTStatus(sttFinalText?'전사 완료':'대기 중');
+  if(sttFinalText){const mi=document.getElementById('sttManualInput');if(mi&&!mi.value)mi.value=sttFinalText}
 }
 function updateSTTStatus(msg){const el=document.getElementById('sttStatus');el.textContent=msg;el.classList.toggle('active',sttIsRecording)}
 function renderSTTTranscript(){
   const el=document.getElementById('sttTranscript');
   el.innerHTML=(sttFinalText||'')+(sttInterimText?'<span class="interim"> '+sttInterimText+'</span>':'');
   if(!sttFinalText&&!sttInterimText)el.innerHTML='<span class="text-muted">녹음을 시작하면 여기에 텍스트가 표시됩니다.</span>';
-  el.scrollTop=el.scrollHeight;
-  updateSTTFieldChips()
+  el.scrollTop=el.scrollHeight
 }
-function clearSTT(){sttFinalText='';sttInterimText='';renderSTTTranscript();updateSTTStatus('대기 중')}
+function clearSTT(){sttFinalText='';sttInterimText='';renderSTTTranscript();updateSTTStatus('대기 중');const mi=document.getElementById('sttManualInput');if(mi)mi.value=''}
 function copySTTText(){
   const t=sttFinalText.trim();if(!t){showToast('복사할 텍스트가 없습니다.','error');return}
   navigator.clipboard.writeText(t).then(()=>showToast('전사 텍스트 복사됨','success')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);showToast('전사 텍스트 복사됨','success')})
