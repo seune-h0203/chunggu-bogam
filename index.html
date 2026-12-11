@@ -1334,7 +1334,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
       <div class="s-nav-item" data-panel="check" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg><span><b style="font-weight:700;margin-right:4px;color:var(--pri);font-size:.6875rem">3</b>사전점검</span></div>
       <div class="s-nav-item" data-panel="document" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg><span><b style="font-weight:700;margin-right:4px;color:var(--pri);font-size:.6875rem">4</b>문서 작성</span></div>
       <div class="s-nav-item" data-panel="translate" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/></svg><span><b style="font-weight:700;margin-right:4px;color:var(--pri);font-size:.6875rem">5</b>통보서 분석</span></div>
-      <div class="s-nav-item" data-panel="claim" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg><span>청구 내역</span></div>
+      <!-- 청구 내역: 2.청구서(readonly)로 대체됨 — 패널(p-claim)은 유지하되 사이드바에서 숨김 -->
       <div class="s-nav-item" data-panel="lookup" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>기준 조회</span></div>
       <div class="s-nav-item" data-panel="benchmark" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg><span>청구 분석</span></div>
       <div class="s-nav-item" data-panel="history" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>점검 이력</span></div>
@@ -3809,16 +3809,196 @@ ${issuesHtml}
 function exportDocPDF(){
   const text=getDocFullText();
   if(!text){alert('먼저 문서를 생성하세요.');return}
-  const lines=text.split('\n').map(l=>l?'<p>'+l.replace(/</g,'&lt;')+'</p>':'<br>').join('');
-  const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>
-*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1a2234;padding:40px 48px;font-size:11pt;line-height:1.8}
-p{margin-bottom:2px}h1{font-size:14pt;margin-bottom:16px}
-.footer{margin-top:32px;padding-top:12px;border-top:1px solid #e5e7eb;font-size:8pt;color:#9ca3af}
-@media print{body{padding:20px 24px}@page{margin:15mm 12mm}}
-</style></head><body>${lines}<div class="footer">※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.</div></body></html>`;
+  const fields={};document.querySelectorAll('#docFormFields input, #docFormFields textarea, #docFormFields select').forEach(el=>{if(el.id)fields[el.id]=el.value||''});
+  const chart=(document.getElementById('docPatient')||{}).value||'';
+  const D=new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'});
+  const html=buildFormHTML(selectedTpl,fields,chart,D,text);
   openPrintWindow(html,'청구보감 문서');
   showToast('인쇄 창이 열렸습니다.','success');
 }
+function buildFormHTML(tpl,f,chart,date,fallbackText){
+  const esc=s=>(s||'').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const dx=esc(f.docDx||'');
+  const css=`*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Malgun Gothic','맑은 고딕',Pretendard,sans-serif;color:#111;padding:32px 40px;font-size:10.5pt;line-height:1.6}
+h1.doc-title{font-size:16pt;text-align:center;letter-spacing:8px;margin-bottom:24px;font-weight:700}
+h2.doc-sub{font-size:11pt;text-align:center;margin-bottom:20px;font-weight:400;color:#555}
+table.form{width:100%;border-collapse:collapse;margin-bottom:16px}
+table.form th,table.form td{border:1px solid #333;padding:7px 10px;font-size:10pt;vertical-align:top}
+table.form th{background:#f5f5f5;font-weight:600;text-align:center;white-space:nowrap;width:110px}
+table.form td.wide{width:auto}
+table.form td.center{text-align:center}
+.section-title{font-size:10.5pt;font-weight:700;margin:18px 0 8px;padding-left:2px}
+.content-box{border:1px solid #333;padding:10px 12px;min-height:60px;font-size:10pt;line-height:1.7;white-space:pre-wrap}
+.content-box.tall{min-height:90px}
+.sign-area{margin-top:32px;text-align:center;line-height:2}
+.sign-area .date{margin-bottom:16px}
+.sign-area .org{font-size:11pt}
+.sign-area .name{font-size:11pt;display:flex;justify-content:center;align-items:center;gap:24px}
+.sign-area .stamp{display:inline-block;width:48px;height:48px;border:2px solid #bbb;border-radius:50%;text-align:center;line-height:44px;font-size:8pt;color:#999}
+.disclaimer{margin-top:24px;padding-top:10px;border-top:1px solid #ccc;font-size:8pt;color:#888}
+.items-table{width:100%;border-collapse:collapse;margin:8px 0}
+.items-table th,.items-table td{border:1px solid #333;padding:5px 8px;font-size:9.5pt;text-align:center}
+.items-table th{background:#f5f5f5;font-weight:600}
+.items-table td.left{text-align:left}
+@media print{body{padding:15mm 18mm}@page{size:A4;margin:12mm 15mm}}`;
+  let body='';
+  if(tpl==='week8'){
+    const acc=esc(f.docAccDate||''),sym=esc(f.docSymptoms||''),prog=esc(f.docProgress||''),ev=esc(f.docEval||'');
+    body=`<h1 class="doc-title">소 견 서</h1>
+<h2 class="doc-sub">— 8주 초과 치료 —</h2>
+<table class="form">
+<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
+<tr><th>사 고 일</th><td>${acc}</td><th>진료구분</th><td>외래</td></tr>
+<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
+</table>
+<div class="section-title">1. 현재 주요 증상</div>
+<div class="content-box">${sym||'[의료인 직접 작성]'}</div>
+<div class="section-title">2. 치료 경과</div>
+<div class="content-box">${prog||'[의료인 직접 작성]'}</div>
+<div class="section-title">3. 객관적 평가 소견</div>
+<div class="content-box">${ev||'[의료인 직접 작성] VAS, ROM 등 객관적 지표를 기재하세요.'}</div>
+<div class="section-title">4. 시행 시술 및 필요성</div>
+<div class="content-box tall">[의료인 직접 작성] 시술 종류와 각 시술의 필요성을 기재하세요.</div>
+<div class="section-title">5. 향후 치료 계획</div>
+<div class="content-box">[의료인 직접 작성] 치료 기간, 내원 빈도, 시술 방법 등</div>
+<div class="section-title">6. 의료인 소견</div>
+<div class="content-box tall">[의료인 직접 작성]</div>`}
+  else if(tpl==='multi'){
+    const tr=esc(f.docTreatments||''),re=esc(f.docReasons||'');
+    body=`<h1 class="doc-title">다종시술 사유서</h1>
+<table class="form">
+<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
+<tr><th>사 고 일</th><td>${esc(f.docAccDate||'')}</td><th>진료구분</th><td>외래</td></tr>
+<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
+</table>
+<div class="section-title">1. 시행 시술 종류</div>
+<div class="content-box">${tr||'[의료인 직접 작성]'}</div>
+<div class="section-title">2. 각 시술의 의학적 필요성</div>
+<div class="content-box tall">${re||'[의료인 직접 작성]'}</div>
+<div class="section-title">3. 종합 치료 계획</div>
+<div class="content-box">[의료인 직접 작성] 다종 시술 병행의 의학적 필요성과 종합 계획을 기재하세요.</div>`}
+  else if(tpl==='chuna'){
+    const re=esc(f.docChunaReason||''),te=esc(f.docChunaTech||''),ro=esc(f.docROM||'');
+    body=`<h1 class="doc-title">복잡추나 시행 소견서</h1>
+<table class="form">
+<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
+<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
+</table>
+<div class="section-title">1. 복잡추나 시행 사유</div>
+<div class="content-box">${re||'[의료인 직접 작성] 단순추나로 불충분한 사유를 기재하세요.'}</div>
+<div class="section-title">2. 적용 기법</div>
+<div class="content-box">${te||'[의료인 직접 작성]'}</div>
+<div class="section-title">3. ROM 소견</div>
+<div class="content-box">${ro||'[의료인 직접 작성] ROM 측정 소견을 기재하세요.'}</div>
+<div class="section-title">4. 치료 경과 및 계획</div>
+<div class="content-box tall">[의료인 직접 작성]</div>`}
+  else if(tpl==='txplan'){
+    const ta=esc(f.docTxAccident||''),ts=esc(f.docTxSymptoms||''),tp=esc(f.docTxPlan||''),td=esc(f.docTxDuration||'');
+    body=`<h1 class="doc-title">치 료 계 획 서</h1>
+<table class="form">
+<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
+<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
+<tr><th>예상 치료기간</th><td colspan="3">${td||'[기재]'}</td></tr>
+</table>
+<div class="section-title">1. 사고 경위</div>
+<div class="content-box">${ta||'[의료인 직접 작성]'}</div>
+<div class="section-title">2. 현재 주요 증상</div>
+<div class="content-box">${ts||'[의료인 직접 작성]'}</div>
+<div class="section-title">3. 치료 계획</div>
+<div class="content-box tall">${tp||'[의료인 직접 작성] 시술 종류, 빈도, 단계별 계획을 기재하세요.'}</div>
+<div class="section-title">4. 비고</div>
+<div class="content-box">[의료인 직접 작성]</div>`}
+  else if(tpl==='yakcim'){
+    const yt=esc(f.docYakcimType||'일반약침'),ys=esc(f.docYakcimSite||''),yr=esc(f.docYakcimReason||'');
+    body=`<h1 class="doc-title">약침 시술 사유서</h1>
+<table class="form">
+<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
+<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
+<tr><th>약침 종류</th><td colspan="3">${yt}</td></tr>
+</table>
+<div class="section-title">1. 시술 부위</div>
+<div class="content-box">${ys||'[의료인 직접 작성] 시술 부위 및 경혈을 기재하세요.'}</div>
+<div class="section-title">2. 시술 사유</div>
+<div class="content-box tall">${yr||'[의료인 직접 작성] 약침 시술의 의학적 필요성을 기재하세요.'}</div>
+<div class="section-title">3. 치료 계획</div>
+<div class="content-box">[의료인 직접 작성] 약침 시술 빈도, 기간, 기대 효과를 기재하세요.</div>`}
+  else if(tpl==='cheop'){
+    const rx=esc(f.docCheopRx||''),cd=esc(f.docCheopDays||''),cr=esc(f.docCheopReason||''),ch=esc(f.docCheopHerbs||'');
+    body=`<h1 class="doc-title">첩약 처방 사유서</h1>
+<table class="form">
+<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
+<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
+<tr><th>처 방 명</th><td>${rx||'[기재]'}</td><th>처방 일수</th><td>${cd||'[기재]'}일</td></tr>
+</table>
+<div class="section-title">1. 7일 초과 처방 사유</div>
+<div class="content-box">${cr||'[의료인 직접 작성] 7일 초과 처방의 의학적 필요성을 기재하세요.'}</div>
+<div class="section-title">2. 주요 약재 구성</div>
+<div class="content-box">${ch||'[의료인 직접 작성] 처방의 주요 약재와 가감 사유를 기재하세요.'}</div>
+<div class="section-title">3. 복약 경과 및 계획</div>
+<div class="content-box">[의료인 직접 작성]</div>`}
+  else if(tpl==='doin'){
+    const di=esc(f.docDoinIndication||''),dp=esc(f.docDoinProgram||''),de=esc(f.docDoinEffect||'');
+    body=`<h1 class="doc-title">도인운동요법 사유서</h1>
+<table class="form">
+<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
+<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
+</table>
+<div class="section-title">1. 적응증</div>
+<div class="content-box">${di||'[의료인 직접 작성]'}</div>
+<div class="section-title">2. 운동 프로그램 내용</div>
+<div class="content-box">${dp||'[의료인 직접 작성]'}</div>
+<div class="section-title">3. 기대 효과</div>
+<div class="content-box">${de||'[의료인 직접 작성]'}</div>
+<div class="section-title">4. 치료 경과</div>
+<div class="content-box">[의료인 직접 작성]</div>`}
+  else if(tpl==='admit'){
+    const ar=esc(f.docAdmitReason||''),ap=esc(f.docAdmitPeriod||''),ao=esc(f.docAdmitOutpatient||'');
+    body=`<h1 class="doc-title">입원 사유서</h1>
+<table class="form">
+<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
+<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
+<tr><th>입원 기간</th><td colspan="3">${ap||'[기재]'}</td></tr>
+</table>
+<div class="section-title">1. 입원 사유</div>
+<div class="content-box tall">${ar||'[의료인 직접 작성] 입원 치료가 필요한 사유를 기재하세요.'}</div>
+<div class="section-title">2. 외래 치료로 불충분한 근거</div>
+<div class="content-box">${ao||'[의료인 직접 작성]'}</div>
+<div class="section-title">3. 입원 중 치료 계획</div>
+<div class="content-box">[의료인 직접 작성]</div>`}
+  else if(tpl==='appeal'){
+    const aor=esc(f.docAppealOriginal||''),ac=esc(f.docAppealCut||''),ar=esc(f.docAppealReason||''),ae=esc(f.docAppealEvidence||'');
+    body=`<h1 class="doc-title">이 의 신 청 서</h1>
+<table class="form">
+<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
+<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
+</table>
+<div class="section-title">1. 원 청구 내역</div>
+<div class="content-box">${aor||'[의료인 직접 작성]'}</div>
+<div class="section-title">2. 삭감 항목 및 사유</div>
+<div class="content-box">${ac||'[의료인 직접 작성]'}</div>
+<div class="section-title">3. 이의 사유</div>
+<div class="content-box tall">${ar||'[의료인 직접 작성]'}</div>
+<div class="section-title">4. 첨부 근거 자료</div>
+<div class="content-box">${ae||'[의료인 직접 작성]'}</div>`}
+  else{
+    const lines=fallbackText.split('\n').map(l=>l?'<p>'+esc(l)+'</p>':'<br>').join('');
+    body=lines}
+  body+=`<div class="sign-area">
+<div class="date">위와 같이 ${tpl==='appeal'?'이의를 신청':'소견'}합니다.</div>
+<div class="date">${date}</div>
+<div class="org" style="margin-bottom:8px">의료기관명: _______________________</div>
+<div class="name">의 사 명: _______________________ <span class="stamp">직인</span></div>
+</div>
+<div class="disclaimer">※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.</div>`;
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><style>${css}</style></head><body>${body}</body></html>`}
+function getInsurerLabel(){
+  const pts=ls(PATIENTS_KEY)||[];
+  const chart=(document.getElementById('docPatient')||{}).value;
+  const pt=pts.find(p=>p.chart===chart);
+  if(!pt)return '';
+  const map={samsung:'삼성화재',db:'DB손해보험',hyundai:'현대해상',kb:'KB손해보험',meritz:'메리츠화재',hanwha:'한화손해보험',mg:'MG손해보험',lotte:'롯데손해보험',heungkuk:'흥국화재',nhi:'NH농협손해보험'};
+  return map[pt.insurer]||pt.insurer||''}
 
 // ═══════════ BENCHMARK / ANALYTICS ═══════════
 function renderBenchmark(){
