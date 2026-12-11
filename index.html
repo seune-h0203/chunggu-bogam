@@ -781,11 +781,11 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 #landing .film-hero-slide--three{background-image:url('assets/story-03-documents.svg');animation-delay:14s}
 #landing .film-hero-slide--four{background-image:url('assets/story-04-closing.svg');animation-delay:21s}
 #landing .film-hero-video{object-fit:cover;opacity:0;animation:clinicFilmFade 28s linear infinite}
-#landing .film-hero-shade{z-index:-1;background:linear-gradient(90deg,rgba(15,23,42,1) 0%,rgba(15,23,42,1) 55%,rgba(15,23,42,.85) 75%,rgba(15,23,42,.5) 100%)}
+#landing .film-hero-shade{z-index:-1;background:linear-gradient(90deg,rgba(15,23,42,.7) 0%,rgba(15,23,42,.5) 50%,rgba(15,23,42,.3) 75%,rgba(15,23,42,.15) 100%)}
 #landing .film-hero-note{position:absolute;right:20px;bottom:14px;font-size:.7rem;color:rgba(255,255,255,.8)}
 #landing .film-hero-inner{width:min(1200px,100%);margin:auto;padding:96px 32px}
-#landing .film-hero h1{font-size:clamp(2.5rem,5vw,4.3rem);line-height:1.24;letter-spacing:-.055em;color:#fff;word-break:keep-all;max-width:780px;margin:0 0 24px;font-weight:750}
-#landing .film-hero p{font-size:clamp(1rem,1.4vw,1.1rem);line-height:1.85;color:rgba(255,255,255,.88);word-break:keep-all;margin:0}
+#landing .film-hero h1{font-size:clamp(2.5rem,5vw,4.3rem);line-height:1.24;letter-spacing:-.055em;color:#fff;word-break:keep-all;max-width:780px;margin:0 0 24px;font-weight:750;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+#landing .film-hero p{font-size:clamp(1rem,1.4vw,1.1rem);line-height:1.85;color:rgba(255,255,255,.92);word-break:keep-all;margin:0;text-shadow:0 1px 8px rgba(0,0,0,.4)}
 #landing .film-hero-actions{display:flex;align-items:center;gap:26px;flex-wrap:wrap;margin-top:34px}
 #landing .film-hero-primary{background:#fff;color:#17243A;box-shadow:none}
 #landing .film-hero-primary:hover{background:#EBF1FE}
@@ -797,7 +797,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 #landing .l-hero .l-product{width:100%}
 #landing .l-hero .l-product:before{content:"청구보감 미리보기";display:block;text-align:center;font-size:clamp(1.4rem,2.3vw,2rem);font-weight:700;letter-spacing:-.03em;color:#17243A;margin-bottom:24px}
 @keyframes clinicFilmFade{0%{opacity:0}4%{opacity:1}25%{opacity:1}29%,100%{opacity:0}}
-@media(max-width:700px){#landing .film-hero{min-height:620px;min-height:calc(100svh - 64px)}#landing .film-hero-inner{padding:80px 24px}#landing .film-hero h1{font-size:clamp(2.15rem,8vw,3rem)}#landing .film-hero-shade{background:linear-gradient(180deg,rgba(15,23,42,1) 0%,rgba(15,23,42,.85) 60%,rgba(15,23,42,.6) 100%)}#landing .film-hero-slide{background-position:62% center}#landing .l-hero{padding:60px 22px}}
+@media(max-width:700px){#landing .film-hero{min-height:620px;min-height:calc(100svh - 64px)}#landing .film-hero-inner{padding:80px 24px}#landing .film-hero h1{font-size:clamp(2.15rem,8vw,3rem)}#landing .film-hero-shade{background:linear-gradient(180deg,rgba(15,23,42,.7) 0%,rgba(15,23,42,.5) 50%,rgba(15,23,42,.35) 100%)}#landing .film-hero-slide{background-position:62% center}#landing .l-hero{padding:60px 22px}}
 @media(prefers-reduced-motion:reduce){#landing .film-hero-video{display:none}#landing .film-hero-slide{animation:none;opacity:0}#landing .film-hero-slide--one{opacity:1}}
 .voice-fab{position:fixed;bottom:24px;right:24px;z-index:9000;width:56px;height:56px;border-radius:50%;background:var(--pri);color:#fff;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.18);display:none;align-items:center;justify-content:center;transition:transform .2s,background .2s}
 .voice-fab:hover{transform:scale(1.08)}
