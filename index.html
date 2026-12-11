@@ -2198,7 +2198,17 @@ async function runAITranslateAnalysis(codes){
   }
   wrap.innerHTML=`<div class="ai-summary-box"><h4><span class="ai-badge">AI</span> AI 삭감 패턴 분석</h4><div class="ai-content">${result.replace(/\n/g,'<br>')}</div><div class="ai-disclaimer">${isDemo?'(시연용 데이터) ':''}이 분석은 AI가 조정사유를 요약한 것이며, 정확한 조정사유는 심평원 원본 통보서를 확인하세요.</div></div>`;
 }
-function saveAsRule(){if(!lastTranslateResults||!lastTranslateResults.length)return;if(!appSettings.saveRules){alert('학습 규칙 저장이 꺼져 있습니다.');return}const c=prompt('관련 수가 코드 (쉼표 구분):');if(!c)return;const cl=c.split(/[,\s]+/).filter(x=>x);const rules=ls(RULES_KEY)||[];for(const adj of lastTranslateResults){const a=ADJ_CODES[adj];if(!a)continue;const rule={adjCode:adj,codes:cl,fix:a.fix,date:new Date().toISOString()};rules.push(rule);if(sbConnected()&&sbUser)sbSaveLearnedRule(rule)}ls(RULES_KEY,rules);alert('학습 규칙이 저장되었습니다.')}
+function saveAsRule(){if(!lastTranslateResults||!lastTranslateResults.length)return;if(!appSettings.saveRules){showToast('학습 규칙 저장이 꺼져 있습니다.','error');return}
+  var cl=[];
+  var claims=ls(CLAIMS_KEY)||[];if(claims.length){cl=claims[0].items.map(function(i){return i.code}).filter(Boolean)}
+  if(!cl.length&&lastCheckContext){var hist=ls(HIST_KEY)||[];if(hist.length){var last=hist[hist.length-1];if(last.items)cl=last.items.map(function(i){return i.code||i.id}).filter(Boolean)}}
+  if(!cl.length){var rows=document.querySelectorAll('#feeList .fee-row');rows.forEach(function(r){var c=r.querySelector('.fee-code');if(c&&c.value)cl.push(c.value)})}
+  if(!cl.length)cl=['*'];
+  var existing=ls(RULES_KEY)||[];var added=0;
+  for(var i=0;i<lastTranslateResults.length;i++){var adj=lastTranslateResults[i];var a=ADJ_CODES[adj];if(!a)continue;if(existing.some(function(r){return r.adjCode===adj}))continue;var rule={adjCode:adj,codes:cl,fix:a.fix,date:new Date().toISOString()};existing.push(rule);added++;if(sbConnected()&&sbUser)sbSaveLearnedRule(rule)}
+  ls(RULES_KEY,existing);updateDashboard();
+  if(added)showToast(added+'건의 학습 규칙이 저장되었습니다. (수가 코드 '+cl.length+'개 연결)','success');
+  else showToast('이미 저장된 규칙입니다.','info')}
 
 let selectedTpl=null;
 const selectedFeeItems=[];
