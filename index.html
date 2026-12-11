@@ -2018,7 +2018,6 @@ function translateCode(){const c=document.getElementById('codeInput').value.trim
 function renderTranslateResults(codes,unknownCodes){translateAnalysisGeneration++;lastTranslateResults=null;const oldAI=document.getElementById('aiTranslateWrap');if(oldAI){oldAI.textContent='';oldAI.style.display='none'}const el=document.getElementById('translateResults');const unk=unknownCodes||[];if(!codes.length&&!unk.length){el.innerHTML='<div style="padding:24px;text-align:center;color:var(--muted)">인식된 조정사유 코드가 없습니다.</div>';document.getElementById('btnSaveRule').style.display='none';return}let html='';if(unk.length){html+=`<div style="padding:12px 16px;background:var(--pri-50);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:12px"><div style="font-size:.8125rem;color:var(--text-sec);font-weight:600;margin-bottom:4px">확인할 수 없는 코드</div><div style="font-size:.8125rem;color:var(--muted)">${unk.map(c=>`<span class="badge" style="margin-right:4px">${c}</span>`).join('')}</div><div style="font-size:.75rem;color:var(--muted);margin-top:4px">등록되지 않은 코드입니다. 코드를 다시 확인하거나, 최신 고시 원문을 참고하세요.</div></div>`}if(!codes.length){el.innerHTML=html;document.getElementById('btnSaveRule').style.display='none';return}lastTranslateResults=codes;const cn={A:'금액',F:'횟수/기간',K:'급여구분',B:'중복/포괄',J:'상병관련',M:'선별심사',D:'입원',T:'치료기간',N:'기재/서식',C:'조합/다종'};html+=codes.map(code=>{const a=ADJ_CODES[code];if(!a)return'';return`<div class="code-result-item"><div class="flex items-center" style="gap:8px;margin-bottom:8px"><span class="badge badge-blue">${cn[a.cat]||a.cat}</span><span class="font-mono fw-600">${code}</span></div><div class="fw-600" style="margin-bottom:4px">${a.msg}</div><div class="result-fix">${a.fix}</div></div>`}).join('');html+=`<div style="text-align:center;margin-top:16px"><button class="btn btn-ai" onclick="runAITranslateAnalysis(lastTranslateResults)"><span class="ai-badge" style="margin-right:4px">AI</span> 삭감 패턴 AI 분석</button></div>`;el.innerHTML=html;document.getElementById('btnSaveRule').style.display='inline-flex'}
 async function runAITranslateAnalysis(codes){
   if(!codes.length)return;
-  if(!getAIKey()){showToast('설정 탭에서 AI API 키를 등록하세요.','error');document.querySelector('[data-tab="settings"]').click();return}
   const analysisGeneration=translateAnalysisGeneration;
   const wrap=document.getElementById('aiTranslateWrap');
   if(!wrap)return;
@@ -2459,7 +2458,6 @@ async function generateDocAI(){
 
 async function runAICheckAnalysis(issues,context){
   if(!issues.length)return;
-  if(!getAIKey()){showToast('설정 탭에서 AI API 키를 등록하세요.','error');document.querySelector('[data-tab="settings"]').click();return}
   const wrap=document.getElementById('aiCheckWrap');
   wrap.style.display='block';
   wrap.innerHTML='<div class="ai-summary-box"><h4><span class="ai-badge">AI</span> AI 점검 분석</h4><div class="ai-loading"><div class="spinner"></div>점검 결과를 분석하고 있습니다...</div></div>';
@@ -2565,8 +2563,8 @@ async function parseVoiceInput(text){
 반드시 유효한 JSON만 반환하세요. 설명 없이 JSON만.`;
   const result=await callAI(sysPrompt,text,500);
   if(!result){
-    document.getElementById('voiceStatus').textContent='AI 분석에 실패했습니다. 설정에서 API 키를 확인하세요.';
-    if(!getAIKey()){showToast('설정 탭에서 AI API 키를 등록하세요.','error')}
+    document.getElementById('voiceStatus').textContent='AI 분석에 실패했습니다. 로컬 서버(node server.js) 또는 설정의 API 키를 확인하세요.';
+    if(!getAIKey()){showToast('로컬 서버가 실행 중인지, 또는 설정에서 API 키를 등록했는지 확인하세요.','error')}
     return;
   }
   try{
