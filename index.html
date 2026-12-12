@@ -284,68 +284,70 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 
 /* ═══ SERVICE ═══ */
 .s-layout{display:grid;grid-template-columns:var(--sidebar-w) 1fr;grid-template-rows:var(--header-h) 1fr;min-height:100vh}
-.s-sidebar{grid-row:1/3;background:#1B1D1F;color:#fff;padding:20px 0;display:flex;flex-direction:column;overflow-y:auto}
-.s-sidebar-logo{display:flex;align-items:center;gap:10px;padding:0 20px 24px;font-size:1rem;font-weight:700;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:12px}
+.s-sidebar{grid-row:1/3;background:#111318;color:#fff;padding:20px 0;display:flex;flex-direction:column;overflow-y:auto}
+.s-sidebar-logo{display:flex;align-items:center;gap:10px;padding:0 20px 24px;font-size:1rem;font-weight:700;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:12px}
 .s-sidebar-logo svg{flex-shrink:0}
-.s-nav{flex:1;display:flex;flex-direction:column;gap:2px;padding:0 8px}
-.s-nav-item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:var(--radius-sm);font-size:.875rem;font-weight:500;color:rgba(255,255,255,.55);cursor:pointer;transition:color .15s,background .15s}
-.s-nav-item:hover{color:#fff;background:rgba(255,255,255,.06)}
-.s-nav-item.active{color:#fff;background:var(--pri)}
-.s-nav-item svg{flex-shrink:0;width:20px;height:20px}
+.s-nav{flex:1;display:flex;flex-direction:column;gap:1px;padding:0 10px}
+.s-nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;font-size:.8125rem;font-weight:500;color:rgba(255,255,255,.5);cursor:pointer;transition:color .15s,background .15s}
+.s-nav-item:hover{color:rgba(255,255,255,.85);background:rgba(255,255,255,.05)}
+.s-nav-item.active{color:#fff;background:rgba(27,100,242,.85)}
+.s-nav-item svg{flex-shrink:0;width:18px;height:18px;opacity:.7}
+.s-nav-item.active svg{opacity:1}
 .s-sidebar-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,.1);margin-top:auto}
 .s-sidebar-footer button{width:100%;padding:10px;border-radius:var(--radius-sm);font-size:.8125rem;font-weight:500;color:rgba(255,255,255,.6);text-align:left;display:flex;align-items:center;gap:8px;transition:color .15s}
 .s-sidebar-footer button:hover{color:#fff}
 
-.s-header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;justify-content:space-between}
+.s-header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 32px;display:flex;align-items:center;justify-content:space-between;min-height:56px}
 .s-header-left{display:flex;flex-direction:column;justify-content:center;gap:2px}
-.s-header h1{font-size:1.25rem;font-weight:700;letter-spacing:-.015em;line-height:1.3}
-.s-header-desc{font-size:.75rem;color:var(--text-sec);font-weight:400;line-height:1.4}
-.s-header-right{display:flex;align-items:center;gap:12px}
+.s-header h1{font-size:1.125rem;font-weight:700;letter-spacing:-.015em;line-height:1.3}
+.s-header-desc{font-size:.6875rem;color:var(--muted);font-weight:400;line-height:1.4}
+.s-header-right{display:flex;align-items:center;gap:10px}
 
-.s-main{padding:28px 32px;overflow-y:auto;background:var(--bg)}
+.s-main{padding:24px 28px;overflow-y:auto;background:#F9FAFB}
 .s-panel{display:none}
 .s-panel.active{display:block}
 
-.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
-.dash-card{padding:22px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
-.dash-card h4{font-size:.75rem;font-weight:600;color:var(--text-sec);margin-bottom:8px;letter-spacing:.01em}
-.dash-card .dash-val{font-size:1.625rem;font-weight:700;color:var(--text);letter-spacing:-.02em}
-.dash-card .dash-sub{font-size:.8125rem;color:var(--text-sec);margin-top:4px}
-.dash-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.dash-action{padding:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:border-color .15s,box-shadow .15s;display:flex;align-items:flex-start;gap:16px}
-.dash-action:hover{border-color:rgba(27,100,242,.3);box-shadow:var(--shadow-md)}
-.dash-action-icon{width:42px;height:42px;border-radius:var(--radius-xs);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.dash-action h3{font-size:.9375rem;font-weight:700;margin-bottom:4px}
-.dash-action p{font-size:.8125rem;color:var(--text-sec);line-height:1.55}
+.dash-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.dash-card{padding:18px 20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm)}
+.dash-card h4{font-size:.6875rem;font-weight:600;color:var(--muted);margin-bottom:6px;letter-spacing:.02em;text-transform:uppercase}
+.dash-card .dash-val{font-size:1.5rem;font-weight:700;color:var(--text);letter-spacing:-.02em}
+.dash-card .dash-sub{font-size:.75rem;color:var(--muted);margin-top:4px}
+.dash-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.dash-action{padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:border-color .15s;display:flex;align-items:flex-start;gap:12px}
+.dash-action:hover{border-color:rgba(27,100,242,.2)}
+.dash-action-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:#F3F4F6}
+.dash-action h3{font-size:.8125rem;font-weight:600;margin-bottom:2px}
+.dash-action p{font-size:.75rem;color:var(--muted);line-height:1.5}
 
 .check-layout{display:grid;grid-template-columns:360px 1fr;gap:24px;align-items:start}
 .check-form{position:sticky;top:28px}
-.result-card{padding:18px 20px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);margin-bottom:10px}
+.result-card{padding:14px 16px;border-radius:8px;border:1px solid var(--border);background:var(--surface);margin-bottom:8px}
 .result-card.risk-high{border-left:3px solid var(--danger)}
 .result-card.risk-med{border-left:3px solid var(--warning)}
 .result-card.risk-low{border-left:3px solid var(--success)}
 .result-card.risk-info{border-left:3px solid var(--pri)}
-.result-title{font-weight:700;font-size:.875rem;margin-bottom:4px;color:var(--text)}
-.result-body{font-size:.8125rem;color:var(--text-sec);line-height:1.65}
-.result-fix{margin-top:8px;padding:10px 14px;background:var(--pri-50);border-radius:var(--radius-xs);font-size:.8125rem;color:var(--pri-dark);line-height:1.65}
-.result-summary{padding:18px 20px;border-radius:var(--radius-sm);margin-bottom:18px;font-size:.875rem;font-weight:600}
+.result-title{font-weight:700;font-size:.8125rem;margin-bottom:3px;color:var(--text)}
+.result-body{font-size:.75rem;color:var(--text-sec);line-height:1.6}
+.result-fix{margin-top:6px;padding:8px 12px;background:#F8FAFC;border:1px solid var(--border);border-radius:6px;font-size:.75rem;color:var(--text-sec);line-height:1.6}
+.result-summary{padding:12px 16px;border-radius:8px;margin-bottom:14px;font-size:.8125rem;font-weight:600}
 .result-summary.clean{background:var(--success-bg);color:var(--success);border:1px solid #bbf7d0}
 .result-summary.issues{background:var(--warning-bg);color:var(--warning);border:1px solid #fde68a}
-.precheck-layout{display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}
+.precheck-layout{display:grid;grid-template-columns:420px 1fr;gap:24px;align-items:start}
+.precheck-pt-tab.active{background:var(--pri);color:#fff;border-color:var(--pri)}
 .precheck-tx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .precheck-tx-item{display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s;font-size:.8125rem}
 .precheck-tx-item:hover{border-color:var(--pri-light);background:var(--pri-50)}
 .precheck-tx-item:has(input:checked){border-color:var(--pri);background:var(--pri-bg)}
 .precheck-tx-item input[type=checkbox]{accent-color:var(--pri)}
-.precheck-result{padding:16px;border-radius:12px;margin-bottom:12px}
-.precheck-result.high{background:#FEF2F2;border-left:4px solid #EF4444}
-.precheck-result.warn{background:#FFFBEB;border-left:4px solid #F59E0B}
-.precheck-result.info{background:#EFF6FF;border-left:4px solid #3B82F6}
-.precheck-result.ok{background:#F0FDF4;border-left:4px solid #22C55E}
-.precheck-result h4{font-size:.875rem;font-weight:700;margin-bottom:6px}
-.precheck-result p{font-size:.8125rem;color:var(--text-sec);line-height:1.6;margin:0}
-.precheck-result ul{margin:8px 0 0;padding-left:20px;font-size:.8125rem;color:var(--text-sec)}
-.precheck-result ul li{margin-bottom:2px}
+.precheck-result{padding:12px 14px;border-radius:8px;margin-bottom:8px;border:1px solid var(--border);background:var(--surface)}
+.precheck-result.high{border-left:3px solid #DC2626}
+.precheck-result.warn{border-left:3px solid #D97706}
+.precheck-result.info{border-left:3px solid #3B82F6}
+.precheck-result.ok{border-left:3px solid #16A34A}
+.precheck-result h4{font-size:.8125rem;font-weight:700;margin-bottom:4px}
+.precheck-result p{font-size:.75rem;color:var(--text-sec);line-height:1.55;margin:0}
+.precheck-result ul{margin:6px 0 0;padding-left:18px;font-size:.75rem;color:var(--text-sec)}
+.precheck-result ul li{margin-bottom:1px}
 .csv-upload-area{border:2px dashed var(--border);border-radius:var(--radius);padding:32px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
 .csv-upload-area:hover,.csv-upload-area.dragover{border-color:var(--pri);background:var(--pri-50)}
 
@@ -354,12 +356,12 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 .ocr-drop:hover{border-color:var(--pri);background:var(--pri-50)}
 .code-result-item{padding:16px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:8px;background:var(--surface)}
 
-.doc-templates{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
-.doc-tpl{padding:20px;border:2px solid var(--border);border-radius:var(--radius);cursor:pointer;transition:border-color .15s,background .15s;text-align:center}
+.doc-templates{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:24px}
+.doc-tpl{padding:16px 20px;border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:border-color .15s,background .15s;text-align:left}
 .doc-tpl:hover{border-color:var(--pri);background:var(--pri-50)}
-.doc-tpl.selected{border-color:var(--pri);background:var(--pri-light)}
-.doc-tpl h3{font-size:.9375rem;font-weight:700;margin-bottom:4px}
-.doc-tpl p{font-size:.8125rem;color:var(--muted)}
+.doc-tpl.selected{border-color:var(--pri);background:var(--pri-light);border-width:2px;padding:15px 19px}
+.doc-tpl h3{font-size:.875rem;font-weight:600;margin-bottom:2px}
+.doc-tpl p{font-size:.75rem;color:var(--muted);line-height:1.5}
 .doc-output{padding:24px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);white-space:pre-wrap;font-size:.875rem;line-height:1.75;min-height:200px}
 .doc-edit-field{display:block;width:100%;min-height:52px;padding:10px 14px;margin:4px 0 8px;border:1.5px dashed var(--pri);border-radius:8px;background:color-mix(in srgb,var(--pri) 5%,var(--surface));font-family:inherit;font-size:inherit;line-height:1.6;color:var(--text);resize:vertical;white-space:pre-wrap;transition:border .15s,box-shadow .15s}
 .doc-edit-field::placeholder{color:var(--muted);font-style:italic;font-size:.8125rem}
@@ -544,22 +546,20 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 .btn .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:rippleAnim .6s linear;pointer-events:none}
 @keyframes rippleAnim{to{transform:scale(4);opacity:0}}
 
-.l-why-card{transition:all .3s cubic-bezier(.22,1,.36,1)}
-.l-why-card:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,.06);border-color:#D0CDC7}
-.dash-action{transition:all .3s cubic-bezier(.22,1,.36,1)}
-.dash-action:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--pri)}
-.dash-card{transition:all .3s cubic-bezier(.22,1,.36,1)}
-.dash-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
-.lookup-card{transition:all .2s cubic-bezier(.22,1,.36,1)}
-.lookup-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--pri-light)}
-.doc-tpl{transition:all .25s cubic-bezier(.22,1,.36,1)}
-.doc-tpl:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
-.checklist-cat{transition:all .2s cubic-bezier(.22,1,.36,1)}
-.checklist-cat:hover{transform:translateY(-1px)}
+.l-why-card{transition:border-color .2s,box-shadow .2s}
+.l-why-card:hover{box-shadow:0 4px 12px rgba(0,0,0,.05);border-color:#D0D0D0}
+.dash-action{transition:border-color .15s,box-shadow .15s}
+.dash-action:hover{box-shadow:var(--shadow);border-color:rgba(27,100,242,.25)}
+.dash-card{transition:box-shadow .15s}
+.dash-card:hover{box-shadow:var(--shadow)}
+.lookup-card{transition:border-color .15s}
+.lookup-card:hover{border-color:var(--pri-light)}
+.doc-tpl{transition:border-color .15s,background .15s}
+.checklist-cat{transition:background .15s,color .15s}
 .code-result-item{transition:all .2s;animation:fadeInUp .4s cubic-bezier(.22,1,.36,1) both}
 
-.l-flow-step{transition:all .3s cubic-bezier(.22,1,.36,1)}
-.l-flow-step:hover{transform:translateY(-3px);box-shadow:0 4px 16px rgba(0,0,0,.05);border-color:#D0CDC7}
+.l-flow-step{transition:border-color .2s}
+.l-flow-step:hover{border-color:#D0D0D0}
 
 .l-faq-a{transition:max-height .4s cubic-bezier(.22,1,.36,1),padding .4s cubic-bezier(.22,1,.36,1),opacity .3s}
 .l-faq-a:not(.open){opacity:0}
@@ -582,12 +582,10 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 .result-card:nth-child(6){animation-delay:.4s}
 .result-summary{animation:scaleIn .35s cubic-bezier(.22,1,.36,1) both}
 
-.s-nav-item{transition:all .2s cubic-bezier(.22,1,.36,1)}
-.s-nav-item:hover{transform:translateX(4px)}
-.s-nav-item.active{transform:translateX(0)}
+.s-nav-item{transition:color .15s,background .15s}
 
-.form-input{transition:all .25s cubic-bezier(.22,1,.36,1)}
-.form-input:focus{transform:translateY(-1px);box-shadow:0 0 0 3px rgba(27,100,242,.12),0 2px 8px rgba(27,100,242,.08)}
+.form-input{transition:border-color .15s,box-shadow .15s}
+.form-input:focus{box-shadow:0 0 0 3px rgba(27,100,242,.1)}
 
 .toggle{transition:background .3s cubic-bezier(.22,1,.36,1)}
 .toggle::after{transition:transform .3s cubic-bezier(.22,1,.36,1)}
@@ -614,9 +612,9 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 .checklist-row:hover{background:var(--pri-50);border-color:var(--pri-light)}
 
 .dash-val{transition:all .3s}
-.s-panel-intro{margin-bottom:20px;padding:16px 20px;background:var(--pri-50);border-radius:var(--radius-sm);border-left:3px solid var(--pri)}
-.s-panel-intro p{font-size:.875rem;color:var(--pri-dark);line-height:1.65;margin:0}
-.s-panel-intro strong{color:var(--pri)}
+.s-panel-intro{margin-bottom:20px;padding:14px 18px;background:#F8FAFC;border-radius:var(--radius-sm);border:1px solid var(--border)}
+.s-panel-intro p{font-size:.8125rem;color:var(--text-sec);line-height:1.65;margin:0}
+.s-panel-intro strong{color:var(--text)}
 
 .pt-card{padding:16px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);cursor:pointer;transition:border-color .2s,box-shadow .2s;margin-bottom:8px}
 .pt-card:hover{border-color:var(--pri);box-shadow:var(--shadow-md)}
@@ -1386,41 +1384,94 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
       <div id="dashAlerts" style="margin-bottom:24px"></div>
       <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">바로가기</h3>
       <div class="dash-actions">
-        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=patients]'))"><div class="dash-action-icon" style="background:var(--pri-light)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4-4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><h3>1. 환자 관리</h3><p>환자별 청구 이력 추적, 8주 초과·약침 한도 자동 알림.</p></div></div>
-        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=billing]'))"><div class="dash-action-icon" style="background:var(--pri-light)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/></svg></div><div><h3>2. 청구서</h3><p>EMR에서 작성된 청구 내역을 확인합니다.</p></div></div>
-        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=check]'))"><div class="dash-action-icon" style="background:var(--pri-light)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg></div><div><h3>3. 사전점검</h3><p>수가·횟수·조합 규칙을 자동으로 대조하여 확인 필요 항목을 찾습니다.</p></div></div>
-        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=document]'))"><div class="dash-action-icon" style="background:var(--pri-light)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div><div><h3>4. 문서 작성</h3><p>소견서·사유서 양식을 제공합니다. 의료인이 직접 확인·작성합니다.</p></div></div>
-        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=translate]'))"><div class="dash-action-icon" style="background:var(--pri-light)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><h3>5. 통보서 분석</h3><p>조정사유 코드를 번역하고 삭감 패턴을 학습 규칙으로 저장합니다.</p></div></div>
-        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=lookup]'))"><div class="dash-action-icon" style="background:var(--pri-light)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><div><h3>기준 조회</h3><p>수가 기준을 검색합니다.</p></div></div>
+        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=patients]'))"><div class="dash-action-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-sec)" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4-4v2"/><circle cx="9" cy="7" r="4"/></svg></div><div><h3>환자 관리</h3><p>환자별 청구 이력 추적, 8주 초과·약침 한도 자동 알림.</p></div></div>
+        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=billing]'))"><div class="dash-action-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-sec)" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/></svg></div><div><h3>청구서</h3><p>EMR에서 작성된 청구 내역을 확인합니다.</p></div></div>
+        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=check]'))"><div class="dash-action-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-sec)" stroke-width="2"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg></div><div><h3>사전점검</h3><p>수가·횟수·조합 규칙을 자동으로 대조하여 확인 필요 항목을 찾습니다.</p></div></div>
+        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=document]'))"><div class="dash-action-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-sec)" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div><div><h3>문서 작성</h3><p>소견서·사유서 양식을 제공합니다. 의료인이 직접 확인·작성합니다.</p></div></div>
+        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=translate]'))"><div class="dash-action-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-sec)" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><h3>통보서 분석</h3><p>조정사유 코드를 번역하고 삭감 패턴을 학습 규칙으로 저장합니다.</p></div></div>
+        <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=lookup]'))"><div class="dash-action-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--text-sec)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><div><h3>기준 조회</h3><p>수가 기준을 검색합니다.</p></div></div>
       </div>
     </div>
 
     <div class="s-panel" id="p-precheck">
       <div class="demo-banner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>한방 수가 단가·기준은 시연용 데이터입니다. 실제 청구 전 최신 고시 원문을 반드시 대조하세요.</div>
-      <div class="s-panel-intro"><p>오늘 진료 전, 계획한 시술이 환자의 현재 상태에서 문제가 될 수 있는지 미리 점검합니다.</p></div>
+      <div class="s-panel-intro"><p>오늘 진료 전, 시술 위험·서류 준비 상태·진료서 필수 항목을 규칙 기반으로 점검합니다.</p></div>
       <div class="precheck-layout">
-        <div class="card card-shadow" style="padding:24px">
-          <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">환자 · 시술 선택</h3>
-          <div class="form-group mb-4">
-            <label class="form-label">환자 선택</label>
-            <select class="form-input" id="precheckPatient"><option value="">환자를 선택하세요</option></select>
+        <div class="card card-shadow" style="padding:0;overflow:hidden">
+          <div style="padding:14px 20px;background:#F8FAFC;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <div style="font-size:.8125rem;font-weight:700;color:var(--text)">진료 전 점검표</div>
+            <div style="font-size:.6875rem;color:var(--muted)">규칙 기반 사전 위험 점검</div>
           </div>
-          <div id="precheckPatientInfo" style="display:none;margin-bottom:16px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.8125rem"></div>
-          <div class="form-group mb-4">
-            <label class="form-label">오늘 계획한 시술</label>
-            <div class="precheck-tx-grid">
-              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="acup"><span>침술</span></label>
-              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="chuna"><span>추나 (단순)</span></label>
-              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="complexChuna"><span>복잡추나</span></label>
-              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="yakcim"><span>약침</span></label>
-              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="cheop"><span>첩약</span></label>
-              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="doin"><span>도인운동</span></label>
-              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="buhang"><span>부항</span></label>
-              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="physio"><span>물리치료</span></label>
-              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="psych"><span>한방정신요법</span></label>
+          <div style="padding:16px 20px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+              <div style="font-size:.6875rem;font-weight:600;color:var(--muted);letter-spacing:.03em">01</div>
+              <div style="font-size:.8125rem;font-weight:600;color:var(--text)">오늘 진료 환자</div>
+              <div style="flex:1;height:1px;background:var(--border)"></div>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:10px">
+              <button class="btn btn-sec precheck-pt-tab active" onclick="togglePrecheckPtMode('existing',this)" style="flex:1;font-size:.75rem;padding:6px 0">기존 환자</button>
+              <button class="btn btn-sec precheck-pt-tab" onclick="togglePrecheckPtMode('new',this)" style="flex:1;font-size:.75rem;padding:6px 0">신환 (직접 입력)</button>
+            </div>
+            <div id="precheckPtExisting">
+              <select class="form-input" id="precheckPatient" style="margin-bottom:10px"><option value="">환자를 선택하세요</option></select>
+              <div id="precheckPatientInfo" style="display:none;margin-bottom:14px;padding:10px 14px;background:#F8FAFC;border:1px solid var(--border);border-radius:8px;font-size:.75rem"></div>
+            </div>
+            <div id="precheckPtNew" style="display:none">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+                <div class="form-group mb-0"><label style="font-size:.6875rem">주상병 코드</label><input type="text" class="form-input" id="precheckNewDx" placeholder="S13.4" style="font-size:.8125rem"></div>
+                <div class="form-group mb-0"><label style="font-size:.6875rem">사고일</label><input type="date" class="form-input" id="precheckNewAccDate" style="font-size:.8125rem"></div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+                <div class="form-group mb-0"><label style="font-size:.6875rem">보험사</label><select class="form-input" id="precheckNewInsurer" style="font-size:.8125rem"><option value="">공통 기준</option><option value="samsung">삼성화재</option><option value="hyundai">현대해상</option><option value="db">DB손해보험</option><option value="kb">KB손해보험</option><option value="meritz">메리츠화재</option></select></div>
+                <div class="form-group mb-0"><label style="font-size:.6875rem">입원 여부</label><select class="form-input" id="precheckNewInpatient" style="font-size:.8125rem"><option value="N">외래</option><option value="Y">입원</option></select></div>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+              <div style="font-size:.6875rem;font-weight:600;color:var(--muted);letter-spacing:.03em">02</div>
+              <div style="font-size:.8125rem;font-weight:600;color:var(--text)">오늘 시술 계획</div>
+              <div style="flex:1;height:1px;background:var(--border)"></div>
+            </div>
+            <div style="margin-bottom:8px">
+              <div style="font-size:.6875rem;color:var(--muted);margin-bottom:6px;font-weight:500">침·뜸·부항</div>
+              <div class="precheck-tx-grid" style="margin-bottom:8px">
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="acup"><span>침술</span></label>
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="elecAcup"><span>전침</span></label>
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="buhang"><span>부항</span></label>
+              </div>
+              <div class="precheck-tx-grid" style="margin-bottom:10px">
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="moxi"><span>뜸</span></label>
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="earAcup"><span>이침</span></label>
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="pharmacoAcup"><span>약침</span></label>
+              </div>
+              <div style="font-size:.6875rem;color:var(--muted);margin-bottom:6px;font-weight:500">추나·수기</div>
+              <div class="precheck-tx-grid" style="margin-bottom:10px">
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="chuna"><span>추나 (단순)</span></label>
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="complexChuna"><span>복잡추나</span></label>
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="traction"><span>견인치료</span></label>
+              </div>
+              <div style="font-size:.6875rem;color:var(--muted);margin-bottom:6px;font-weight:500">한약·처방</div>
+              <div class="precheck-tx-grid" style="margin-bottom:10px">
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="cheop"><span>첩약</span></label>
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="herbalExt"><span>한약제제</span></label>
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="topical"><span>외용제</span></label>
+              </div>
+              <div style="font-size:.6875rem;color:var(--muted);margin-bottom:6px;font-weight:500">치료·운동·기타</div>
+              <div class="precheck-tx-grid" style="margin-bottom:4px">
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="doin"><span>도인운동</span></label>
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="physio"><span>물리치료</span></label>
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="psych"><span>한방정신요법</span></label>
+              </div>
+              <div class="precheck-tx-grid">
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="taping"><span>테이핑</span></label>
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="cupping"><span>습식부항</span></label>
+                <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="infrared"><span>적외선치료</span></label>
+              </div>
             </div>
           </div>
-          <button class="btn btn-pri" onclick="runPrecheck()" style="width:100%"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg> 점검하기</button>
+          <div style="padding:0 20px 16px">
+            <button class="btn btn-pri" onclick="runPrecheck()" style="width:100%"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg> 점검하기</button>
+          </div>
         </div>
         <div id="precheckResults"></div>
       </div>
@@ -1431,19 +1482,34 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
       <div class="s-panel-intro"><p>수가 코드·횟수·단가를 입력하면, <strong>시연용 기준 단가·횟수 한도·조합 규칙을 자동으로 대조</strong>합니다. 확인이 필요한 항목, 이유, 확인할 곳을 안내합니다.</p></div>
       <div style="margin-bottom:20px"><button class="btn btn-sec" onclick="loadDemoData()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> 시연 데이터 불러오기</button></div>
       <div class="check-layout">
-        <div class="check-form card card-shadow">
-          <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">청구 항목 입력</h3>
+        <div class="check-form card card-shadow" style="padding:0;overflow:hidden">
+          <div style="padding:14px 20px;background:#F8FAFC;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+            <div style="font-size:.8125rem;font-weight:700;color:var(--text)">청구 항목 입력</div>
+            <div style="font-size:.6875rem;color:var(--muted)">수가·횟수·조합 대조</div>
+          </div>
+          <div style="padding:16px 20px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+            <div style="font-size:.6875rem;font-weight:600;color:var(--muted);letter-spacing:.03em">01</div>
+            <div style="font-size:.8125rem;font-weight:600;color:var(--text)">환자 기본 정보</div>
+            <div style="flex:1;height:1px;background:var(--border)"></div>
+          </div>
           <div class="form-group mb-4"><label class="form-label">주상병 진단코드</label><input type="text" class="form-input" id="inDx" placeholder="S13.4 (경추의 염좌 및 긴장)" oninput="onDxInput(this.value)"></div>
           <div class="form-group mb-4"><label class="form-label">사고일 ~ 청구 예정일</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="date" class="form-input" id="inAccDate" onchange="onDatesChange()"><input type="date" class="form-input" id="inClaimDate" onchange="onDatesChange()"></div></div>
-          <div class="form-group mb-4"><label class="form-label">입원 여부</label><select class="form-input" id="inAdmit"><option value="N">외래</option><option value="Y">입원</option></select></div>
-          <div class="form-group mb-4"><label class="form-label">보험사</label><select class="form-input" id="inInsurer"><option value="">선택 안 함 (공통 기준)</option></select></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" class="mb-4">
+            <div class="form-group"><label class="form-label">입원 여부</label><select class="form-input" id="inAdmit"><option value="N">외래</option><option value="Y">입원</option></select></div>
+            <div class="form-group"><label class="form-label">보험사</label><select class="form-input" id="inInsurer"><option value="">공통 기준</option></select></div>
+          </div>
           <div class="form-group mb-4"><label class="form-label">시술 부위</label><div id="bodyPartSelector" style="display:flex;flex-wrap:wrap;gap:6px"></div></div>
-          <div class="form-group mb-4"><label class="form-label">환자 차트번호 (선택)</label><input type="text" class="form-input" id="inPatientChart" placeholder="환자와 연결하려면 차트번호 입력" list="patientChartList"><datalist id="patientChartList"></datalist></div>
+          <div class="form-group mb-4"><label class="form-label">환자 차트번호 (선택)</label><input type="text" class="form-input" id="inPatientChart" placeholder="차트번호 입력" list="patientChartList"><datalist id="patientChartList"></datalist></div>
           <!-- 추천 진료법 조회: 임상 검증 미완료로 비활성화 -->
           <div id="diagMatchResult" style="display:none"></div>
           <button type="button" id="btnMatchDx" style="display:none"></button>
+          <div style="display:flex;align-items:center;gap:8px;margin:16px 0 10px">
+            <div style="font-size:.6875rem;font-weight:600;color:var(--muted);letter-spacing:.03em">02</div>
+            <div style="font-size:.8125rem;font-weight:600;color:var(--text)">수가 항목</div>
+            <div style="flex:1;height:1px;background:var(--border)"></div>
+          </div>
           <div class="form-group mb-4">
-            <label class="form-label">수가 항목</label>
             <div class="fee-input-mode">
               <button class="fee-mode-btn active" onclick="switchFeeMode('select',this)">항목 선택</button>
               <button class="fee-mode-btn" onclick="switchFeeMode('text',this)">직접 입력</button>
@@ -1468,6 +1534,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
           </div>
           <button class="btn btn-pri w-full mb-4" onclick="runCheck()">사전점검 실행</button>
           <button class="btn btn-sec w-full" onclick="exportPDF()" id="btnExportPDF" style="display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> 결과 PDF 다운로드</button>
+          </div>
         </div>
         <div id="checkResults"><div style="padding:48px;text-align:center;color:var(--muted)"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--border)" stroke-width="1.5" style="margin:0 auto 16px"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg><p>청구 항목을 입력하면 <strong>자동으로 점검</strong>됩니다.</p><p class="text-sm mt-4">"시연 데이터 불러오기"로 예시 데이터를 먼저 채울 수 있습니다.</p></div></div>
         <div id="aiCheckWrap" style="display:none"></div>
@@ -1647,6 +1714,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
         <div class="doc-tpl" onclick="selectDocTpl(this,'progress')"><h3>외래경과기록지</h3><p>SOAP 경과 기록 표준 서식</p></div>
         <div class="doc-tpl" onclick="selectDocTpl(this,'referral')"><h3>진료의뢰서 (별지 제12호)</h3><p>교통사고환자 타 의료기관 의뢰</p></div>
         <div class="doc-tpl" onclick="selectDocTpl(this,'medcert')"><h3>진료확인서 (별지 제33호)</h3><p>진료 사실 확인 및 보험 제출</p></div>
+        <div class="doc-tpl" onclick="selectDocTpl(this,'recordreq')"><h3>진료기록 확인 요청서 (별지 제1호)</h3><p>보험회사 → 의료기관 진료기록 열람·자료제출 요청</p></div>
       </div>
       <div id="docForm" style="display:none">
         <div class="card card-shadow" style="margin-bottom:20px">
@@ -2213,9 +2281,8 @@ async function renderDashAlerts(){
   }
   if(!alerts.length){el.innerHTML='';return}
   el.innerHTML='<h3 style="font-size:1rem;font-weight:700;margin-bottom:12px">환자 알림</h3>'+alerts.map(a=>{
-    const bg=a.type==='danger'?'var(--danger-bg)':a.type==='warn'?'#FFF7ED':'var(--pri-50)';
     const bc=a.type==='danger'?'var(--danger)':a.type==='warn'?'var(--warning)':'var(--pri)';
-    return `<div style="padding:12px 16px;background:${bg};border-left:3px solid ${bc};border-radius:var(--radius-sm);margin-bottom:8px"><div style="font-size:.875rem;font-weight:600">${a.chart} — ${a.msg}</div><div style="font-size:.8125rem;color:var(--text-sec)">${a.sub}</div></div>`
+    return `<div style="padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-left:3px solid ${bc};border-radius:var(--radius-sm);margin-bottom:8px"><div style="font-size:.875rem;font-weight:600">${a.chart} — ${a.msg}</div><div style="font-size:.8125rem;color:var(--text-sec)">${a.sub}</div></div>`
   }).join('')}
 
 const COL_ALIASES={code:['코드','수가코드','행위코드','code','item_code','EDI코드'],times:['횟수','회','수량','qty','times','count'],price:['단가','금액','price','amount','수가단가'],days:['일수','일','days']};
@@ -2366,22 +2433,90 @@ function initPrecheckPanel(){
   };
   document.getElementById('precheckResults').innerHTML='';
 }
+const DOC_REQUIREMENTS={
+  initial:{tpl:'initial',name:'외래초진기록지',when:'first',
+    required:['주호소(C/C)','현병력(PI)','약 알러지 여부','과거력','신체검진','초기진단','치료계획'],
+    recommended:['약물복용력','개인력(음주·흡연)','활력징후','통증평가(NRS)','가족력'],
+    warn:'초진 기록이 누락되면 보험사 심사 시 치료 개시 근거가 불충분할 수 있습니다.'},
+  progress:{tpl:'progress',name:'외래경과기록지',when:'followup',
+    required:['주관적 정보(S)','객관적 정보(O)','평가(A)','시술 및 처치','치료계획(P)'],
+    recommended:['활력징후','통증평가(NRS)','원외처방 여부'],
+    warn:'경과기록 없이 시술만 반복하면 선별집중심사에서 불리합니다.'},
+  chuna:{tpl:'chuna',name:'복잡추나 시술 기록',when:'complexChuna',
+    required:['시행 전 상태(주관적·객관적)','변위 소견','시행 부위·기법','시행 후 상태'],
+    recommended:['시행 전 VAS','시행 후 VAS','ROM 비교'],
+    warn:'복잡추나는 단순추나 대비 의학적 필요성 입증이 필수입니다.'},
+  yakcim:{tpl:'yakcim',name:'약침 시술 기록',when:'yakcim',
+    required:['약제명','주입 부위','주입량','시행 사유'],
+    recommended:['부작용 관찰','VAS 변화'],
+    warn:'약침 조제내역서(별지 제14호)를 약침관리시스템에서 별도 작성해야 합니다.'},
+  week8:{tpl:'week8',name:'8주 초과 진단서 (별지 제5호의2)',when:'over8w',
+    required:['치료 내용 및 향후 소견','현재 주요 증상(VAS/ROM)','치료 경과 요약','추가 치료 사유'],
+    recommended:['예상 추가 치료 기간'],
+    warn:'8주 초과 시 진단서 미첨부 → 장기치료 심사에서 불인정 가능성이 높아집니다.'},
+  multi:{tpl:'multi',name:'다종시술 동시 시행 사유서',when:'multi',
+    required:['시술 목록(시술명·부위·사유)','종합 치료 계획'],
+    recommended:['각 시술의 개별 적응증'],
+    warn:'3종 이상 다종시술은 개별 필요성 입증이 필수입니다.'},
+  cheop:{tpl:'cheop',name:'첩약 처방전 (별지 제13호)',when:'cheop',
+    required:['변증','처방명','약재 구성','처방 일수'],
+    recommended:['복용 방법','주의사항'],
+    warn:'첩약 조제내역서(별지 제13호)를 작성해야 합니다. 경상환자 7일 한도.'},
+  doin:{tpl:'doin',name:'도인운동요법 기록',when:'doin',
+    required:['운동 종류','시행 시간·강도','적응증'],
+    recommended:['치료 목표','시행 전후 비교'],
+    warn:'도인운동요법 프로그램 내용을 진료기록부에 기재하세요.'},
+  txplan:{tpl:'txplan',name:'치료계획서',when:'first',
+    required:['사고 경위','현재 주요 증상','시술별 빈도','단계별 계획','예상 치료 기간'],
+    recommended:[],
+    warn:'치료계획서는 초진 시 보험사 제출용으로 작성하면 심사에 유리합니다.'}
+};
+function goToDoc(tplKey){
+  var nav=document.querySelector('[data-panel="document"]');if(nav)switchPanel(nav);
+  setTimeout(function(){
+    var card=document.querySelector('.doc-tpl[onclick*="\''+tplKey+'\'"]');
+    if(card){card.click();card.scrollIntoView({behavior:'smooth',block:'center'})}
+  },200);
+}
+function togglePrecheckPtMode(mode,btn){
+  document.querySelectorAll('.precheck-pt-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('precheckPtExisting').style.display=mode==='existing'?'':'none';
+  document.getElementById('precheckPtNew').style.display=mode==='new'?'':'none';
+}
 function runPrecheck(){
-  const sel=document.getElementById('precheckPatient');
-  const pts=ls(PATIENTS_KEY)||[];
-  const pt=pts.find(p=>p.chart===sel.value);
-  if(!pt){showToast('환자를 선택하세요','error');return}
+  const isNewPt=document.getElementById('precheckPtNew').style.display!=='none';
+  let pt;
+  if(isNewPt){
+    const dx=document.getElementById('precheckNewDx').value.trim();
+    const accDate=document.getElementById('precheckNewAccDate').value;
+    if(!dx||!accDate){showToast('주상병 코드와 사고일을 입력하세요','error');return}
+    pt={chart:'NEW',disease:dx,accDate:accDate,insurer:document.getElementById('precheckNewInsurer').value||'',inpatient:document.getElementById('precheckNewInpatient').value==='Y'};
+  }else{
+    const sel=document.getElementById('precheckPatient');
+    const pts=ls(PATIENTS_KEY)||[];
+    pt=pts.find(p=>p.chart===sel.value);
+    if(!pt){showToast('환자를 선택하세요','error');return}
+  }
   const checked=[...document.querySelectorAll('input[name="precheckTx"]:checked')].map(c=>c.value);
   if(!checked.length){showToast('시술 항목을 선택하세요','error');return}
   const hasChuna=checked.includes('chuna')||checked.includes('complexChuna');
   const hasComplexChuna=checked.includes('complexChuna');
-  const hasYakcim=checked.includes('yakcim');
+  const hasYakcim=checked.includes('yakcim')||checked.includes('pharmacoAcup');
   const hasCheop=checked.includes('cheop');
   const hasDoin=checked.includes('doin');
   const hasPsych=checked.includes('psych');
+  const hasElecAcup=checked.includes('elecAcup');
+  const hasEarAcup=checked.includes('earAcup');
+  const hasMonxi=checked.includes('moxi');
+  const hasTraction=checked.includes('traction');
+  const hasHerbalExt=checked.includes('herbalExt');
+  const hasTaping=checked.includes('taping');
+  const hasCupping=checked.includes('cupping');
+  const hasInfrared=checked.includes('infrared');
   const days=pt.accDate?Math.ceil((Date.now()-new Date(pt.accDate).getTime())/86400000):0;
   const weeks=Math.ceil(days/7);
-  const txLabels={acup:'침술',chuna:'추나(단순)',complexChuna:'복잡추나',yakcim:'약침',cheop:'첩약',doin:'도인운동',buhang:'부항',physio:'물리치료',psych:'한방정신요법'};
+  const txLabels={acup:'침술',elecAcup:'전침',chuna:'추나(단순)',complexChuna:'복잡추나',yakcim:'약침',pharmacoAcup:'약침',cheop:'첩약',doin:'도인운동',buhang:'부항(건식)',physio:'물리치료',psych:'한방정신요법',moxi:'뜸',earAcup:'이침',traction:'견인치료',herbalExt:'한약제제',topical:'외용제',taping:'테이핑',cupping:'습식부항',infrared:'적외선치료'};
   const catCount=checked.length;
   const findings=[];
   // A. 기간 체크
@@ -2397,6 +2532,22 @@ function runPrecheck(){
   if(hasDoin&&hasChuna){findings.push({level:'warn',title:'도인운동 + 추나 동시 시행',desc:'각각의 시행 목적이 다름을 기재하세요.',items:['도인운동요법 프로그램 내용 기재','추나 시행과의 차별성 기재']})}
   if(hasDoin&&hasYakcim){findings.push({level:'warn',title:'도인운동 + 약침 동시 시행',desc:'개별적 의학적 필요성을 기재하세요.',items:['도인운동요법 시행 내용 기재','약침 적응증 기재']})}
   if(catCount>=3){findings.push({level:'warn',title:`다종시술 (${catCount}종)`,desc:`${checked.map(c=>txLabels[c]).join(', ')} — 각 항목별 개별 필요성 기재가 필요합니다.`,items:['각 시술의 개별 적응증 기재','동시 시행의 의학적 필요성 기재']})}
+  // B-2. 단독 시술 체크
+  if(hasPsych){findings.push({level:'warn',title:'한방정신요법 시행',desc:'정신요법은 별도의 의학적 필요성 소견이 필요하며, 교통사고와의 관련성을 명확히 기재해야 합니다.',items:['사고 후 심리적 증상(불면, 불안 등) 기재','정신요법의 치료 목표 기재','시행 시간 및 내용 기재']})}
+  if(checked.includes('buhang')&&checked.includes('acup')){findings.push({level:'info',title:'부항 + 침 동시 시행',desc:'부항술은 침술과 별도 적응증이 있어야 합니다. 동일 부위 시행 시 중복으로 판단될 수 있습니다.',items:['부항 시행 부위가 침 시행 부위와 다른지 확인','부항 적응증 별도 기재']})}
+  if(checked.includes('physio')){findings.push({level:'info',title:'물리치료(열전기) 병행',desc:'한방 시술과 물리치료 병행 시 각 치료의 목적이 구분되어야 합니다.',items:['물리치료 항목별 적응증 기재','한방 시술과의 치료 목적 차별성 기재']})}
+  if(hasComplexChuna&&hasChuna){findings.push({level:'warn',title:'복잡추나 — 단순추나 대비 사유 필요',desc:'복잡추나를 시행하는 경우, 단순추나로는 충분하지 않은 의학적 근거를 기재해야 합니다.',items:['관절 가동범위 제한 정도(ROM) 기재','단순추나 불충분 사유 기재','복잡추나 기법 상세 기재']})}
+  if(hasElecAcup&&checked.includes('acup')){findings.push({level:'info',title:'체침 + 전침 동시 시행',desc:'전침은 체침과 별도 수가이며, 동일 경혈에 중복 적용 시 삭감 사유가 됩니다.',items:['전침 적용 경혈이 체침 경혈과 구분되는지 확인','전침 적응증(통증 조절, 근위축 방지 등) 기재','전침 시행 시간·강도 기록']})}
+  if(hasEarAcup){findings.push({level:'info',title:'이침 시행',desc:'이침은 체침과 별도 행위이며, 적응증과 시행 부위를 기재해야 합니다.',items:['이침 적응증 기재(이명, 현훈, 불면 등)','시행 혈위 기재','체침과의 치료 목적 차별성 기재']})}
+  if(hasMonxi){findings.push({level:'info',title:'뜸 시행',desc:'뜸은 직접구·간접구 구분하여 기재하고, 시행 부위와 장수를 기록해야 합니다.',items:['직접구/간접구 구분 기재','시행 부위 및 장수 기재','화상 주의사항 고지 여부 확인']})}
+  if(hasTraction&&hasChuna){findings.push({level:'warn',title:'견인치료 + 추나 동시 시행',desc:'견인치료와 추나는 목적이 유사하여 병행 시 각각의 필요성을 기재해야 합니다.',items:['견인치료 적응증(디스크 압박, 추간판 탈출 등) 기재','추나와 견인의 치료 목적 차별성 기재','동시 시행의 의학적 근거 기재']})}
+  if(hasTaping){findings.push({level:'info',title:'테이핑 시행',desc:'테이핑은 시행 부위·방법·목적을 기록부에 기재하세요.',items:['시행 부위 기재','키네시올로지/스포츠 테이핑 등 종류 구분','치료 목적(관절 고정, 부종 감소 등) 기재']})}
+  if(hasCupping&&checked.includes('buhang')){findings.push({level:'warn',title:'건식부항 + 습식부항 동시 시행',desc:'건식·습식 부항을 같은 날 모두 시행할 경우 각각의 적응증을 구분하여 기재해야 합니다.',items:['건식·습식 각각의 적응증 기재','시행 부위가 다른지 확인','습식부항 소독·관리 기록']})}
+  if(hasHerbalExt&&hasCheop){findings.push({level:'warn',title:'한약제제 + 첩약 동시 처방',desc:'한약제제와 첩약을 동시에 처방할 경우, 약효 중복 여부를 확인해야 합니다.',items:['약효 중복 여부 확인','한약제제 처방 사유 별도 기재','첩약과의 병행 필요성 기재']})}
+  if(hasInfrared&&checked.includes('physio')){findings.push({level:'info',title:'적외선 + 물리치료 병행',desc:'적외선치료와 물리치료(열전기) 병행 시 치료 부위·목적이 구분되어야 합니다.',items:['적외선 적용 부위 기재','물리치료 항목과의 중복 여부 확인']})}
+  // B-3. 경상환자 치료횟수
+  if(weeks>3){const dailyMax=weeks<=10?'2회':'1회';findings.push({level:'info',title:`일일 내원 횟수 기준: ${dailyMax}/일`,desc:`${weeks}주차 경상환자 기준, 일일 내원 횟수를 확인하세요. 초과 시 삭감 사유가 됩니다.`,items:['일자별 내원 횟수 확인','주간 총 내원 횟수 집계 확인']})}
+  if(catCount>=5){findings.push({level:'high',title:`고위험 다종시술 (${catCount}종 이상)`,desc:'5종 이상 동시 시행은 보험사 집중 심사 대상이며, 각 항목별 의학적 필요성 소견이 반드시 필요합니다.',items:['각 시술별 개별 소견서 작성 권장','치료 계획서에 병행 사유 종합 기재','보험사 사전 협의 고려']})}
   // C. 필요 서류 체크
   if(hasYakcim){findings.push({level:'info',title:'약침 조제내역서 작성 필요',desc:'약침관리시스템을 통해 조제내역서(별지 제14호서식)를 작성해야 합니다. 약제비는 1회당 2,000원으로 산정합니다.',items:['약침관리시스템 조제내역서 작성 여부 확인','약제명 및 용량 기재']})}
   if(hasCheop){findings.push({level:'info',title:'첩약 처방전 작성 필요',desc:'첩약 조제내역서(별지 제13호서식)를 작성해야 합니다.',items:['변증·처방 근거 기재','처방 일수 확인(경상환자 7일 한도)']})}
@@ -2405,13 +2556,55 @@ function runPrecheck(){
   if(hasDoin){findings.push({level:'info',title:'도인운동 프로그램 기재 필요',desc:'도인운동요법의 적응증과 프로그램 내용을 기록부에 기재하세요.',items:['운동 종류·시간·강도 기재','치료 목표 기재','적응증 기재']})}
   // D. 선별집중심사
   if(hasChuna||hasYakcim||hasCheop||catCount>=3){const targets=[];if(hasChuna)targets.push('추나요법');if(hasYakcim)targets.push('약침술');if(hasCheop)targets.push('첩약');if(catCount>=3)targets.push('다종시술('+catCount+'종)');findings.push({level:'warn',title:'선별집중심사 대상 항목 포함',desc:targets.join(', ')+'이(가) 선별집중심사 대상입니다. 기록부 기재에 주의하세요.',items:targets.map(t=>t+' — 적응증·시행 사유·기록부 기재 확인')})}
+  // E. 진료서 대조 점검
+  const neededDocs=[];
+  const isFirst=days<=7;
+  if(isFirst){neededDocs.push('initial');neededDocs.push('txplan')}
+  else{neededDocs.push('progress')}
+  if(hasComplexChuna)neededDocs.push('chuna');
+  if(hasYakcim)neededDocs.push('yakcim');
+  if(hasCheop)neededDocs.push('cheop');
+  if(hasDoin)neededDocs.push('doin');
+  if(days>=56)neededDocs.push('week8');
+  if(catCount>=3)neededDocs.push('multi');
+  const docFindings=[];
+  for(const dk of neededDocs){
+    const dr=DOC_REQUIREMENTS[dk];if(!dr)continue;
+    docFindings.push({tpl:dr.tpl,name:dr.name,required:dr.required,recommended:dr.recommended,warn:dr.warn});
+  }
+  if(docFindings.length){
+    findings.push({level:'doc',title:'진료서 작성 대조 — '+docFindings.length+'종 필요',desc:'현재 환자·시술 조건에서 아래 서류의 필수 항목을 기재해야 합니다.',docList:docFindings});
+  }
   // 결과 렌더링
   const el=document.getElementById('precheckResults');
   if(!findings.length){el.innerHTML='<div class="precheck-result ok"><h4>점검 완료 — 특이사항 없습니다.</h4><p>선택한 시술에 대해 확인이 필요한 항목이 없습니다. 다만 이 결과가 심평원의 최종 심사를 보장하지는 않습니다.</p></div>';return}
-  const iconMap={high:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',warn:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',info:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'};
-  const highC=findings.filter(f=>f.level==='high').length,warnC=findings.filter(f=>f.level==='warn').length,infoC=findings.filter(f=>f.level==='info').length;
-  let html=`<div style="padding:14px 18px;border-radius:var(--radius-sm);margin-bottom:16px;font-size:.875rem;font-weight:600;background:${highC?'#FEF2F2;color:#DC2626;border:1px solid #FECACA':'#FFFBEB;color:#D97706;border:1px solid #FDE68A'}">${findings.length}건 확인 필요${highC?' · <span style="color:#DC2626">주의 '+highC+'건</span>':''}${warnC?' · <span style="color:#D97706">확인 '+warnC+'건</span>':''}${infoC?' · <span style="color:#3B82F6">참고 '+infoC+'건</span>':''}</div>`;
-  for(const f of findings){html+=`<div class="precheck-result ${f.level}"><h4>${iconMap[f.level]||''} ${f.title}</h4><p>${f.desc}</p>${f.items?`<ul>${f.items.map(i=>'<li>'+i+'</li>').join('')}</ul>`:''}</div>`}
+  const iconMap={high:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',warn:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',info:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',doc:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8B5CF6" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>'};
+  const highC=findings.filter(f=>f.level==='high').length,warnC=findings.filter(f=>f.level==='warn').length,infoC=findings.filter(f=>f.level==='info').length,docC=findings.filter(f=>f.level==='doc').length;
+  const sumColor=highC?'#B91C1C':'#92400E';
+  const sumBg=highC?'#FEF2F2':'#FFFBEB';
+  const sumBorder=highC?'#FECACA':'#FDE68A';
+  let sumParts=[findings.length+'건 확인 필요'];
+  if(highC)sumParts.push('주의 '+highC+'건');
+  if(warnC)sumParts.push('확인 '+warnC+'건');
+  if(infoC)sumParts.push('참고 '+infoC+'건');
+  if(docC)sumParts.push('서류 '+docC+'건');
+  let html=`<div style="padding:10px 16px;border-radius:8px;margin-bottom:12px;font-size:.8125rem;font-weight:600;background:${sumBg};color:${sumColor};border:1px solid ${sumBorder}">${sumParts.join(' · ')}</div>`;
+  for(const f of findings){
+    if(f.level==='doc'&&f.docList){
+      html+=`<div class="precheck-result doc" style="border-left:3px solid #8B5CF6"><h4>${iconMap.doc} ${f.title}</h4><p style="margin-bottom:8px">${f.desc}</p>`;
+      for(const d of f.docList){
+        html+=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:6px">`;
+        html+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><strong style="font-size:.8125rem">${d.name}</strong><button class="btn btn-sec" onclick="goToDoc('${d.tpl}')" style="padding:3px 10px;font-size:.6875rem">바로 작성</button></div>`;
+        if(d.warn)html+=`<div style="font-size:.75rem;color:#D97706;margin-bottom:6px">${d.warn}</div>`;
+        html+=`<div style="font-size:.8125rem"><div style="font-weight:600;color:var(--text);margin-bottom:4px">필수 항목</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px">${d.required.map(r=>'<span style="display:inline-block;padding:2px 8px;background:#FEF2F2;border:1px solid #FECACA;border-radius:4px;font-size:.75rem;color:#DC2626">'+r+'</span>').join('')}</div>`;
+        if(d.recommended.length){html+=`<div style="font-weight:600;color:var(--text);margin-bottom:4px">권장 항목</div><div style="display:flex;flex-wrap:wrap;gap:4px">${d.recommended.map(r=>'<span style="display:inline-block;padding:2px 8px;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:4px;font-size:.75rem;color:#3B82F6">'+r+'</span>').join('')}</div>`}
+        html+='</div></div>';
+      }
+      html+='</div>';
+    }else{
+      html+=`<div class="precheck-result ${f.level}"><h4>${iconMap[f.level]||''} ${f.title}</h4><p>${f.desc}</p>${f.items?`<ul>${f.items.map(i=>'<li>'+i+'</li>').join('')}</ul>`:''}</div>`;
+    }
+  }
   html+='<div style="margin-top:8px;font-size:.75rem;color:var(--muted);text-align:center">내장 규칙 기반 사전점검이며, 심평원 최종 심사 결과와 다를 수 있습니다.</div>';
   el.innerHTML=html;
 }
@@ -2797,7 +2990,7 @@ async function generateDocFromVoice(){
   const chart=(document.getElementById('docPatient')||{}).value;
   let ptContext='';
   if(chart){const pts=await getPatients();const pt=pts.find(p=>p.chart===chart);if(pt)ptContext=buildPatientContext(pt)}
-  const tplNames={week8:'8주 초과 소견서',multi:'다종시술 사유서',chuna:'복잡추나 소견서',yakcim:'약침 사유서',cheop:'첩약 사유서',doin:'도인운동 사유서',admit:'입원 사유서',appeal:'이의신청서',txplan:'치료 계획서',initial:'외래초진기록지',progress:'외래경과기록지',referral:'진료의뢰서 (별지 제12호)',medcert:'진료확인서 (별지 제33호)'};
+  const tplNames={week8:'8주 초과 소견서',multi:'다종시술 사유서',chuna:'복잡추나 소견서',yakcim:'약침 사유서',cheop:'첩약 사유서',doin:'도인운동 사유서',admit:'입원 사유서',appeal:'이의신청서',txplan:'치료 계획서',initial:'외래초진기록지',progress:'외래경과기록지',referral:'진료의뢰서 (별지 제12호)',medcert:'진료확인서 (별지 제33호)',recordreq:'진료기록 확인 요청서 (별지 제1호)'};
   const btn=document.getElementById('btnAIDoc');btn.disabled=true;
   btn.innerHTML='<div class="ai-loading" style="padding:0"><div class="spinner"></div>AI 작성 중...</div>';
   const sysPrompt='당신은 한의원 자동차보험 청구 문서 작성을 보조하는 AI입니다.\n'
@@ -3240,6 +3433,8 @@ function showDocForm(tpl){
     h+=row2(fld('docBirth','생년월일','',{type:'date',readonly:true}),fld('docTxDate','진료일','',{type:'date',required:true}));
     h+=fld('docDept','진료과','한의과',{value:'한의과',readonly:true});
     h+=radio('docLicType','담당의사 면허종류',[{v:'한의사',l:'한의사',checked:true},{v:'의사',l:'의사'},{v:'치과의사',l:'치과의사'}]);
+    h+=fld('docLicNo','담당의사 면허번호','');
+    h+=row2(fld('docWriter','작성자 성명',''),fld('docWriteDate','작성일시','',{type:'datetime-local'}));
     h+=sec('B. 외래 정보');
     h+=ta('docChiefComplaint','1. 주호소 (C/C)','주요 호소 증상',{required:true});
     h+=ta('docHPI','2. 현병력 (PI)','발병 경위, 경과, 악화/완화 인자',{required:true,rows:4});
@@ -3253,13 +3448,17 @@ function showDocForm(tpl){
     h+='<div id="docMedTypes" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">'
       +'<label style="font-size:0.85rem"><input type="checkbox" name="docMedType" value="혈압약제"> 혈압약제</label>'
       +'<label style="font-size:0.85rem"><input type="checkbox" name="docMedType" value="당뇨병용제"> 당뇨병용제</label>'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docMedType" value="결핵약"> 결핵약</label>'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docMedType" value="지질조절약"> 지질조절약</label>'
       +'<label style="font-size:0.85rem"><input type="checkbox" name="docMedType" value="혈액응고저지제"> 혈액응고저지제</label>'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docMedType" value="면역억제제"> 면역억제제</label>'
       +'<label style="font-size:0.85rem"><input type="checkbox" name="docMedType" value="기타"> 기타</label></div>';
     h+=sec('7. 개인력');
-    h+=row2(
-      radio('docDrink','음주 여부',[{v:'No',l:'No',checked:true},{v:'Yes',l:'Yes'}]),
-      radio('docSmoke','흡연 여부',[{v:'No',l:'No',checked:true},{v:'Yes',l:'Yes'}])
-    );
+    h+=radio('docDrink','1) 음주 여부',[{v:'No',l:'No',checked:true},{v:'Yes',l:'Yes'}]);
+    h+=fld('docDrinkDetail','음주량 (해당 시)','예: 소주 2회/주, 2잔/회');
+    h+=radio('docSmoke','2) 흡연 여부',[{v:'No',l:'No',checked:true},{v:'Yes',l:'Yes'}]);
+    h+=radio('docSmokeStatus','흡연상태 (해당 시)',[{v:'현재흡연',l:'현재흡연'},{v:'1년이내 과거흡연',l:'1년이내 과거흡연'},{v:'1년이전 과거흡연',l:'1년이전 과거흡연'}]);
+    h+=fld('docSmokeAmount','흡연량','예: 10개피/일 × 5년');
     h+=ta('docFamilyHx','8. 가족력','',{rows:2});
     h+=ta('docROS','9. 계통문진','',{rows:2});
     h+=ta('docPE','10. 신체검진','이학적 검사, ROM, 압통, 변위 등',{required:true,rows:3});
@@ -3269,14 +3468,21 @@ function showDocForm(tpl){
     h+=fld('docDx','진단명','S13.4 경추의 염좌 및 긴장',{required:true});
     h+=fld('docKCD','질병분류기호','S13.4',{readonly:true});
     h+=ta('docTxPlan','13. 치료계획','침, 추나, 약침 등 치료 계획',{required:true,rows:3});
+    h+=sec('14. 원외처방');
+    h+=radio('docExtRx','원외처방 여부',[{v:'없음',l:'없음',checked:true},{v:'있음',l:'있음'}]);
+    h+=ta('docExtRxDetail','원외처방 내용','해당 시 기재',{rows:2});
     h+=sec('C. 기타 정보');
-    h+=row2(fld('docHeight','신장 (cm)',''),fld('docWeight','체중 (kg)',''));
-    h+=sec('활력징후');
+    h+=sec('1. 타병원 치료');
+    h+=row2(fld('docOtherHospDate','치료일','',{type:'date'}),fld('docOtherHospTx','치료명',''));
+    h+=row2(fld('docHeight','2. 신장 (cm)',''),fld('docWeight','3. 체중 (kg)',''));
+    h+=sec('4. 활력징후');
     h+=row2(fld('docBP','혈압','120/80'),fld('docPulse','맥박',''));
     h+=row2(fld('docResp','호흡',''),fld('docTemp','체온',''));
-    h+=sec('통증평가');
+    h+=row2(fld('docSpO2','산소포화도',''),fld('docGlucose','혈당',''));
+    h+=sec('5. 통증평가');
     h+=fld('docPainSite','1) 통증부위','경추부, 요추부 등',{required:true});
     h+=vasSlider('docPainNRS','2) 통증강도 (NRS)');
+    h+=radio('docPainTool','3) 통증평가도구',[{v:'NRS',l:'NRS',checked:true},{v:'FPRS',l:'FPRS'},{v:'FLACC',l:'FLACC'},{v:'CNPS',l:'CNPS'}]);
   }else if(tpl==='progress'){
     title.textContent='외래경과기록지';
     h+=sec('A. 기본 정보');
@@ -3298,16 +3504,19 @@ function showDocForm(tpl){
     h+=radio('docExtRx','원외처방 여부',[{v:'없음',l:'없음',checked:true},{v:'있음',l:'있음'}]);
     h+=ta('docExtRxDetail','원외처방 내용','해당 시 기재',{rows:2});
     h+=sec('C. 기타 정보');
-    h+=row2(fld('docHeight','신장 (cm)',''),fld('docWeight','체중 (kg)',''));
+    h+=row2(fld('docHeight','1. 신장 (cm)',''),fld('docWeight','2. 체중 (kg)',''));
+    h+=sec('3. 활력징후');
     h+=row2(fld('docBP','혈압',''),fld('docPulse','맥박',''));
-    h+=sec('통증평가');
+    h+=row2(fld('docResp','호흡',''),fld('docTemp','체온',''));
+    h+=row2(fld('docSpO2','산소포화도',''),fld('docGlucose','혈당',''));
+    h+=sec('4. 통증평가');
     h+=fld('docPainSite','통증부위','');
     h+=vasSlider('docPainNRS','통증강도 (NRS)');
   }else if(tpl==='referral'){
     title.textContent='교통사고환자 진료의뢰서 (별지 제12호)';
     h+=sec('환자정보');
     h+=row2(fld('docPatName','성명','환자명',{readonly:true}),fld('docBirth','생년월일','',{type:'date',readonly:true}));
-    h+=fld('docAddr','주소','');
+    h+=row2(fld('docAddr','주소',''),fld('docPhone','전화번호',''));
     h+=row2(fld('docAccDate','사고일자','',{type:'date',readonly:true}),fld('docInsurer','보험회사명','',{readonly:true}));
     h+=fld('docAccNo','사고접수번호','');
     h+=fld('docDx','상병명','S13.4 경추의 염좌 및 긴장',{required:true});
@@ -3339,6 +3548,34 @@ function showDocForm(tpl){
     h+=fld('docInsCost','보험자 부담액','',{type:'number',min:0,suffix:'<span style="font-size:0.8rem;color:var(--muted)">원</span>'});
     h+=fld('docSelfCost','의료보험 본인부담액','',{type:'number',min:0,suffix:'<span style="font-size:0.8rem;color:var(--muted)">원</span>'});
     h+=fld('docNonCovCost','의료보험 비급여액','',{type:'number',min:0,suffix:'<span style="font-size:0.8rem;color:var(--muted)">원</span>'});
+  }else if(tpl==='recordreq'){
+    title.textContent='교통사고환자 진료기록 확인 요청서 (별지 제1호)';
+    h+=sec('요청 정보');
+    h+=fld('docReqInsurer','보험회사명','',{required:true});
+    h+=fld('docReqInsurerCode','보험회사 기호','');
+    h+=sec('대상 의료기관');
+    h+=fld('docReqClinic','의료기관명','',{required:true});
+    h+=fld('docReqClinicCode','의료기관 기호','');
+    h+=sec('환자 정보');
+    h+=row2(fld('docPatName','환자명','',{readonly:true}),fld('docBirth','환자 생년월일','',{type:'date',readonly:true}));
+    h+=radio('docGender','성별',[{v:'남',l:'남'},{v:'여',l:'여'}]);
+    h+=fld('docReqClinicTx','진료기관','');
+    h+=fld('docReqDept','진료과목','');
+    h+=sec('확인 요청 목록');
+    h+='<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docReqItem" value="응급실 기록지"> 응급실 기록지</label>'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docReqItem" value="경과기록지" checked> 경과기록지</label>'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docReqItem" value="의사 명령지"> 의사 명령지</label>'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docReqItem" value="수술 기록지"> 수술 기록지</label>'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docReqItem" value="마취 기록지"> 마취 기록지</label>'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docReqItem" value="투약 기록지"> 투약 기록지</label>'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docReqItem" value="간호 기록지"> 간호 기록지</label>'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docReqItem" value="검사 결과지"> 검사 결과지</label>'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docReqItem" value="방사선 결과지"> 방사선 결과지</label>'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docReqItem" value="기타"> 기타</label></div>';
+    h+=ta('docReqDetail','세부 확인 요청 사항','구체적 요청 내용',{rows:3});
+    h+=sec('요청 유형');
+    h+=radio('docReqType','요청 유형',[{v:'열람',l:'열람'},{v:'자료제출',l:'자료제출',checked:true}]);
   }
   fields.innerHTML=h;
   // Post-render: attach date change handlers for auto-calculation
@@ -3577,8 +3814,10 @@ function generateDoc(){
     t+='A. 기본 정보\n';
     t+='환자등록번호: '+v('docRegNo')+'    수진자 성명: '+v('docPatName')+'\n';
     t+='생년월일: '+v('docBirth')+'    진료일: '+v('docTxDate')+'\n';
-    t+='진료과: '+v('docDept')+'    담당의사 면허종류: '+rv('docLicType')+'\n\n';
-    t+='B. 외래 정보\n\n';
+    t+='진료과: '+v('docDept')+'    담당의사 면허종류: '+rv('docLicType')+'\n';
+    var licNo=v('docLicNo');if(licNo!=='(미입력)')t+='담당의사 면허번호: '+licNo+'\n';
+    var wr=v('docWriter');if(wr!=='(미입력)')t+='작성자: '+wr+'    작성일시: '+v('docWriteDate')+'\n';
+    t+='\nB. 외래 정보\n\n';
     t+='1. 주호소\n'+v('docChiefComplaint')+'\n\n';
     t+='2. 현병력\n'+v('docHPI')+'\n\n';
     t+='3. 약 알러지\n';
@@ -3591,7 +3830,11 @@ function generateDoc(){
     var medTypes=[];document.querySelectorAll('input[name="docMedType"]:checked').forEach(function(el){medTypes.push(el.value)});
     if(medTypes.length)t+='  약물 종류: '+medTypes.join(', ')+'\n';
     t+='\n7. 개인력\n';
-    t+='  음주 여부: '+rv('docDrink')+'    흡연 여부: '+rv('docSmoke')+'\n\n';
+    t+='  음주 여부: '+rv('docDrink');
+    var drinkD=v('docDrinkDetail');if(drinkD!=='(미입력)')t+=' ('+drinkD+')';
+    t+='\n  흡연 여부: '+rv('docSmoke');
+    if(rv('docSmoke')==='Yes'){var ss=rv('docSmokeStatus');if(ss)t+=' — '+ss;var sa=v('docSmokeAmount');if(sa!=='(미입력)')t+=' ('+sa+')'}
+    t+='\n\n';
     t+='8. 가족력\n'+v('docFamilyHx')+'\n\n';
     t+='9. 계통문진\n'+v('docROS')+'\n\n';
     t+='10. 신체검진\n'+v('docPE')+'\n\n';
@@ -3601,16 +3844,25 @@ function generateDoc(){
     t+='  진단명: '+v('docDx')+'\n';
     t+='  질병분류기호: '+v('docKCD')+'\n\n';
     t+='13. 치료계획\n'+v('docTxPlan')+'\n\n';
-    t+='C. 기타 정보\n';
+    t+='14. 원외처방\n';
+    t+='  원외처방 여부: '+rv('docExtRx')+'\n';
+    if(rv('docExtRx')==='있음'){var exd=v('docExtRxDetail');if(exd!=='(미입력)')t+='  원외처방 내용: '+exd+'\n'}
+    t+='\nC. 기타 정보\n\n';
+    var ohd=v('docOtherHospDate'),oht=v('docOtherHospTx');
+    if(ohd!=='(미입력)'||oht!=='(미입력)')t+='1. 타병원 치료\n  치료일: '+ohd+'    치료명: '+oht+'\n\n';
     var ht=v('docHeight'),wt=v('docWeight');
-    if(ht!=='(미입력)')t+='신장: '+ht+'cm  ';
-    if(wt!=='(미입력)')t+='체중: '+wt+'kg\n';
-    t+='\n활력징후\n';
+    if(ht!=='(미입력)')t+='2. 신장: '+ht+'cm  ';
+    if(wt!=='(미입력)')t+='3. 체중: '+wt+'kg\n';
+    t+='\n4. 활력징후\n';
     t+='혈압: '+v('docBP')+'    맥박: '+v('docPulse')+'\n';
-    t+='호흡: '+v('docResp')+'    체온: '+v('docTemp')+'\n\n';
-    t+='통증평가\n';
+    t+='호흡: '+v('docResp')+'    체온: '+v('docTemp')+'\n';
+    var spo2=v('docSpO2'),gluc=v('docGlucose');
+    if(spo2!=='(미입력)')t+='산소포화도: '+spo2+'  ';
+    if(gluc!=='(미입력)')t+='혈당: '+gluc;
+    t+='\n\n5. 통증평가\n';
     t+='통증부위: '+v('docPainSite')+'\n';
     t+='통증강도 (NRS): '+v('docPainNRS')+'/10\n';
+    t+='통증평가도구: '+rv('docPainTool')+'\n';
     t+='\n작성일: '+D+'\n의료기관명: _______________\n의 사 명: _______________ (서명)';
     t+=FOOTER;
   }else if(selectedTpl==='progress'){
@@ -3639,10 +3891,15 @@ function generateDoc(){
     var extRxD=v('docExtRxDetail');if(extRxD!=='(미입력)')t+='  원외처방 내용: '+extRxD+'\n';
     t+='\nC. 기타 정보\n';
     var ht2=v('docHeight'),wt2=v('docWeight');
-    if(ht2!=='(미입력)')t+='신장: '+ht2+'cm  ';
-    if(wt2!=='(미입력)')t+='체중: '+wt2+'kg\n';
-    t+='혈압: '+v('docBP')+'    맥박: '+v('docPulse')+'\n\n';
-    t+='통증평가\n';
+    if(ht2!=='(미입력)')t+='1. 신장: '+ht2+'cm  ';
+    if(wt2!=='(미입력)')t+='2. 체중: '+wt2+'kg\n';
+    t+='\n3. 활력징후\n';
+    t+='혈압: '+v('docBP')+'    맥박: '+v('docPulse')+'\n';
+    t+='호흡: '+v('docResp')+'    체온: '+v('docTemp')+'\n';
+    var spo22=v('docSpO2'),gluc2=v('docGlucose');
+    if(spo22!=='(미입력)')t+='산소포화도: '+spo22+'  ';
+    if(gluc2!=='(미입력)')t+='혈당: '+gluc2;
+    t+='\n\n4. 통증평가\n';
     t+='통증부위: '+v('docPainSite')+'\n';
     t+='통증강도 (NRS): '+v('docPainNRS')+'/10\n';
     t+='\n작성일: '+D+'\n의료기관명: _______________\n의 사 명: _______________ (서명)';
@@ -3651,8 +3908,9 @@ function generateDoc(){
     t='교통사고환자 진료의뢰서 (별지 제12호)\n\n';
     t+='[환자정보]\n';
     t+='성명: '+v('docPatName')+'    생년월일: '+v('docBirth')+'\n';
-    t+='주소: '+v('docAddr')+'\n';
-    t+='사고일자: '+v('docAccDate')+'    보험회사명: '+v('docInsurer')+'\n';
+    t+='주소: '+v('docAddr');
+    var ph=v('docPhone');if(ph!=='(미입력)')t+='    전화번호: '+ph;
+    t+='\n사고일자: '+v('docAccDate')+'    보험회사명: '+v('docInsurer')+'\n';
     t+='사고접수번호: '+v('docAccNo')+'\n';
     t+='상병명: '+v('docDx')+'\n';
     t+='상병분류기호: '+v('docKCD')+'\n\n';
@@ -3690,6 +3948,24 @@ function generateDoc(){
     t+='의료보험 비급여액: '+nc.toLocaleString()+'원\n\n';
     t+='위와 같이 진료하였음을 확인함.\n\n';
     t+='작성일: '+D+'\n의료기관의 명칭: _______________\n소재지: _______________\n개설자의 성명: _______________ (서명 또는 인)';
+    t+=FOOTER;
+  }else if(selectedTpl==='recordreq'){
+    t='교통사고환자 진료기록 확인 요청서 (별지 제1호)\n\n';
+    t+='보험회사명: '+v('docReqInsurer');
+    var ric=v('docReqInsurerCode');if(ric)t+=' (기호: '+ric+')';
+    t+='\n의료기관명: '+v('docReqClinic');
+    var rcc=v('docReqClinicCode');if(rcc)t+=' (기호: '+rcc+')';
+    t+='\n\n[환자 정보]\n';
+    t+='환자명: '+v('docPatName')+'    생년월일: '+v('docBirth');
+    var rg=rv('docGender');if(rg)t+=' ('+rg+')';
+    t+='\n진료기관: '+v('docReqClinicTx')+'    진료과목: '+v('docReqDept')+'\n\n';
+    t+='[확인 요청 목록]\n';
+    var reqItems=[];document.querySelectorAll('input[name="docReqItem"]:checked').forEach(function(cb){reqItems.push(cb.value)});
+    t+=reqItems.length?reqItems.map(function(item){return'□ '+item}).join('\n'):'(선택 항목 없음)';
+    t+='\n\n';
+    var rd=v('docReqDetail');if(rd)t+='[세부 확인 요청 사항]\n'+rd+'\n\n';
+    t+='「자동차손해배상 보장법」 제14조제1항과 국토교통부고시 「자동차보험진료수가에 관한 기준」 제10조제1항에 따라 교통사고환자 진료기록의 ['+rv('docReqType')+']을(를) 위와 같이 요청합니다.\n\n';
+    t+='작성일: '+D;
     t+=FOOTER;
   }
   document.getElementById('docOutput').style.display='block';
@@ -3848,7 +4124,7 @@ async function generateDocAI(){
   if(!selectedTpl){showToast('문서 양식을 먼저 선택하세요.','error');return}
   const btn=document.getElementById('btnAIDoc');btn.disabled=true;btn.innerHTML='<div class="ai-loading" style="padding:0"><div class="spinner"></div>AI 작성 중...</div>';
   const fields={};document.querySelectorAll('#docFormFields input, #docFormFields textarea, #docFormFields select').forEach(el=>{if(el.id)fields[el.id]=el.value||''});
-  const tplNames={week8:'8주 초과 소견서',multi:'다종시술 사유서',chuna:'복잡추나 소견서',yakcim:'약침 사유서',cheop:'첩약 사유서',doin:'도인운동 사유서',admit:'입원 사유서',appeal:'이의신청서',txplan:'치료 계획서',initial:'외래초진기록지',progress:'외래경과기록지',referral:'진료의뢰서 (별지 제12호)',medcert:'진료확인서 (별지 제33호)'};
+  const tplNames={week8:'8주 초과 소견서',multi:'다종시술 사유서',chuna:'복잡추나 소견서',yakcim:'약침 사유서',cheop:'첩약 사유서',doin:'도인운동 사유서',admit:'입원 사유서',appeal:'이의신청서',txplan:'치료 계획서',initial:'외래초진기록지',progress:'외래경과기록지',referral:'진료의뢰서 (별지 제12호)',medcert:'진료확인서 (별지 제33호)',recordreq:'진료기록 확인 요청서 (별지 제1호)'};
   const sysPrompt=`당신은 한의원 자동차보험 청구 문서 작성을 보조하는 AI입니다.
 사용자가 입력한 구조화된 데이터를 바탕으로 "${tplNames[selectedTpl]}" 초안을 작성합니다.
 
