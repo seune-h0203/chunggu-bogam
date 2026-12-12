@@ -331,6 +331,21 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 .result-summary{padding:18px 20px;border-radius:var(--radius-sm);margin-bottom:18px;font-size:.875rem;font-weight:600}
 .result-summary.clean{background:var(--success-bg);color:var(--success);border:1px solid #bbf7d0}
 .result-summary.issues{background:var(--warning-bg);color:var(--warning);border:1px solid #fde68a}
+.precheck-layout{display:grid;grid-template-columns:380px 1fr;gap:24px;align-items:start}
+.precheck-tx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.precheck-tx-item{display:flex;align-items:center;gap:6px;padding:8px 12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .15s;font-size:.8125rem}
+.precheck-tx-item:hover{border-color:var(--pri-light);background:var(--pri-50)}
+.precheck-tx-item:has(input:checked){border-color:var(--pri);background:var(--pri-bg)}
+.precheck-tx-item input[type=checkbox]{accent-color:var(--pri)}
+.precheck-result{padding:16px;border-radius:12px;margin-bottom:12px}
+.precheck-result.high{background:#FEF2F2;border-left:4px solid #EF4444}
+.precheck-result.warn{background:#FFFBEB;border-left:4px solid #F59E0B}
+.precheck-result.info{background:#EFF6FF;border-left:4px solid #3B82F6}
+.precheck-result.ok{background:#F0FDF4;border-left:4px solid #22C55E}
+.precheck-result h4{font-size:.875rem;font-weight:700;margin-bottom:6px}
+.precheck-result p{font-size:.8125rem;color:var(--text-sec);line-height:1.6;margin:0}
+.precheck-result ul{margin:8px 0 0;padding-left:20px;font-size:.8125rem;color:var(--text-sec)}
+.precheck-result ul li{margin-bottom:2px}
 .csv-upload-area{border:2px dashed var(--border);border-radius:var(--radius);padding:32px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
 .csv-upload-area:hover,.csv-upload-area.dragover{border-color:var(--pri);background:var(--pri-50)}
 
@@ -441,6 +456,8 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
   .settings-row{flex-direction:column;align-items:flex-start;gap:8px}
   .toast-container{top:auto;bottom:16px;right:16px;left:16px}
   .toast{max-width:100%}
+  .precheck-layout{grid-template-columns:1fr}
+  .precheck-tx-grid{grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:375px){
   .l-hero{padding:48px 16px 0}
@@ -1329,6 +1346,7 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
     </div>
     <div class="s-nav">
       <div class="s-nav-item active" data-panel="dashboard" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>대시보드</span></div>
+      <div class="s-nav-item" data-panel="precheck" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg><span>진료 전 점검</span></div>
       <div class="s-nav-item" data-panel="patients" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4-4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg><span><b style="font-weight:700;margin-right:4px;color:var(--pri);font-size:.6875rem">1</b>환자 관리</span></div>
       <div class="s-nav-item" data-panel="billing" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/><path d="M6 14h2"/><path d="M12 14h6"/></svg><span><b style="font-weight:700;margin-right:4px;color:var(--pri);font-size:.6875rem">2</b>청구서</span></div>
       <div class="s-nav-item" data-panel="check" onclick="switchPanel(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg><span><b style="font-weight:700;margin-right:4px;color:var(--pri);font-size:.6875rem">3</b>사전점검</span></div>
@@ -1374,6 +1392,37 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
         <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=document]'))"><div class="dash-action-icon" style="background:var(--pri-light)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div><div><h3>4. 문서 작성</h3><p>소견서·사유서 양식을 제공합니다. 의료인이 직접 확인·작성합니다.</p></div></div>
         <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=translate]'))"><div class="dash-action-icon" style="background:var(--pri-light)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><div><h3>5. 통보서 분석</h3><p>조정사유 코드를 번역하고 삭감 패턴을 학습 규칙으로 저장합니다.</p></div></div>
         <div class="dash-action" onclick="switchPanel(document.querySelector('[data-panel=lookup]'))"><div class="dash-action-icon" style="background:var(--pri-light)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--pri)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><div><h3>기준 조회</h3><p>수가 기준을 검색합니다.</p></div></div>
+      </div>
+    </div>
+
+    <div class="s-panel" id="p-precheck">
+      <div class="demo-banner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>한방 수가 단가·기준은 시연용 데이터입니다. 실제 청구 전 최신 고시 원문을 반드시 대조하세요.</div>
+      <div class="s-panel-intro"><p>오늘 진료 전, 계획한 시술이 환자의 현재 상태에서 문제가 될 수 있는지 미리 점검합니다.</p></div>
+      <div class="precheck-layout">
+        <div class="card card-shadow" style="padding:24px">
+          <h3 style="font-size:1rem;font-weight:700;margin-bottom:16px">환자 · 시술 선택</h3>
+          <div class="form-group mb-4">
+            <label class="form-label">환자 선택</label>
+            <select class="form-input" id="precheckPatient"><option value="">환자를 선택하세요</option></select>
+          </div>
+          <div id="precheckPatientInfo" style="display:none;margin-bottom:16px;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:.8125rem"></div>
+          <div class="form-group mb-4">
+            <label class="form-label">오늘 계획한 시술</label>
+            <div class="precheck-tx-grid">
+              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="acup"><span>침술</span></label>
+              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="chuna"><span>추나 (단순)</span></label>
+              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="complexChuna"><span>복잡추나</span></label>
+              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="yakcim"><span>약침</span></label>
+              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="cheop"><span>첩약</span></label>
+              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="doin"><span>도인운동</span></label>
+              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="buhang"><span>부항</span></label>
+              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="physio"><span>물리치료</span></label>
+              <label class="precheck-tx-item"><input type="checkbox" name="precheckTx" value="psych"><span>한방정신요법</span></label>
+            </div>
+          </div>
+          <button class="btn btn-pri" onclick="runPrecheck()" style="width:100%"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg> 점검하기</button>
+        </div>
+        <div id="precheckResults"></div>
       </div>
     </div>
 
@@ -2141,9 +2190,9 @@ function goHome(){document.getElementById('service').style.display='none';docume
 async function doLogout(){if(sb&&sbUser){try{await sb.auth.signOut()}catch(e){}}sbUser=null;document.getElementById('service').style.display='none';document.getElementById('landing').style.display='block';window.scrollTo(0,0)}
 function updateConnectionUI(){const el=document.getElementById('sbConnStatus');if(!el)return;if(sbConnected()&&sbUser){el.innerHTML='<span class="badge badge-green">연동됨</span> <span class="text-sm text-muted">'+sbUser.email+'</span>'}else if(sbConnected()){el.innerHTML='<span class="badge badge-yellow">연결됨 (로그인 필요)</span>'}else{el.innerHTML='<span class="badge badge-red">미연동</span>'}}
 
-const panelTitles={dashboard:'대시보드',patients:'환자 관리',billing:'청구서',check:'사전점검',document:'문서 작성',translate:'통보서 분석',claim:'청구 내역',lookup:'기준 조회',benchmark:'청구 분석',history:'점검 이력',records:'기록부 체크리스트',settings:'설정'};
-const panelDescs={dashboard:'청구 현황과 주요 기능을 한눈에 확인합니다.',patients:'환자별 청구 이력을 추적하고 알림을 확인합니다.',billing:'EMR(OK차트)에서 작성된 청구서를 확인합니다. 직접 입력은 EMR에서 진행하세요.',check:'수가·횟수·조합 규칙을 자동으로 대조하여 확인 필요 항목을 찾습니다.',document:'소견서·사유서 양식을 제공합니다. 의료인이 직접 확인·작성합니다.',translate:'통보서 조정사유 코드를 번역하고 삭감 패턴을 학습합니다.',claim:'EMR에서 작성한 청구 내역을 등록하고, 통보서와 대조하여 삭감 항목을 분석합니다.',lookup:'수가 기준을 검색하고 확인합니다.',benchmark:'우리 의원의 청구 패턴을 분석합니다.',history:'저장된 점검 이력을 조회하고 관리합니다.',records:'기록부 체크리스트',settings:'연동 설정 및 데이터를 관리합니다.'};
-function switchPanel(el){const p=el.dataset?el.dataset.panel:el.getAttribute('data-panel');if(!p)return;document.querySelectorAll('.s-nav-item').forEach(n=>n.classList.remove('active'));document.querySelector(`.s-nav-item[data-panel="${p}"]`).classList.add('active');document.querySelectorAll('.s-panel').forEach(x=>x.classList.remove('active'));document.getElementById('p-'+p).classList.add('active');document.getElementById('panelTitle').textContent=panelTitles[p]||'';const descEl=document.getElementById('panelDesc');if(descEl)descEl.textContent=panelDescs[p]||'';if(p==='history')renderHistory();if(p==='lookup')searchFee();if(p==='records')initChecklist();if(p==='dashboard')updateDashboard();if(p==='patients'){renderPatientList();checkPatientAlerts()}if(p==='benchmark')renderBenchmark();if(p==='claim')initClaimPanel();if(p==='billing')initBillingPanel();if(p==='settings')renderConsentStatus()}
+const panelTitles={dashboard:'대시보드',precheck:'진료 전 점검',patients:'환자 관리',billing:'청구서',check:'사전점검',document:'문서 작성',translate:'통보서 분석',claim:'청구 내역',lookup:'기준 조회',benchmark:'청구 분석',history:'점검 이력',records:'기록부 체크리스트',settings:'설정'};
+const panelDescs={dashboard:'청구 현황과 주요 기능을 한눈에 확인합니다.',precheck:'오늘 계획한 시술을 환자 상태와 대조하여 미리 확인합니다.',patients:'환자별 청구 이력을 추적하고 알림을 확인합니다.',billing:'EMR(OK차트)에서 작성된 청구서를 확인합니다. 직접 입력은 EMR에서 진행하세요.',check:'수가·횟수·조합 규칙을 자동으로 대조하여 확인 필요 항목을 찾습니다.',document:'소견서·사유서 양식을 제공합니다. 의료인이 직접 확인·작성합니다.',translate:'통보서 조정사유 코드를 번역하고 삭감 패턴을 학습합니다.',claim:'EMR에서 작성한 청구 내역을 등록하고, 통보서와 대조하여 삭감 항목을 분석합니다.',lookup:'수가 기준을 검색하고 확인합니다.',benchmark:'우리 의원의 청구 패턴을 분석합니다.',history:'저장된 점검 이력을 조회하고 관리합니다.',records:'기록부 체크리스트',settings:'연동 설정 및 데이터를 관리합니다.'};
+function switchPanel(el){const p=el.dataset?el.dataset.panel:el.getAttribute('data-panel');if(!p)return;document.querySelectorAll('.s-nav-item').forEach(n=>n.classList.remove('active'));document.querySelector(`.s-nav-item[data-panel="${p}"]`).classList.add('active');document.querySelectorAll('.s-panel').forEach(x=>x.classList.remove('active'));document.getElementById('p-'+p).classList.add('active');document.getElementById('panelTitle').textContent=panelTitles[p]||'';const descEl=document.getElementById('panelDesc');if(descEl)descEl.textContent=panelDescs[p]||'';if(p==='precheck')initPrecheckPanel();if(p==='history')renderHistory();if(p==='lookup')searchFee();if(p==='records')initChecklist();if(p==='dashboard')updateDashboard();if(p==='patients'){renderPatientList();checkPatientAlerts()}if(p==='benchmark')renderBenchmark();if(p==='claim')initClaimPanel();if(p==='billing')initBillingPanel();if(p==='settings')renderConsentStatus()}
 function toggleFaq(btn){const a=btn.nextElementSibling,o=a.classList.contains('open');document.querySelectorAll('.l-faq-q').forEach(q=>{q.classList.remove('open');q.setAttribute('aria-expanded','false')});document.querySelectorAll('.l-faq-a').forEach(x=>x.classList.remove('open'));if(!o){btn.classList.add('open');btn.setAttribute('aria-expanded','true');a.classList.add('open')}}
 function switchFeatTab(btn,idx){document.querySelectorAll('.l-feat-tab').forEach(t=>{t.classList.remove('active');t.setAttribute('aria-selected','false')});const panels=document.querySelectorAll('.l-feat-panel');panels.forEach(p=>{if(p.classList.contains('active')){p.style.opacity='0';p.style.transform='translateY(12px)';setTimeout(()=>{p.classList.remove('active');p.style.opacity='';p.style.transform=''},200)}else{p.classList.remove('active')}});btn.classList.add('active');btn.setAttribute('aria-selected','true');setTimeout(()=>{const panel=document.getElementById('featPanel'+idx);if(panel){panel.classList.add('active');panel.style.opacity='0';panel.style.transform='translateY(16px)';requestAnimationFrame(()=>{panel.style.transition='opacity .4s cubic-bezier(.16,1,.3,1),transform .4s cubic-bezier(.16,1,.3,1)';panel.style.opacity='1';panel.style.transform='translateY(0)';setTimeout(()=>{panel.style.transition='';panel.style.opacity='';panel.style.transform=''},400)})}},220)}
 function updateDashboard(){const h=ls(HIST_KEY)||[],r=ls(RULES_KEY)||[],m=new Date().toISOString().slice(0,7),mh=h.filter(x=>x.date&&x.date.startsWith(m)),ti=mh.reduce((s,x)=>s+(x.issueCount||0),0);document.getElementById('dashCheckCount').textContent=mh.length+'건';document.getElementById('dashIssueCount').textContent=ti+'건';document.getElementById('dashRuleCount').textContent=r.length+'건';renderDashAlerts()}
@@ -2293,6 +2342,75 @@ async function runCheck(){
 }
 
 function renderResults(issues){const el=document.getElementById('checkResults');if(!issues.length){el.innerHTML='<div class="result-summary clean"><strong>주요 위험 항목이 발견되지 않았습니다.</strong><br><span style="font-size:.875rem">내장 규칙 기준으로 삭감 위험이 낮은 것으로 보입니다. 다만 이 결과가 심평원의 최종 심사를 보장하지는 않습니다.</span></div>';return}const ro={block:-1,high:0,med:1,low:2,info:3};issues.sort((a,b)=>{const ra=ro[a.risk]!==undefined?ro[a.risk]:9;const rb=ro[b.risk]!==undefined?ro[b.risk]:9;return ra-rb});const bc=issues.filter(i=>i.risk==='block').length,hc=issues.filter(i=>i.risk==='high').length,mc=issues.filter(i=>i.risk==='med').length;let h=`<div class="result-summary issues"><strong>${issues.length}건의 확인 필요 항목</strong>${bc?' · <span class="text-danger" style="font-weight:700">차단 '+bc+'건</span>':''}${hc?' · <span class="text-danger">높음 '+hc+'건</span>':''}${mc?' · <span style="color:var(--warning)">보통 '+mc+'건</span>':''}<br><span style="font-size:.8125rem">내장 규칙 기반 사전점검이며, 심평원 최종 심사 결과와 다를 수 있습니다.</span></div>`;for(const i of issues){const rc=i.risk==='block'?'risk-high':i.risk==='high'?'risk-high':i.risk==='med'?'risk-med':i.risk==='info'?'risk-info':'risk-low';const rl=i.risk==='block'?'차단':i.risk==='high'?'높음':i.risk==='med'?'보통':i.risk==='info'?'참고':'낮음';const rb=i.risk==='block'?'badge-red':i.risk==='high'?'badge-red':i.risk==='med'?'badge-yellow':i.risk==='info'?'badge-blue':'badge-green';h+=`<div class="result-card ${rc}"><div class="flex items-center" style="gap:8px;margin-bottom:8px"><span class="badge ${rb}">${rl}</span><span class="font-mono text-sm text-muted">${i.id}</span></div><div class="result-title">${i.title}</div>${i.formRef?`<div style="margin:4px 0 6px"><span style="display:inline-flex;align-items:center;padding:2px 10px;background:var(--pri-50);border:1px solid rgba(27,100,242,.12);border-radius:4px;font-size:.75rem;font-weight:500;color:var(--pri)">서식 위치: ${i.formRef}</span></div>`:''}<div class="result-body">${(i.body||'').replace(/\n/g,'<br>')}</div>${i.fix?`<div class="result-fix"><strong>권고 조치:</strong> ${i.fix}</div>`:''}${i.basis?`<div style="margin-top:6px;font-size:.75rem;color:var(--muted);border-top:1px solid var(--border);padding-top:6px"><strong>근거:</strong> ${i.basis}</div>`:''}${i.checklist?`<div style="margin-top:8px;font-size:.8125rem;color:var(--muted)"><strong>체크리스트:</strong><ul style="margin-top:4px;padding-left:20px">${i.checklist.map(c=>'<li>'+c+'</li>').join('')}</ul></div>`:''}</div>`}h+=`<div style="text-align:center;margin-top:16px"><button class="btn btn-ai" onclick="runAICheckAnalysis(lastCheckIssues,lastCheckContext)"><span class="ai-badge" style="margin-right:4px">AI</span> 점검 결과 AI 분석</button></div>`;el.innerHTML=h}
+
+function initPrecheckPanel(){
+  const sel=document.getElementById('precheckPatient');
+  const pts=ls(PATIENTS_KEY)||[];
+  const cur=sel.value;
+  sel.innerHTML='<option value="">환자를 선택하세요</option>';
+  pts.forEach(p=>{const o=document.createElement('option');o.value=p.chart;o.textContent=p.chart+(p.dx?' — '+p.dx:'');sel.appendChild(o)});
+  if(cur)sel.value=cur;
+  sel.onchange=function(){
+    const info=document.getElementById('precheckPatientInfo');
+    const pt=pts.find(p=>p.chart===sel.value);
+    if(!pt){info.style.display='none';return}
+    const days=pt.accDate?Math.ceil((Date.now()-new Date(pt.accDate).getTime())/86400000):0;
+    const weeks=Math.ceil(days/7);
+    let lim='';if(weeks<=1)lim='매일';else if(weeks<=3)lim='주 3회';else if(weeks<=10)lim='주 2회';else lim='주 1회 이내';
+    info.style.display='block';
+    info.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 16px"><span><strong>차트번호:</strong> ${pt.chart}</span><span><strong>상병:</strong> ${pt.dx||'-'}</span><span><strong>사고일:</strong> ${pt.accDate||'-'}</span><span><strong>경과:</strong> ${days}일 (${weeks}주)</span><span><strong>보험사:</strong> ${pt.insurer||'-'}</span><span><strong>현재 한도:</strong> ${lim}</span></div>`;
+  };
+  document.getElementById('precheckResults').innerHTML='';
+}
+function runPrecheck(){
+  const sel=document.getElementById('precheckPatient');
+  const pts=ls(PATIENTS_KEY)||[];
+  const pt=pts.find(p=>p.chart===sel.value);
+  if(!pt){showToast('환자를 선택하세요','error');return}
+  const checked=[...document.querySelectorAll('input[name="precheckTx"]:checked')].map(c=>c.value);
+  if(!checked.length){showToast('시술 항목을 선택하세요','error');return}
+  const hasChuna=checked.includes('chuna')||checked.includes('complexChuna');
+  const hasComplexChuna=checked.includes('complexChuna');
+  const hasYakcim=checked.includes('yakcim');
+  const hasCheop=checked.includes('cheop');
+  const hasDoin=checked.includes('doin');
+  const hasPsych=checked.includes('psych');
+  const days=pt.accDate?Math.ceil((Date.now()-new Date(pt.accDate).getTime())/86400000):0;
+  const weeks=Math.ceil(days/7);
+  const txLabels={acup:'침술',chuna:'추나(단순)',complexChuna:'복잡추나',yakcim:'약침',cheop:'첩약',doin:'도인운동',buhang:'부항',physio:'물리치료',psych:'한방정신요법'};
+  const catCount=checked.length;
+  const findings=[];
+  // A. 기간 체크
+  if(days>=56){findings.push({level:'high',title:'8주(56일) 초과 — 장기치료 심사 대상',desc:`사고 후 ${days}일(${weeks}주) 경과. 경상환자(12~14급)는 전문의료인 검토 대상입니다.`,items:['진단서·진료기록부 사본 준비','치료 경과 요약(VAS, ROM 등 객관적 지표)','사고일로부터 7주 이내 보험사에 서류 제출 여부 확인']})}
+  if(days>0){let lim='';if(weeks<=1)lim='매일 가능';else if(weeks<=3)lim='주 3회';else if(weeks<=10)lim='주 2회';else lim='주 1회 이내';findings.push({level:'info',title:`현재 치료 주차: ${weeks}주차`,desc:`사고 후 ${days}일 경과. 경상환자 기준 현재 치료횟수 한도: ${lim}.`,items:['진료일별 시술 횟수가 한도를 초과하지 않는지 확인']})}
+  // B. 조합 체크
+  if(hasChuna&&hasYakcim&&hasCheop){findings.push({level:'high',title:'추나 + 약침 + 첩약 동시 시행',desc:'세 항목 모두 포함. 각 항목의 의학적 필요성을 충분히 준비하세요.',items:['추나 적응증·기법 기재','약침 약제·주입 부위 기재','첩약 변증·처방 근거 기재','세 항목 병행의 종합 치료 계획 기재']})}
+  else{
+    if(hasChuna&&hasYakcim){findings.push({level:'warn',title:'추나 + 약침 동시 시행',desc:'선별집중심사 대상입니다. 각각의 의학적 사유를 진료기록부에 기재하세요.',items:['추나 시행 부위·기법 기재','약침 주입 부위·약제명 기재','동일 일자 시행 사유 기재']})}
+    if(hasChuna&&hasCheop){findings.push({level:'warn',title:'추나 + 첩약 동시 시행',desc:'병행 사유를 기재하세요.',items:['변증 및 처방 근거 기재','추나 적응증과 첩약 적응증의 관련성 기재']})}
+    if(hasYakcim&&hasCheop){findings.push({level:'warn',title:'약침 + 첩약 동시 시행',desc:'병행 치료 필요성을 기재하세요.',items:['약침 약제와 첩약 처방의 중복 여부 확인','병행 치료 사유 기재']})}
+  }
+  if(hasDoin&&hasChuna){findings.push({level:'warn',title:'도인운동 + 추나 동시 시행',desc:'각각의 시행 목적이 다름을 기재하세요.',items:['도인운동요법 프로그램 내용 기재','추나 시행과의 차별성 기재']})}
+  if(hasDoin&&hasYakcim){findings.push({level:'warn',title:'도인운동 + 약침 동시 시행',desc:'개별적 의학적 필요성을 기재하세요.',items:['도인운동요법 시행 내용 기재','약침 적응증 기재']})}
+  if(catCount>=3){findings.push({level:'warn',title:`다종시술 (${catCount}종)`,desc:`${checked.map(c=>txLabels[c]).join(', ')} — 각 항목별 개별 필요성 기재가 필요합니다.`,items:['각 시술의 개별 적응증 기재','동시 시행의 의학적 필요성 기재']})}
+  // C. 필요 서류 체크
+  if(hasYakcim){findings.push({level:'info',title:'약침 조제내역서 작성 필요',desc:'약침관리시스템을 통해 조제내역서(별지 제14호서식)를 작성해야 합니다. 약제비는 1회당 2,000원으로 산정합니다.',items:['약침관리시스템 조제내역서 작성 여부 확인','약제명 및 용량 기재']})}
+  if(hasCheop){findings.push({level:'info',title:'첩약 처방전 작성 필요',desc:'첩약 조제내역서(별지 제13호서식)를 작성해야 합니다.',items:['변증·처방 근거 기재','처방 일수 확인(경상환자 7일 한도)']})}
+  if(days>=49&&days<56){findings.push({level:'warn',title:'7주 경과 — 장기치료 심사 대비',desc:`사고 후 ${days}일(${weeks}주) 경과. 8주 초과 시 장기치료 심사 대상이므로 서류를 미리 준비하세요.`,items:['진단서 준비','진료기록부 사본 준비','치료 경과 요약(VAS, ROM 등)']})}
+  if(hasChuna||hasComplexChuna){findings.push({level:'info',title:'추나 기록부 기재 사항',desc:hasComplexChuna?'복잡추나 시행 시 단순추나 대비 의학적 필요성 입증이 필요합니다.':'추나요법 시행 기록을 진료기록부에 기재하세요.',items:['시행 부위 및 기법 기재','시행 전후 소견(ROM 등) 기재',hasComplexChuna?'단순추나로 불충분한 사유 기재':'적응증(관절 가동범위 제한 등) 기재']})}
+  if(hasDoin){findings.push({level:'info',title:'도인운동 프로그램 기재 필요',desc:'도인운동요법의 적응증과 프로그램 내용을 기록부에 기재하세요.',items:['운동 종류·시간·강도 기재','치료 목표 기재','적응증 기재']})}
+  // D. 선별집중심사
+  if(hasChuna||hasYakcim||hasCheop||catCount>=3){const targets=[];if(hasChuna)targets.push('추나요법');if(hasYakcim)targets.push('약침술');if(hasCheop)targets.push('첩약');if(catCount>=3)targets.push('다종시술('+catCount+'종)');findings.push({level:'warn',title:'선별집중심사 대상 항목 포함',desc:targets.join(', ')+'이(가) 선별집중심사 대상입니다. 기록부 기재에 주의하세요.',items:targets.map(t=>t+' — 적응증·시행 사유·기록부 기재 확인')})}
+  // 결과 렌더링
+  const el=document.getElementById('precheckResults');
+  if(!findings.length){el.innerHTML='<div class="precheck-result ok"><h4>점검 완료 — 특이사항 없습니다.</h4><p>선택한 시술에 대해 확인이 필요한 항목이 없습니다. 다만 이 결과가 심평원의 최종 심사를 보장하지는 않습니다.</p></div>';return}
+  const iconMap={high:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#EF4444" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',warn:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',info:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>'};
+  const highC=findings.filter(f=>f.level==='high').length,warnC=findings.filter(f=>f.level==='warn').length,infoC=findings.filter(f=>f.level==='info').length;
+  let html=`<div style="padding:14px 18px;border-radius:var(--radius-sm);margin-bottom:16px;font-size:.875rem;font-weight:600;background:${highC?'#FEF2F2;color:#DC2626;border:1px solid #FECACA':'#FFFBEB;color:#D97706;border:1px solid #FDE68A'}">${findings.length}건 확인 필요${highC?' · <span style="color:#DC2626">주의 '+highC+'건</span>':''}${warnC?' · <span style="color:#D97706">확인 '+warnC+'건</span>':''}${infoC?' · <span style="color:#3B82F6">참고 '+infoC+'건</span>':''}</div>`;
+  for(const f of findings){html+=`<div class="precheck-result ${f.level}"><h4>${iconMap[f.level]||''} ${f.title}</h4><p>${f.desc}</p>${f.items?`<ul>${f.items.map(i=>'<li>'+i+'</li>').join('')}</ul>`:''}</div>`}
+  html+='<div style="margin-top:8px;font-size:.75rem;color:var(--muted);text-align:center">내장 규칙 기반 사전점검이며, 심평원 최종 심사 결과와 다를 수 있습니다.</div>';
+  el.innerHTML=html;
+}
 
 function handleOCR(inp){const f=inp.files[0];if(!f)return;const generation=++translateAnalysisGeneration;const ai=document.getElementById('aiTranslateWrap');if(ai){ai.textContent='';ai.style.display='none'}const el=document.getElementById('translateResults');el.innerHTML='<div style="padding:24px;text-align:center">OCR 처리 중...</div>';if(typeof Tesseract==='undefined'){const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';s.onload=()=>doOCR(f,generation);s.onerror=()=>{el.innerHTML='<div style="padding:24px;text-align:center;color:var(--danger)">OCR 라이브러리를 로드할 수 없습니다.<br><span class="text-sm text-muted">조정사유 코드를 직접 입력하여 번역 기능을 이용하세요.</span></div>'};document.head.appendChild(s)}else doOCR(f,generation);inp.value=''}
 async function doOCR(f,generation){const el=document.getElementById('translateResults');try{const r=await Tesseract.recognize(f,'kor+eng',{logger:m=>{if(m.status==='recognizing text')el.innerHTML=`<div style="padding:24px;text-align:center">텍스트 인식 중... ${Math.round((m.progress||0)*100)}%</div>`}});if(generation!==translateAnalysisGeneration)return;const t=r.data.text;if(!t.trim()){el.innerHTML='<div style="padding:24px;text-align:center;color:var(--muted)">텍스트를 인식하지 못했습니다.</div>';return}renderTranslateResults(extractAdjCodes(t))}catch(e){if(generation!==translateAnalysisGeneration)return;el.innerHTML=`<div style="padding:24px;text-align:center;color:var(--danger)">OCR 오류: ${e.message}</div>`}}
