@@ -1643,6 +1643,10 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
         <div class="doc-tpl" onclick="selectDocTpl(this,'admit')"><h3>입원 사유서</h3><p>입원 치료 적정성 소명</p></div>
         <div class="doc-tpl" onclick="selectDocTpl(this,'appeal')"><h3>이의신청서</h3><p>삭감 통보 후 재심사 청구</p></div>
         <div class="doc-tpl" onclick="selectDocTpl(this,'txplan')"><h3>치료 계획서</h3><p>초기 치료 계획 수립·제출</p></div>
+        <div class="doc-tpl" onclick="selectDocTpl(this,'initial')"><h3>외래초진기록지</h3><p>심평원 표준 외래 초진 서식 (한의사)</p></div>
+        <div class="doc-tpl" onclick="selectDocTpl(this,'progress')"><h3>외래경과기록지</h3><p>SOAP 경과 기록 표준 서식</p></div>
+        <div class="doc-tpl" onclick="selectDocTpl(this,'referral')"><h3>진료의뢰서 (별지 제12호)</h3><p>교통사고환자 타 의료기관 의뢰</p></div>
+        <div class="doc-tpl" onclick="selectDocTpl(this,'medcert')"><h3>진료확인서 (별지 제33호)</h3><p>진료 사실 확인 및 보험 제출</p></div>
       </div>
       <div id="docForm" style="display:none">
         <div class="card card-shadow" style="margin-bottom:20px">
@@ -2721,6 +2725,7 @@ async function populateDocFromPatient(){
     var warnEl=document.getElementById('docDoinWeekWarn');
     if(warnEl){if(weeks>=12)warnEl.innerHTML='<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:8px 12px;margin:8px 0;font-size:0.85rem;color:#856404">⚠ 12주 초과 — 연장 사유 필수</div>';else if(weeks>=10)warnEl.innerHTML='<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:8px 12px;margin:8px 0;font-size:0.85rem;color:#856404">⚠ 12주 초과 임박 ('+weeks+'주 '+daysR+'일 경과)</div>';else warnEl.innerHTML=''}
   }
+  if(pt.insurer){var ins=INSURERS.find(function(i){return i.id===pt.insurer||i.name===pt.insurer});set('docInsurer',ins?ins.name:pt.insurer)}
   var txAcc=document.getElementById('docTxAccident');
   if(txAcc&&pt.accDate&&!txAcc.value)txAcc.value=pt.accDate+' 교통사고';
   fillDocDemoFields(pt);
@@ -2792,7 +2797,7 @@ async function generateDocFromVoice(){
   const chart=(document.getElementById('docPatient')||{}).value;
   let ptContext='';
   if(chart){const pts=await getPatients();const pt=pts.find(p=>p.chart===chart);if(pt)ptContext=buildPatientContext(pt)}
-  const tplNames={week8:'8주 초과 소견서',multi:'다종시술 사유서',chuna:'복잡추나 소견서',yakcim:'약침 사유서',cheop:'첩약 사유서',doin:'도인운동 사유서',admit:'입원 사유서',appeal:'이의신청서',txplan:'치료 계획서'};
+  const tplNames={week8:'8주 초과 소견서',multi:'다종시술 사유서',chuna:'복잡추나 소견서',yakcim:'약침 사유서',cheop:'첩약 사유서',doin:'도인운동 사유서',admit:'입원 사유서',appeal:'이의신청서',txplan:'치료 계획서',initial:'외래초진기록지',progress:'외래경과기록지',referral:'진료의뢰서 (별지 제12호)',medcert:'진료확인서 (별지 제33호)'};
   const btn=document.getElementById('btnAIDoc');btn.disabled=true;
   btn.innerHTML='<div class="ai-loading" style="padding:0"><div class="spinner"></div>AI 작성 중...</div>';
   const sysPrompt='당신은 한의원 자동차보험 청구 문서 작성을 보조하는 AI입니다.\n'
@@ -2881,6 +2886,20 @@ function addMultiRow(){
   var n=c.querySelectorAll('.doc-multi-card').length+1;
   c.insertAdjacentHTML('beforeend',buildMultiRow(n));
   checkMultiWarnings();
+}
+var procRowIdx=0;
+function buildProcRow(n){
+  procRowIdx=Math.max(procRowIdx,n);
+  return '<div class="doc-proc-card" style="border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px">'
+    +'<div style="display:grid;grid-template-columns:140px 1fr auto;gap:8px;align-items:center">'
+    +'<input type="datetime-local" class="form-input doc-proc-date" style="margin:0;font-size:0.85rem">'
+    +'<input type="text" class="form-input doc-proc-name" placeholder="시술·처치명 (예: 침, 추나)" style="margin:0;font-size:0.85rem">'
+    +'<button type="button" onclick="this.closest(\'.doc-proc-card\').remove()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.2rem;padding:4px">×</button>'
+    +'</div></div>'
+}
+function addProcRow(){
+  procRowIdx++;
+  document.getElementById('docProcRows').insertAdjacentHTML('beforeend',buildProcRow(procRowIdx));
 }
 function removeMultiRow(btn){
   var card=btn.closest('.doc-multi-card');if(card)card.remove();
@@ -3214,6 +3233,112 @@ function showDocForm(tpl){
     h+=ta('docTxPhases','단계별 계획','1~4주: 급성기 / 5~8주: 회복기 등',{required:true,rows:4});
     h+=fld('docTxDuration','예상 치료 기간','8주',{required:true});
     h+=ta('docTxNote','비고','',{rows:2});
+  }else if(tpl==='initial'){
+    title.textContent='외래초진기록지 (한의사)';
+    h+=sec('A. 기본 정보');
+    h+=row2(fld('docRegNo','환자등록번호','차트번호',{readonly:true}),fld('docPatName','수진자 성명','환자명',{readonly:true}));
+    h+=row2(fld('docBirth','생년월일','',{type:'date',readonly:true}),fld('docTxDate','진료일','',{type:'date',required:true}));
+    h+=fld('docDept','진료과','한의과',{value:'한의과',readonly:true});
+    h+=radio('docLicType','담당의사 면허종류',[{v:'한의사',l:'한의사',checked:true},{v:'의사',l:'의사'},{v:'치과의사',l:'치과의사'}]);
+    h+=sec('B. 외래 정보');
+    h+=ta('docChiefComplaint','1. 주호소 (C/C)','주요 호소 증상',{required:true});
+    h+=ta('docHPI','2. 현병력 (PI)','발병 경위, 경과, 악화/완화 인자',{required:true,rows:4});
+    h+=sec('3. 약 알러지');
+    h+=radio('docAllergy','약 알러지 여부',[{v:'무',l:'무',checked:true},{v:'유',l:'유'},{v:'확인불가',l:'확인불가'}]);
+    h+=fld('docAllergyDetail','알러지 내용 (해당 시)','약품명');
+    h+=ta('docPastHx','4. 과거력','기존 질환, 수술력 등',{rows:2});
+    h+=ta('docSurgeryHx','5. 수술력','수술명, 시기',{rows:2});
+    h+=sec('6. 약물복용력');
+    h+=radio('docMedUse','약물복용 여부',[{v:'무',l:'무',checked:true},{v:'유',l:'유'}]);
+    h+='<div id="docMedTypes" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docMedType" value="혈압약제"> 혈압약제</label>'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docMedType" value="당뇨병용제"> 당뇨병용제</label>'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docMedType" value="혈액응고저지제"> 혈액응고저지제</label>'
+      +'<label style="font-size:0.85rem"><input type="checkbox" name="docMedType" value="기타"> 기타</label></div>';
+    h+=sec('7. 개인력');
+    h+=row2(
+      radio('docDrink','음주 여부',[{v:'No',l:'No',checked:true},{v:'Yes',l:'Yes'}]),
+      radio('docSmoke','흡연 여부',[{v:'No',l:'No',checked:true},{v:'Yes',l:'Yes'}])
+    );
+    h+=ta('docFamilyHx','8. 가족력','',{rows:2});
+    h+=ta('docROS','9. 계통문진','',{rows:2});
+    h+=ta('docPE','10. 신체검진','이학적 검사, ROM, 압통, 변위 등',{required:true,rows:3});
+    h+=ta('docProblemList','11. 문제목록 & 평가','',{rows:2});
+    h+=sec('12. 초기진단');
+    h+=radio('docDxConfirm','확진 여부',[{v:'확진',l:'확진',checked:true},{v:'의증',l:'의증'}],{required:true});
+    h+=fld('docDx','진단명','S13.4 경추의 염좌 및 긴장',{required:true});
+    h+=fld('docKCD','질병분류기호','S13.4',{readonly:true});
+    h+=ta('docTxPlan','13. 치료계획','침, 추나, 약침 등 치료 계획',{required:true,rows:3});
+    h+=sec('C. 기타 정보');
+    h+=row2(fld('docHeight','신장 (cm)',''),fld('docWeight','체중 (kg)',''));
+    h+=sec('활력징후');
+    h+=row2(fld('docBP','혈압','120/80'),fld('docPulse','맥박',''));
+    h+=row2(fld('docResp','호흡',''),fld('docTemp','체온',''));
+    h+=sec('통증평가');
+    h+=fld('docPainSite','1) 통증부위','경추부, 요추부 등',{required:true});
+    h+=vasSlider('docPainNRS','2) 통증강도 (NRS)');
+  }else if(tpl==='progress'){
+    title.textContent='외래경과기록지';
+    h+=sec('A. 기본 정보');
+    h+=row2(fld('docRegNo','환자등록번호','차트번호',{readonly:true}),fld('docPatName','수진자 성명','환자명',{readonly:true}));
+    h+=row2(fld('docBirth','생년월일','',{type:'date',readonly:true}),fld('docTxDate','진료일','',{type:'date',required:true}));
+    h+=fld('docDept','진료과','한의과',{value:'한의과',readonly:true});
+    h+=sec('B. 외래 경과');
+    h+=ta('docSOAP_S','1. 주관적 정보 (Subjective)','환자 호소, 증상 변화',{required:true,rows:3});
+    h+=ta('docSOAP_O','객관적 정보 (Objective)','이학적 검사, ROM, VAS 등',{required:true,rows:3});
+    h+=ta('docSOAP_A','평가 (Assessment)','임상 판단, 호전도',{required:true,rows:2});
+    h+=sec('2. 진단');
+    h+=radio('docDxConfirm','확진 여부',[{v:'확진',l:'확진',checked:true},{v:'의증',l:'의증'}]);
+    h+=fld('docDx','진단명','S13.4 경추의 염좌 및 긴장',{readonly:true});
+    h+=sec('3. 시술 및 처치');
+    h+='<div id="docProcRows">'+buildProcRow(1)+'</div>';
+    h+='<button type="button" onclick="addProcRow()" style="width:100%;padding:10px;border:1px dashed var(--primary);border-radius:8px;background:none;color:var(--primary);cursor:pointer;margin:8px 0;font-size:0.9rem">+ 시술 추가</button>';
+    h+=ta('docSOAP_P','4. 치료계획 (Plan)','향후 치료 계획, 다음 내원 일정',{required:true,rows:3});
+    h+=sec('5. 원외처방');
+    h+=radio('docExtRx','원외처방 여부',[{v:'없음',l:'없음',checked:true},{v:'있음',l:'있음'}]);
+    h+=ta('docExtRxDetail','원외처방 내용','해당 시 기재',{rows:2});
+    h+=sec('C. 기타 정보');
+    h+=row2(fld('docHeight','신장 (cm)',''),fld('docWeight','체중 (kg)',''));
+    h+=row2(fld('docBP','혈압',''),fld('docPulse','맥박',''));
+    h+=sec('통증평가');
+    h+=fld('docPainSite','통증부위','');
+    h+=vasSlider('docPainNRS','통증강도 (NRS)');
+  }else if(tpl==='referral'){
+    title.textContent='교통사고환자 진료의뢰서 (별지 제12호)';
+    h+=sec('환자정보');
+    h+=row2(fld('docPatName','성명','환자명',{readonly:true}),fld('docBirth','생년월일','',{type:'date',readonly:true}));
+    h+=fld('docAddr','주소','');
+    h+=row2(fld('docAccDate','사고일자','',{type:'date',readonly:true}),fld('docInsurer','보험회사명','',{readonly:true}));
+    h+=fld('docAccNo','사고접수번호','');
+    h+=fld('docDx','상병명','S13.4 경추의 염좌 및 긴장',{required:true});
+    h+=fld('docKCD','상병분류기호','S13.4',{readonly:true});
+    h+=sec('의뢰 정보');
+    h+=fld('docRefClinic','의뢰받을 의료기관 명칭','');
+    h+=fld('docRefClinicCode','의료기관 기호','');
+    h+=row2(fld('docTxStartDate','진료(입원)기간 시작','',{type:'date'}),fld('docTxEndDate','진료(입원)기간 종료','',{type:'date'}));
+    h+=fld('docRefDept','의뢰 진료과목','',{required:true});
+    h+=sec('진료 내용');
+    h+=ta('docPatientStatus','환자상태 및 진료소견','구체적으로 기술',{required:true,rows:5});
+    h+=ta('docRefReason','의뢰사유','',{required:true,rows:3});
+    h+=ta('docTxHistory','치료·검사 내역','',{required:true,rows:3});
+    h+=ta('docPastMedHx','과거력 및 투약력','',{rows:2});
+    h+=ta('docFamilyAllergy','기타 (가족력, 알러지 유무 등)','',{rows:2});
+  }else if(tpl==='medcert'){
+    title.textContent='진료확인서 (별지 제33호)';
+    h+=sec('진료자 정보');
+    h+=row2(fld('docPatName','성명','환자명',{readonly:true}),fld('docBirth','생년월일','',{type:'date',readonly:true}));
+    h+=radio('docGender','성별',[{v:'남',l:'남'},{v:'여',l:'여'}]);
+    h+=fld('docAddr','주소','');
+    h+=sec('진료 내용');
+    h+=fld('docDx','질병명 또는 주요 소견','S13.4 경추의 염좌 및 긴장',{required:true});
+    h+=sec('진료일수');
+    h+=row2(fld('docOutDays','외래 진료일수','',{type:'number',min:0,required:true,suffix:'<span style="font-size:0.8rem;color:var(--muted)">일</span>'}),
+      fld('docInDays','입원 진료일수','0',{type:'number',min:0,suffix:'<span style="font-size:0.8rem;color:var(--muted)">일</span>'}));
+    h+=sec('의료비');
+    h+=fld('docTotalCost','총액','',{type:'number',min:0,suffix:'<span style="font-size:0.8rem;color:var(--muted)">원</span>'});
+    h+=fld('docInsCost','보험자 부담액','',{type:'number',min:0,suffix:'<span style="font-size:0.8rem;color:var(--muted)">원</span>'});
+    h+=fld('docSelfCost','의료보험 본인부담액','',{type:'number',min:0,suffix:'<span style="font-size:0.8rem;color:var(--muted)">원</span>'});
+    h+=fld('docNonCovCost','의료보험 비급여액','',{type:'number',min:0,suffix:'<span style="font-size:0.8rem;color:var(--muted)">원</span>'});
   }
   fields.innerHTML=h;
   // Post-render: attach date change handlers for auto-calculation
@@ -3447,6 +3572,125 @@ function generateDoc(){
     var txN=v('docTxNote');if(txN!=='(미입력)')t+='\n비고: '+txN+'\n';
     t+='\n위와 같이 치료 계획서를 제출합니다.\n\n작성일: '+D+'\n의료기관명: _______________\n의 사 명: _______________ (서명)';
     t+=FOOTER;
+  }else if(selectedTpl==='initial'){
+    t='외래초진기록지\n\n';
+    t+='A. 기본 정보\n';
+    t+='환자등록번호: '+v('docRegNo')+'    수진자 성명: '+v('docPatName')+'\n';
+    t+='생년월일: '+v('docBirth')+'    진료일: '+v('docTxDate')+'\n';
+    t+='진료과: '+v('docDept')+'    담당의사 면허종류: '+rv('docLicType')+'\n\n';
+    t+='B. 외래 정보\n\n';
+    t+='1. 주호소\n'+v('docChiefComplaint')+'\n\n';
+    t+='2. 현병력\n'+v('docHPI')+'\n\n';
+    t+='3. 약 알러지\n';
+    t+='  약 알러지 여부: '+rv('docAllergy')+'\n';
+    var allergyD=v('docAllergyDetail');if(allergyD!=='(미입력)')t+='  알러지 내용: '+allergyD+'\n';
+    t+='\n4. 과거력\n'+v('docPastHx')+'\n\n';
+    t+='5. 수술력\n'+v('docSurgeryHx')+'\n\n';
+    t+='6. 약물복용력\n';
+    t+='  약물복용 여부: '+rv('docMedUse')+'\n';
+    var medTypes=[];document.querySelectorAll('input[name="docMedType"]:checked').forEach(function(el){medTypes.push(el.value)});
+    if(medTypes.length)t+='  약물 종류: '+medTypes.join(', ')+'\n';
+    t+='\n7. 개인력\n';
+    t+='  음주 여부: '+rv('docDrink')+'    흡연 여부: '+rv('docSmoke')+'\n\n';
+    t+='8. 가족력\n'+v('docFamilyHx')+'\n\n';
+    t+='9. 계통문진\n'+v('docROS')+'\n\n';
+    t+='10. 신체검진\n'+v('docPE')+'\n\n';
+    t+='11. 문제목록 & 평가\n'+v('docProblemList')+'\n\n';
+    t+='12. 초기진단\n';
+    t+='  확진 여부: '+rv('docDxConfirm')+'\n';
+    t+='  진단명: '+v('docDx')+'\n';
+    t+='  질병분류기호: '+v('docKCD')+'\n\n';
+    t+='13. 치료계획\n'+v('docTxPlan')+'\n\n';
+    t+='C. 기타 정보\n';
+    var ht=v('docHeight'),wt=v('docWeight');
+    if(ht!=='(미입력)')t+='신장: '+ht+'cm  ';
+    if(wt!=='(미입력)')t+='체중: '+wt+'kg\n';
+    t+='\n활력징후\n';
+    t+='혈압: '+v('docBP')+'    맥박: '+v('docPulse')+'\n';
+    t+='호흡: '+v('docResp')+'    체온: '+v('docTemp')+'\n\n';
+    t+='통증평가\n';
+    t+='통증부위: '+v('docPainSite')+'\n';
+    t+='통증강도 (NRS): '+v('docPainNRS')+'/10\n';
+    t+='\n작성일: '+D+'\n의료기관명: _______________\n의 사 명: _______________ (서명)';
+    t+=FOOTER;
+  }else if(selectedTpl==='progress'){
+    t='외래경과기록지\n\n';
+    t+='A. 기본 정보\n';
+    t+='환자등록번호: '+v('docRegNo')+'    수진자 성명: '+v('docPatName')+'\n';
+    t+='생년월일: '+v('docBirth')+'    진료일: '+v('docTxDate')+'\n';
+    t+='진료과: '+v('docDept')+'\n\n';
+    t+='B. 외래 경과\n\n';
+    t+='1. 주관적 정보 (Subjective) & 객관적 정보 (Objective) & 평가 (Assessment)\n';
+    t+='[S] '+v('docSOAP_S')+'\n';
+    t+='[O] '+v('docSOAP_O')+'\n';
+    t+='[A] '+v('docSOAP_A')+'\n\n';
+    t+='2. 진단\n';
+    t+='  확진 여부: '+rv('docDxConfirm')+'    진단명: '+v('docDx')+'\n\n';
+    t+='3. 시술 및 처치\n';
+    var procCards=document.querySelectorAll('#docProcRows .doc-proc-card');
+    procCards.forEach(function(c,i){
+      var dt=c.querySelector('.doc-proc-date').value||'(미입력)';
+      var nm=c.querySelector('.doc-proc-name').value||'(미입력)';
+      t+='  '+(i+1)+'. '+dt+' — '+nm+'\n';
+    });
+    t+='\n4. 치료계획 (Plan)\n'+v('docSOAP_P')+'\n\n';
+    t+='5. 원외처방\n';
+    t+='  원외처방 여부: '+rv('docExtRx')+'\n';
+    var extRxD=v('docExtRxDetail');if(extRxD!=='(미입력)')t+='  원외처방 내용: '+extRxD+'\n';
+    t+='\nC. 기타 정보\n';
+    var ht2=v('docHeight'),wt2=v('docWeight');
+    if(ht2!=='(미입력)')t+='신장: '+ht2+'cm  ';
+    if(wt2!=='(미입력)')t+='체중: '+wt2+'kg\n';
+    t+='혈압: '+v('docBP')+'    맥박: '+v('docPulse')+'\n\n';
+    t+='통증평가\n';
+    t+='통증부위: '+v('docPainSite')+'\n';
+    t+='통증강도 (NRS): '+v('docPainNRS')+'/10\n';
+    t+='\n작성일: '+D+'\n의료기관명: _______________\n의 사 명: _______________ (서명)';
+    t+=FOOTER;
+  }else if(selectedTpl==='referral'){
+    t='교통사고환자 진료의뢰서 (별지 제12호)\n\n';
+    t+='[환자정보]\n';
+    t+='성명: '+v('docPatName')+'    생년월일: '+v('docBirth')+'\n';
+    t+='주소: '+v('docAddr')+'\n';
+    t+='사고일자: '+v('docAccDate')+'    보험회사명: '+v('docInsurer')+'\n';
+    t+='사고접수번호: '+v('docAccNo')+'\n';
+    t+='상병명: '+v('docDx')+'\n';
+    t+='상병분류기호: '+v('docKCD')+'\n\n';
+    t+='[의뢰 정보]\n';
+    t+='의뢰받을 의료기관 명칭: '+v('docRefClinic')+'\n';
+    t+='의료기관 기호: '+v('docRefClinicCode')+'\n';
+    var txS=v('docTxStartDate'),txE=v('docTxEndDate');
+    if(txS!=='(미입력)')t+='진료(입원)기간: '+txS+' ~ '+txE+'\n';
+    t+='의뢰 진료과목: '+v('docRefDept')+'\n\n';
+    t+='[환자상태 및 진료소견]\n'+v('docPatientStatus')+'\n\n';
+    t+='[의뢰사유]\n'+v('docRefReason')+'\n\n';
+    t+='[치료·검사 내역]\n'+v('docTxHistory')+'\n\n';
+    var pmh=v('docPastMedHx');if(pmh!=='(미입력)')t+='[과거력 및 투약력]\n'+pmh+'\n\n';
+    var fam=v('docFamilyAllergy');if(fam!=='(미입력)')t+='[기타 가족력, 알러지 유무 등]\n'+fam+'\n\n';
+    t+='이 환자는 현재 교통사고로 치료 중인 환자로 위와 같이 진료를 의뢰합니다.\n\n';
+    t+='작성일: '+D+'\n의료기관명(기호): _______________ (          )\n소재지: _______________\n대표자: _______________ [인]\n담당의사 성명: _______________ [서명 또는 인]';
+    t+=FOOTER;
+  }else if(selectedTpl==='medcert'){
+    t='진 료 확 인 서 (별지 제33호)\n\n';
+    t+='[진료자]\n';
+    t+='성명: '+v('docPatName')+'    생년월일: '+v('docBirth')+'\n';
+    t+='성별: '+rv('docGender')+'\n';
+    t+='주소: '+v('docAddr')+'\n\n';
+    t+='질병명 또는 주요 소견: '+v('docDx')+'\n\n';
+    t+='[진료일수]\n';
+    t+='외래: '+v('docOutDays')+'일    입원: '+v('docInDays')+'일\n\n';
+    t+='[의료비]\n';
+    var tc=Number((document.getElementById('docTotalCost')||{}).value)||0;
+    var ic=Number((document.getElementById('docInsCost')||{}).value)||0;
+    var sc=Number((document.getElementById('docSelfCost')||{}).value)||0;
+    var nc=Number((document.getElementById('docNonCovCost')||{}).value)||0;
+    t+='총액: '+tc.toLocaleString()+'원\n';
+    t+='보험자 부담액: '+ic.toLocaleString()+'원\n';
+    t+='의료보험 본인부담액: '+sc.toLocaleString()+'원\n';
+    t+='의료보험 비급여액: '+nc.toLocaleString()+'원\n\n';
+    t+='위와 같이 진료하였음을 확인함.\n\n';
+    t+='작성일: '+D+'\n의료기관의 명칭: _______________\n소재지: _______________\n개설자의 성명: _______________ (서명 또는 인)';
+    t+=FOOTER;
   }
   document.getElementById('docOutput').style.display='block';
   renderEditableDoc(t);
@@ -3604,7 +3848,7 @@ async function generateDocAI(){
   if(!selectedTpl){showToast('문서 양식을 먼저 선택하세요.','error');return}
   const btn=document.getElementById('btnAIDoc');btn.disabled=true;btn.innerHTML='<div class="ai-loading" style="padding:0"><div class="spinner"></div>AI 작성 중...</div>';
   const fields={};document.querySelectorAll('#docFormFields input, #docFormFields textarea, #docFormFields select').forEach(el=>{if(el.id)fields[el.id]=el.value||''});
-  const tplNames={week8:'8주 초과 소견서',multi:'다종시술 사유서',chuna:'복잡추나 소견서',yakcim:'약침 사유서',cheop:'첩약 사유서',doin:'도인운동 사유서',admit:'입원 사유서',appeal:'이의신청서',txplan:'치료 계획서'};
+  const tplNames={week8:'8주 초과 소견서',multi:'다종시술 사유서',chuna:'복잡추나 소견서',yakcim:'약침 사유서',cheop:'첩약 사유서',doin:'도인운동 사유서',admit:'입원 사유서',appeal:'이의신청서',txplan:'치료 계획서',initial:'외래초진기록지',progress:'외래경과기록지',referral:'진료의뢰서 (별지 제12호)',medcert:'진료확인서 (별지 제33호)'};
   const sysPrompt=`당신은 한의원 자동차보험 청구 문서 작성을 보조하는 AI입니다.
 사용자가 입력한 구조화된 데이터를 바탕으로 "${tplNames[selectedTpl]}" 초안을 작성합니다.
 
