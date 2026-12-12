@@ -1732,6 +1732,10 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
             <li><strong>문서 작성</strong>: AI 초안은 참고용이며, 의료인이 반드시 검토·수정해야 합니다. 원 진료기록의 수정은 공식 EMR에서 수행하세요.</li>
           </ul>
         </div>
+        <div class="card" style="margin-top:16px">
+          <h3>개인정보 수집·이용 동의 현황</h3>
+          <div id="consentStatus" style="margin-top:12px"></div>
+        </div>
       </div>
     </div>
   </main>
@@ -1741,6 +1745,76 @@ button:focus-visible,a:focus-visible,.btn:focus-visible{outline:2px solid var(--
 <script>
 const SVC={name:'청구보감',full:'한의원 자동차보험 청구 사전점검 프로그램'};
 const HIST_KEY='cgbg.history.v1',RULES_KEY='cgbg.rules.v1',SETTINGS_KEY='cgbg.settings.v1',SB_KEY='cgbg.supabase.v1';
+const CONSENT_KEY='cgbg.consent.v1';
+function getConsent(){try{return JSON.parse(localStorage.getItem(CONSENT_KEY))||{}}catch(e){return{}}}
+function setConsent(type){const c=getConsent();c[type]=new Date().toISOString();localStorage.setItem(CONSENT_KEY,JSON.stringify(c))}
+function hasConsent(type){return !!getConsent()[type]}
+function revokeConsent(type){const c=getConsent();delete c[type];localStorage.setItem(CONSENT_KEY,JSON.stringify(c))}
+function showConsentModal(type){
+  return new Promise(resolve=>{
+    const overlay=document.createElement('div');
+    overlay.style.cssText='position:fixed;inset:0;z-index:10001;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px';
+    const configs={
+      patient:{
+        title:'개인정보 수집·이용 동의',
+        items:[
+          {label:'수집 항목',value:'차트번호, 사고일, 주상병, 보험사, 치료 부위, 메모'},
+          {label:'수집 목적',value:'자동차보험 청구 사전점검 및 환자별 이력 관리'},
+          {label:'보관 장소',value:'이 브라우저의 localStorage (사용자 기기 내 저장)'},
+          {label:'보관 기간',value:'사용자가 직접 삭제할 때까지'},
+          {label:'파기 방법',value:'설정 → 데이터 초기화 또는 브라우저 데이터 삭제'},
+          {label:'동의 거부 시',value:'환자 등록 없이도 사전점검 기능은 사용 가능합니다.'}
+        ],
+        checkbox:'위 내용을 확인하였으며, 개인정보 수집·이용에 동의합니다.'
+      },
+      ai:{
+        title:'AI 분석 데이터 외부 전송 동의',
+        items:[
+          {label:'전송 데이터',value:'치료 항목·수가코드, 환자 맥락 (차트번호, 진단명, 사고일, 경과일, 치료 부위, 메모)'},
+          {label:'전송 대상',value:'선택한 AI 엔진의 외부 서버 (Google Gemini API 또는 Anthropic Claude API)'},
+          {label:'전송 목적',value:'점검 결과 분석, 문서 초안 작성, 삭감 패턴 분석'},
+          {label:'CLI 로컬 서버',value:'localhost:3000 연결 시 PC 내에서 처리되며 외부 미전송'},
+          {label:'동의 거부 시',value:'AI 분석 기능을 사용할 수 없으나, 규칙 기반 사전점검은 정상 사용 가능합니다.'}
+        ],
+        checkbox:'위 내용을 확인하였으며, AI 분석을 위한 데이터 외부 전송에 동의합니다.'
+      },
+      cloud:{
+        title:'클라우드 데이터 저장 동의',
+        items:[
+          {label:'저장 데이터',value:'환자 정보, 점검 이력, 학습 규칙'},
+          {label:'저장 위치',value:'Supabase 클라우드 데이터베이스 (외부 서버)'},
+          {label:'저장 목적',value:'다중 기기 동기화 및 데이터 백업'},
+          {label:'동의 거부 시',value:'클라우드 연동 없이 브라우저 로컬 저장으로 사용 가능합니다.'}
+        ],
+        checkbox:'위 내용을 확인하였으며, 클라우드 데이터 저장에 동의합니다.'
+      }
+    };
+    const cfg=configs[type];
+    const box=document.createElement('div');
+    box.style.cssText='background:var(--surface);border-radius:var(--radius);padding:28px;max-width:480px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:var(--shadow-lg)';
+    box.innerHTML=`
+      <h3 style="font-size:1.125rem;font-weight:700;margin-bottom:16px">${cfg.title}</h3>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-bottom:16px">
+        <table style="width:100%;font-size:.8125rem;border-collapse:collapse">
+          ${cfg.items.map(it=>`<tr><td style="padding:6px 8px 6px 0;font-weight:600;color:var(--text);white-space:nowrap;vertical-align:top;width:90px">${it.label}</td><td style="padding:6px 0;color:var(--text-sec)">${it.value}</td></tr>`).join('')}
+        </table>
+      </div>
+      <label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:20px;cursor:pointer;font-size:.875rem;color:var(--text)">
+        <input type="checkbox" id="consentCheck" style="margin-top:3px;width:18px;height:18px;accent-color:var(--pri);flex-shrink:0">
+        <span>${cfg.checkbox}</span>
+      </label>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sec" style="flex:1" id="consentCancel">동의하지 않음</button>
+        <button class="btn btn-pri" style="flex:1;opacity:.5;pointer-events:none" id="consentAgree">동의</button>
+      </div>`;
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+    const chk=box.querySelector('#consentCheck'),agreeBtn=box.querySelector('#consentAgree'),cancelBtn=box.querySelector('#consentCancel');
+    chk.addEventListener('change',()=>{agreeBtn.style.opacity=chk.checked?'1':'.5';agreeBtn.style.pointerEvents=chk.checked?'auto':'none'});
+    agreeBtn.addEventListener('click',()=>{setConsent(type);overlay.remove();resolve(true)});
+    cancelBtn.addEventListener('click',()=>{overlay.remove();resolve(false)});
+  });
+}
 
 let sb=null, sbUser=null;
 function getSbConfig(){try{return JSON.parse(localStorage.getItem(SB_KEY))}catch(e){return null}}
@@ -1960,7 +2034,26 @@ function resetTranslateAnalysis(){
 }
 window.addEventListener('pageshow',function(event){if(event.persisted)resetTranslateAnalysis()});
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));if(v===null){localStorage.removeItem(k);return}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
-function loadSettings(){const s=ls(SETTINGS_KEY);if(s)appSettings={...appSettings,...s};const h=document.getElementById('togHistory'),r=document.getElementById('togRules');if(h)h.classList.toggle('on',appSettings.saveHistory);if(r)r.classList.toggle('on',appSettings.saveRules)}
+function loadSettings(){const s=ls(SETTINGS_KEY);if(s)appSettings={...appSettings,...s};const h=document.getElementById('togHistory'),r=document.getElementById('togRules');if(h)h.classList.toggle('on',appSettings.saveHistory);if(r)r.classList.toggle('on',appSettings.saveRules);renderConsentStatus()}
+function renderConsentStatus(){
+  const el=document.getElementById('consentStatus');if(!el)return;
+  const types=[
+    {key:'patient',label:'환자 정보 수집·이용',desc:'차트번호, 사고일, 진단명 등'},
+    {key:'ai',label:'AI 분석 외부 전송',desc:'치료 항목·코드 → 외부 AI 서버'},
+    {key:'cloud',label:'클라우드 데이터 저장',desc:'Supabase 외부 DB 저장'}
+  ];
+  el.innerHTML=types.map(t=>{
+    const agreed=hasConsent(t.key);
+    const dt=agreed?getConsent()[t.key]:'';
+    const dateStr=dt?new Date(dt).toLocaleDateString('ko-KR'):'';
+    return`<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div><div style="font-size:.875rem;font-weight:600">${t.label}</div><div style="font-size:.75rem;color:var(--muted)">${t.desc}</div></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        ${agreed?`<span class="badge badge-green">동의 (${dateStr})</span><button class="btn btn-sm btn-ghost" onclick="if(confirm('${t.label} 동의를 철회하시겠습니까?')){revokeConsent('${t.key}');renderConsentStatus();showToast('동의가 철회되었습니다.','info')}">철회</button>`
+        :`<span class="badge" style="background:var(--bg);color:var(--muted)">미동의</span>`}
+      </div>
+    </div>`}).join('');
+}
 function toggleSetting(el,key){appSettings[key]=!appSettings[key];el.classList.toggle('on',appSettings[key]);ls(SETTINGS_KEY,appSettings)}
 
 function showLogin(){
@@ -2038,7 +2131,7 @@ function updateConnectionUI(){const el=document.getElementById('sbConnStatus');i
 
 const panelTitles={dashboard:'대시보드',patients:'환자 관리',billing:'청구서',check:'사전점검',document:'문서 작성',translate:'통보서 분석',claim:'청구 내역',lookup:'기준 조회',benchmark:'청구 분석',history:'점검 이력',records:'기록부 체크리스트',settings:'설정'};
 const panelDescs={dashboard:'청구 현황과 주요 기능을 한눈에 확인합니다.',patients:'환자별 청구 이력을 추적하고 알림을 확인합니다.',billing:'EMR(OK차트)에서 작성된 청구서를 확인합니다. 직접 입력은 EMR에서 진행하세요.',check:'수가·횟수·조합 규칙을 자동으로 대조하여 확인 필요 항목을 찾습니다.',document:'소견서·사유서 양식을 제공합니다. 의료인이 직접 확인·작성합니다.',translate:'통보서 조정사유 코드를 번역하고 삭감 패턴을 학습합니다.',claim:'EMR에서 작성한 청구 내역을 등록하고, 통보서와 대조하여 삭감 항목을 분석합니다.',lookup:'수가 기준을 검색하고 확인합니다.',benchmark:'우리 의원의 청구 패턴을 분석합니다.',history:'저장된 점검 이력을 조회하고 관리합니다.',records:'기록부 체크리스트',settings:'연동 설정 및 데이터를 관리합니다.'};
-function switchPanel(el){const p=el.dataset?el.dataset.panel:el.getAttribute('data-panel');if(!p)return;document.querySelectorAll('.s-nav-item').forEach(n=>n.classList.remove('active'));document.querySelector(`.s-nav-item[data-panel="${p}"]`).classList.add('active');document.querySelectorAll('.s-panel').forEach(x=>x.classList.remove('active'));document.getElementById('p-'+p).classList.add('active');document.getElementById('panelTitle').textContent=panelTitles[p]||'';const descEl=document.getElementById('panelDesc');if(descEl)descEl.textContent=panelDescs[p]||'';if(p==='history')renderHistory();if(p==='lookup')searchFee();if(p==='records')initChecklist();if(p==='dashboard')updateDashboard();if(p==='patients'){renderPatientList();checkPatientAlerts()}if(p==='benchmark')renderBenchmark();if(p==='claim')initClaimPanel();if(p==='billing')initBillingPanel()}
+function switchPanel(el){const p=el.dataset?el.dataset.panel:el.getAttribute('data-panel');if(!p)return;document.querySelectorAll('.s-nav-item').forEach(n=>n.classList.remove('active'));document.querySelector(`.s-nav-item[data-panel="${p}"]`).classList.add('active');document.querySelectorAll('.s-panel').forEach(x=>x.classList.remove('active'));document.getElementById('p-'+p).classList.add('active');document.getElementById('panelTitle').textContent=panelTitles[p]||'';const descEl=document.getElementById('panelDesc');if(descEl)descEl.textContent=panelDescs[p]||'';if(p==='history')renderHistory();if(p==='lookup')searchFee();if(p==='records')initChecklist();if(p==='dashboard')updateDashboard();if(p==='patients'){renderPatientList();checkPatientAlerts()}if(p==='benchmark')renderBenchmark();if(p==='claim')initClaimPanel();if(p==='billing')initBillingPanel();if(p==='settings')renderConsentStatus()}
 function toggleFaq(btn){const a=btn.nextElementSibling,o=a.classList.contains('open');document.querySelectorAll('.l-faq-q').forEach(q=>{q.classList.remove('open');q.setAttribute('aria-expanded','false')});document.querySelectorAll('.l-faq-a').forEach(x=>x.classList.remove('open'));if(!o){btn.classList.add('open');btn.setAttribute('aria-expanded','true');a.classList.add('open')}}
 function switchFeatTab(btn,idx){document.querySelectorAll('.l-feat-tab').forEach(t=>{t.classList.remove('active');t.setAttribute('aria-selected','false')});const panels=document.querySelectorAll('.l-feat-panel');panels.forEach(p=>{if(p.classList.contains('active')){p.style.opacity='0';p.style.transform='translateY(12px)';setTimeout(()=>{p.classList.remove('active');p.style.opacity='';p.style.transform=''},200)}else{p.classList.remove('active')}});btn.classList.add('active');btn.setAttribute('aria-selected','true');setTimeout(()=>{const panel=document.getElementById('featPanel'+idx);if(panel){panel.classList.add('active');panel.style.opacity='0';panel.style.transform='translateY(16px)';requestAnimationFrame(()=>{panel.style.transition='opacity .4s cubic-bezier(.16,1,.3,1),transform .4s cubic-bezier(.16,1,.3,1)';panel.style.opacity='1';panel.style.transform='translateY(0)';setTimeout(()=>{panel.style.transition='';panel.style.opacity='';panel.style.transform=''},400)})}},220)}
 function updateDashboard(){const h=ls(HIST_KEY)||[],r=ls(RULES_KEY)||[],m=new Date().toISOString().slice(0,7),mh=h.filter(x=>x.date&&x.date.startsWith(m)),ti=mh.reduce((s,x)=>s+(x.issueCount||0),0);document.getElementById('dashCheckCount').textContent=mh.length+'건';document.getElementById('dashIssueCount').textContent=ti+'건';document.getElementById('dashRuleCount').textContent=r.length+'건';renderDashAlerts()}
@@ -2709,6 +2802,7 @@ async function testAIKey(){const k=getAIKey();if(!k){showToast('먼저 API 키�
 function isLocalhost(){var h=location.hostname;return h==='localhost'||h==='127.0.0.1'||h==='[::1]'||h.endsWith('.localhost')}
 var cliAvailable=null;
 async function callAI(systemPrompt,userPrompt,maxTokens=1500){
+  if(!hasConsent('ai')){const ok=await showConsentModal('ai');if(!ok){showToast('AI 분석 데이터 전송 동의가 필요합니다.','error');return null}}
   if(cliAvailable!==false){try{var ctrl=new AbortController();var tid=setTimeout(function(){ctrl.abort()},cliAvailable===true?15000:3000);var lr=await fetch('http://localhost:3000/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({system:systemPrompt,prompt:userPrompt}),signal:ctrl.signal});clearTimeout(tid);if(lr.ok){var d=await lr.json();if(d.text){cliAvailable=true;updateCLIBadge(true);return d.text}}}catch(e){clearTimeout(tid);if(cliAvailable===null){cliAvailable=false;updateCLIBadge(false)}}}
   var k=getAIKey();if(!k){showToast('CLI 서버 미연결. 설정에서 API 키를 등록하거나, 로컬에서 node server.js를 실행하세요.','error');return null}
   var eng=getAIEngine();try{if(eng==='gemini'){var r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key='+k,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:systemPrompt}]},contents:[{parts:[{text:userPrompt}]}],generationConfig:{maxOutputTokens:maxTokens,temperature:0.7}})});if(!r.ok){var e=await r.json();throw new Error(e.error?.message||'API 오류 '+r.status)}var d2=await r.json();return d2.candidates[0].content.parts[0].text}else{var r2=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-3-5-20241022',max_tokens:maxTokens,system:systemPrompt,messages:[{role:'user',content:userPrompt}]})});if(!r2.ok){var e2=await r2.json();throw new Error(e2.error?.message||'API 오류 '+r2.status)}var d3=await r2.json();return d3.content[0].text}}catch(e3){console.warn('AI API 호출 실패:',e3.message);showToast('AI 호출 실패: '+e3.message,'error');return null}}
@@ -2977,7 +3071,7 @@ function applyVoiceFields(){
   setTimeout(function(){const layout=document.querySelector('.s-layout');if(layout&&layout.offsetParent!==null)showVoiceFab()},500);
 })();
 
-function connectSupabase(){const url=document.getElementById('sbUrl').value.trim(),key=document.getElementById('sbAnonKey').value.trim();if(!url||!key){showSbTestResult('URL과 Anon Key를 모두 입력하세요.',true);return}setSbConfig(url,key);if(initSupabase()){showSbTestResult('연동 설정이 저장되었습니다. 로그인 시 DB 모드로 동작합니다.',false);updateConnectionUI()}else{showSbTestResult('Supabase 초기화에 실패했습니다. URL과 Key를 확인하세요.',true)}}
+async function connectSupabase(){const url=document.getElementById('sbUrl').value.trim(),key=document.getElementById('sbAnonKey').value.trim();if(!url||!key){showSbTestResult('URL과 Anon Key를 모두 입력하세요.',true);return}if(!hasConsent('cloud')){const ok=await showConsentModal('cloud');if(!ok){showSbTestResult('클라우드 저장 동의가 필요합니다.',true);return}}setSbConfig(url,key);if(initSupabase()){showSbTestResult('연동 설정이 저장되었습니다. 로그인 시 DB 모드로 동작합니다.',false);updateConnectionUI()}else{showSbTestResult('Supabase 초기화에 실패했습니다. URL과 Key를 확인하세요.',true)}}
 async function testSupabase(){if(!sbConnected()){showSbTestResult('먼저 연동 설정을 저장하세요.',true);return}showSbTestResult('연결 테스트 중...',false);try{const{data,error}=await sb.from('fee_standards').select('code',{count:'exact',head:true});if(error)throw error;showSbTestResult('연결 성공! fee_standards 테이블에 접근할 수 있습니다.',false)}catch(e){showSbTestResult('연결 실패: '+e.message,true)}}
 function disconnectSupabase(){localStorage.removeItem(SB_KEY);sb=null;sbUser=null;document.getElementById('sbUrl').value='';document.getElementById('sbAnonKey').value='';showSbTestResult('연동이 해제되었습니다.',false);updateConnectionUI();document.getElementById('dbStatus').innerHTML=''}
 function showSbTestResult(msg,isErr){const el=document.getElementById('sbTestResult');el.style.display='block';el.style.color=isErr?'var(--danger)':'var(--success)';el.textContent=msg}
@@ -3731,6 +3825,7 @@ function hideAddPatient(){document.getElementById('addPatientForm').style.displa
 async function addPatient(){
   const chart=document.getElementById('ptChartNo').value.trim();
   if(!chart){alert('차트번호를 입력하세요.');return}
+  if(!hasConsent('patient')){const ok=await showConsentModal('patient');if(!ok){showToast('개인정보 수집 동의가 필요합니다.','error');return}}
   const pts=await getPatients();
   if(pts.find(p=>p.chart===chart)){alert('이미 등록된 차트번호입니다.');return}
   const newP={chart,accDate:document.getElementById('ptAccDate').value,dx:document.getElementById('ptDx').value.trim(),insurer:document.getElementById('ptInsurer').value,bodyPart:document.getElementById('ptBodyPart').value,memo:document.getElementById('ptMemo').value.trim(),createdAt:new Date().toISOString(),checks:[]};
