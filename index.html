@@ -2590,9 +2590,20 @@ async function populateDocFromPatient(){
   const banner=document.getElementById('docAutoFilled');
   if(!chart){if(banner)banner.style.display='none';return}
   const pts=await getPatients();const pt=pts.find(p=>p.chart===chart);if(!pt)return;
-  const dxEl=document.getElementById('docDx');if(dxEl&&pt.dx&&!dxEl.value)dxEl.value=pt.dx;
-  const accEl=document.getElementById('docAccDate');if(accEl&&pt.accDate&&!accEl.value)accEl.value=pt.accDate;
-  const txAcc=document.getElementById('docTxAccident');
+  var set=function(id,val){var el=document.getElementById(id);if(el&&!el.value)el.value=val};
+  if(pt.dx)set('docDx',pt.dx);
+  if(pt.accDate){set('docAccDate',pt.accDate);set('docOnsetDate',pt.accDate)}
+  if(pt.chart){set('docRegNo',pt.chart);set('docPatName',pt.chart)}
+  if(pt.dx){var kcd=pt.dx.match(/[A-Z]\d[\d.]+/);if(kcd)set('docKCD',kcd[0])}
+  if(pt.accDate){
+    var days=Math.floor((Date.now()-new Date(pt.accDate))/86400000);
+    set('docElapsedDays',days+'일');
+    var weeks=Math.floor(days/7);var daysR=days%7;
+    set('docDoinWeeks',weeks+'주 '+daysR+'일');
+    var warnEl=document.getElementById('docDoinWeekWarn');
+    if(warnEl){if(weeks>=12)warnEl.innerHTML='<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:8px 12px;margin:8px 0;font-size:0.85rem;color:#856404">⚠ 12주 초과 — 연장 사유 필수</div>';else if(weeks>=10)warnEl.innerHTML='<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:8px 12px;margin:8px 0;font-size:0.85rem;color:#856404">⚠ 12주 초과 임박 ('+weeks+'주 '+daysR+'일 경과)</div>';else warnEl.innerHTML=''}
+  }
+  var txAcc=document.getElementById('docTxAccident');
   if(txAcc&&pt.accDate&&!txAcc.value)txAcc.value=pt.accDate+' 교통사고';
   fillDocDemoFields(pt);
   if(banner)banner.style.display='block'}
@@ -2604,17 +2615,16 @@ function fillDocDemoFields(pt){
   if(selectedTpl==='week8'){
     set('docSymptoms','경추부 통증(VAS 6), 두통, 견비통, 운동 시 통증 악화');
     set('docProgress','사고 후 '+days+'일 경과, 총 '+v+'회 내원. 침, 추나요법 시행. VAS 8→6으로 개선 중이나 잔여 증상 지속');
-    set('docEval','VAS: 초진 8 → 현재 6 (25% 개선)\nROM: 경추 굴곡 30°→40° (정상 45°)\n일상생활 평가: 중등도 제한 지속')}
-  else if(selectedTpl==='multi'){
-    set('docTreatments','침술(자입 및 발침술), 추나요법(단순 체외), 도인운동요법');
-    set('docReasons','침: 경추부 근육 이완 및 통증 경감 — 근긴장 완화에 필수적\n추나: 경추 관절 가동범위 회복 — 관절 변위 교정 목적\n도인운동: 근력 회복 및 재발 방지 — 자가 운동 능력 확보')}
+    set('docOver8Reason','잔여 통증 및 관절가동범위 제한이 지속되어 추가 치료가 필요한 상태');
+    set('docOver8Period','4주')}
   else if(selectedTpl==='chuna'){
     set('docChunaReason','다분절(경추·흉추) 관절 가동범위 제한, 복합 근골격 병변으로 단순추나의 단일 분절 교정만으로는 치료 효과 불충분');
     set('docChunaTech','HVLA(고속저진폭 교정술), 근막이완술, 관절가동술 복합 적용');
-    set('docROM','경추 굴곡 30°(정상 45°), 회전 40°(정상 60°), 측굴 20°(정상 35°)')}
+    set('docChunaROMBefore','경추 굴곡 30°(정상 45°), 회전 40°(정상 60°), 측굴 20°(정상 35°)')}
   else if(selectedTpl==='txplan'){
     set('docTxSymptoms','경추부 통증(VAS 7), 두통, 견비통, ROM 제한');
-    set('docTxPlan','침 주 3회, 추나 주 2회, 도인운동 주 2회\n1~4주: 급성기 집중 치료 — 통증 조절 및 관절 가동범위 확보\n5~8주: 회복기 치료 빈도 감소 — 근력 강화 및 일상 복귀');
+    set('docTxFreq','침 주 3회, 추나 주 2회, 도인운동 주 2회');
+    set('docTxPhases','1~4주: 급성기 집중 치료 — 통증 조절 및 관절 가동범위 확보\n5~8주: 회복기 치료 빈도 감소 — 근력 강화 및 일상 복귀');
     set('docTxDuration','8주 (필요 시 연장 검토)')}
 }
 function buildPatientContext(pt){
@@ -2714,8 +2724,615 @@ function getDemoDocDraftFromVoice(tplName,fields,ptContext,inputText){
   t+='   [의료인 직접 작성] 향후 치료 계획, 빈도, 기간을 기재하세요.\n\n';
   t+='5. 의료인 소견\n   [의료인 직접 작성] 추가 치료가 필요한 의학적 근거를 기재하세요.\n\n';
   t+='작성일: '+D+'\n의료기관명: _______________\n의 사 명: _______________ (서명)';return t}
-function showDocForm(tpl){const form=document.getElementById('docForm'),title=document.getElementById('docFormTitle'),fields=document.getElementById('docFormFields');form.style.display='block';document.getElementById('docOutput').style.display='none';if(tpl==='week8'){title.textContent='8주 초과 소견서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">사고일</label><input type="date" class="form-input" id="docAccDate"></div><div class="form-group mb-4"><label class="form-label">현재 주요 증상</label><textarea class="form-input" id="docSymptoms" placeholder="경추부 통증(VAS 6), 두통, 견비통"></textarea></div><div class="form-group mb-4"><label class="form-label">치료 경과 요약</label><textarea class="form-input" id="docProgress" placeholder="8주간 침, 추나요법 시행. VAS 8→6으로 개선 중"></textarea></div><div class="form-group mb-4"><label class="form-label">호전도 평가</label><textarea class="form-input" id="docEval" placeholder="VAS: 초진 8 → 현재 6, ROM: 굴곡 30° → 40°"></textarea></div>'}else if(tpl==='multi'){title.textContent='다종시술 사유서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">시행 시술 종류</label><textarea class="form-input" id="docTreatments" placeholder="침, 추나요법, 약침"></textarea></div><div class="form-group mb-4"><label class="form-label">각 시술의 필요성</label><textarea class="form-input" id="docReasons" rows="4" placeholder="침: 경추부 근육 이완&#10;추나: 관절 가동범위 회복&#10;약침: 국소 염증 완화"></textarea></div>'}else if(tpl==='chuna'){title.textContent='복잡추나 소견서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">단순추나로 불충분한 사유</label><textarea class="form-input" id="docChunaReason" placeholder="다분절 관절 가동범위 제한, 복합 근골격 병변"></textarea></div><div class="form-group mb-4"><label class="form-label">적용 기법</label><textarea class="form-input" id="docChunaTech" placeholder="HVLA, 근막이완술, 관절가동술"></textarea></div><div class="form-group mb-4"><label class="form-label">ROM 소견</label><textarea class="form-input" id="docROM" placeholder="경추 굴곡 30°(정상 45°), 회전 40°(정상 60°)"></textarea></div>'}else if(tpl==='yakcim'){title.textContent='약침 사유서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">약침 종류</label><select class="form-input" id="docYakcimType"><option value="일반약침">일반약침</option><option value="봉약침">봉약침</option><option value="자하거약침">자하거약침</option><option value="중성어혈약침">중성어혈약침</option><option value="소염약침">소염약침</option></select></div><div class="form-group mb-4"><label class="form-label">시술 부위</label><input type="text" class="form-input" id="docYakcimSite" placeholder="경추부 양측 협척혈, 풍지, 천주"></div><div class="form-group mb-4"><label class="form-label">시술 사유</label><textarea class="form-input" id="docYakcimReason" rows="3" placeholder="경추부 국소 염증 완화 및 통증 조절 목적"></textarea></div>'}else if(tpl==='cheop'){title.textContent='첩약 사유서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">처방명</label><input type="text" class="form-input" id="docCheopRx" placeholder="갈근탕 가감"></div><div class="form-group mb-4"><label class="form-label">처방 일수</label><input type="number" class="form-input" id="docCheopDays" placeholder="14" min="1"></div><div class="form-group mb-4"><label class="form-label">7일 초과 사유</label><textarea class="form-input" id="docCheopReason" rows="3" placeholder="급성기 이후 지속되는 근골격 통증 및 어혈 소견으로 장기 투약 필요"></textarea></div><div class="form-group mb-4"><label class="form-label">주요 약재 구성</label><textarea class="form-input" id="docCheopHerbs" placeholder="갈근, 작약, 감초, 대추, 생강 등"></textarea></div>'}else if(tpl==='doin'){title.textContent='도인운동요법 사유서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">적응증</label><textarea class="form-input" id="docDoinIndication" placeholder="경추부 관절 가동범위 제한, 근력 약화"></textarea></div><div class="form-group mb-4"><label class="form-label">운동 프로그램 내용</label><textarea class="form-input" id="docDoinProgram" rows="3" placeholder="경추 안정화 운동, 견갑골 안정화, 호흡 연동 스트레칭"></textarea></div><div class="form-group mb-4"><label class="form-label">기대 효과</label><textarea class="form-input" id="docDoinEffect" placeholder="관절 가동범위 회복, 재발 방지, 일상 복귀"></textarea></div>'}else if(tpl==='admit'){title.textContent='입원 사유서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">입원 사유</label><textarea class="form-input" id="docAdmitReason" rows="3" placeholder="급성기 중증 통증(VAS 8 이상), 보행 곤란, 일상생활 불가"></textarea></div><div class="form-group mb-4"><label class="form-label">입원 기간</label><input type="text" class="form-input" id="docAdmitPeriod" placeholder="2026-01-01 ~ 2026-01-14 (14일)"></div><div class="form-group mb-4"><label class="form-label">외래 치료로 불충분한 근거</label><textarea class="form-input" id="docAdmitOutpatient" rows="3" placeholder="통증 강도가 높아 안정 가료 필요, 집중 치료로 조기 회복 도모"></textarea></div>'}else if(tpl==='appeal'){title.textContent='이의신청서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">원 청구 내역 요약</label><textarea class="form-input" id="docAppealOriginal" placeholder="2026.01.01~01.31, 체침 12회, 추나(단순) 8회, 약침 8회"></textarea></div><div class="form-group mb-4"><label class="form-label">삭감 항목 및 사유</label><textarea class="form-input" id="docAppealCut" rows="3" placeholder="약침 3회 삭감 — 주 3회 한도 초과 (조정사유 D-01)"></textarea></div><div class="form-group mb-4"><label class="form-label">이의 사유</label><textarea class="form-input" id="docAppealReason" rows="4" placeholder="해당 기간 주간 시행 횟수 확인 결과 주 3회 이내 시행"></textarea></div><div class="form-group mb-4"><label class="form-label">첨부 근거 자료 목록</label><textarea class="form-input" id="docAppealEvidence" placeholder="진료기록부, 주간 시술 일지, 진료 일정표"></textarea></div>'}else if(tpl==='txplan'){title.textContent='치료 계획서 정보';fields.innerHTML='<div class="form-group mb-4"><label class="form-label">진단명</label><input type="text" class="form-input" id="docDx" placeholder="경추의 염좌 및 긴장 (S13.4)"></div><div class="form-group mb-4"><label class="form-label">사고 경위</label><textarea class="form-input" id="docTxAccident" placeholder="2026.01.01 추돌사고로 경추부 과신전 손상"></textarea></div><div class="form-group mb-4"><label class="form-label">현재 주요 증상</label><textarea class="form-input" id="docTxSymptoms" placeholder="경추부 통증(VAS 7), 두통, 견비통, ROM 제한"></textarea></div><div class="form-group mb-4"><label class="form-label">치료 계획</label><textarea class="form-input" id="docTxPlan" rows="4" placeholder="침 주 3회, 추나 주 2회, 약침 주 2회&#10;1~4주: 급성기 집중 치료&#10;5~8주: 회복기 치료 빈도 감소"></textarea></div><div class="form-group mb-4"><label class="form-label">예상 치료 기간</label><input type="text" class="form-input" id="docTxDuration" placeholder="8주 (필요 시 연장 검토)"></div>'}}
-function generateDoc(){if(!selectedTpl)return;if(!(document.getElementById('docPatient')||{}).value){showToast('환자를 먼저 선택하세요.','error');return}let t='';const dx=(document.getElementById('docDx')||{}).value||'(미입력)';const D=new Date().toLocaleDateString('ko-KR');if(selectedTpl==='week8'){const acc=(document.getElementById('docAccDate')||{}).value||'(미입력)',sym=(document.getElementById('docSymptoms')||{}).value||'(미입력)',prog=(document.getElementById('docProgress')||{}).value||'(미입력)',ev=(document.getElementById('docEval')||{}).value||'(미입력)';t=`소  견  서\n\n1. 진단명: ${dx}\n2. 사고일: ${acc}\n\n3. 현재 주요 증상\n${sym==='(미입력)'?'[의료인 직접 작성] 환자의 현재 주요 증상을 기재하세요.':sym}\n\n4. 치료 경과 요약\n${prog==='(미입력)'?'[의료인 직접 작성] 치료 경과를 기재하세요.':prog}\n\n5. 호전도 평가\n${ev==='(미입력)'?'[의료인 직접 작성] VAS, ROM 등 객관적 지표를 기재하세요.':ev}\n\n6. 향후 치료 계획\n[의료인 직접 작성] 향후 치료 계획, 치료 지속의 의학적 필요성을 기재하세요.\n\n위와 같이 소견합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}else if(selectedTpl==='multi'){const tr=(document.getElementById('docTreatments')||{}).value||'(미입력)',re=(document.getElementById('docReasons')||{}).value||'(미입력)';t=`다종시술 사유서\n\n1. 진단명: ${dx}\n\n2. 시행 시술\n${tr==='(미입력)'?'[의료인 직접 작성] 시행한 시술 종류를 기재하세요.':tr}\n\n3. 각 시술의 의학적 필요성\n${re==='(미입력)'?'[의료인 직접 작성] 각 시술의 의학적 필요성을 기재하세요.':re}\n\n4. 종합 치료 계획\n[의료인 직접 작성] 종합 치료 계획과 다종 시술 병행의 의학적 필요성을 기재하세요.\n\n위와 같이 사유서를 제출합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}else if(selectedTpl==='chuna'){const re=(document.getElementById('docChunaReason')||{}).value||'(미입력)',te=(document.getElementById('docChunaTech')||{}).value||'(미입력)',ro=(document.getElementById('docROM')||{}).value||'(미입력)';t=`복잡추나 시행 소견서\n\n1. 진단명: ${dx}\n\n2. 복잡추나 시행 사유\n${re==='(미입력)'?'[의료인 직접 작성] 단순추나로 불충분한 사유를 기재하세요.':re}\n\n3. 적용 기법\n${te==='(미입력)'?'[의료인 직접 작성] 적용한 추나 기법을 기재하세요.':te}\n\n4. ROM 소견\n${ro==='(미입력)'?'[의료인 직접 작성] ROM 측정 소견을 기재하세요.':ro}\n\n5. 치료 경과 및 계획\n[의료인 직접 작성] 치료 경과, 복잡추나 지속의 의학적 필요성을 기재하세요.\n\n위와 같이 소견합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}else if(selectedTpl==='yakcim'){const yt=(document.getElementById('docYakcimType')||{}).value||'일반약침',ys=(document.getElementById('docYakcimSite')||{}).value||'(미입력)',yr=(document.getElementById('docYakcimReason')||{}).value||'(미입력)';t=`약침 시술 사유서\n\n1. 진단명: ${dx}\n\n2. 약침 종류: ${yt}\n\n3. 시술 부위\n${ys==='(미입력)'?'[의료인 직접 작성] 시술 부위 및 경혈을 기재하세요.':ys}\n\n4. 시술 사유\n${yr==='(미입력)'?'[의료인 직접 작성] 약침 시술의 의학적 필요성을 기재하세요.':yr}\n\n5. 치료 계획\n[의료인 직접 작성] 약침 시술 빈도, 기간, 기대 효과를 기재하세요.\n\n위와 같이 사유서를 제출합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}else if(selectedTpl==='cheop'){const rx=(document.getElementById('docCheopRx')||{}).value||'(미입력)',cd=(document.getElementById('docCheopDays')||{}).value||'(미입력)',cr=(document.getElementById('docCheopReason')||{}).value||'(미입력)',ch=(document.getElementById('docCheopHerbs')||{}).value||'(미입력)';t=`첩약 처방 사유서\n\n1. 진단명: ${dx}\n\n2. 처방명: ${rx}\n\n3. 처방 일수: ${cd}일\n\n4. 7일 초과 처방 사유\n${cr==='(미입력)'?'[의료인 직접 작성] 7일 초과 처방의 의학적 필요성을 기재하세요.':cr}\n\n5. 주요 약재 구성\n${ch==='(미입력)'?'[의료인 직접 작성] 처방의 주요 약재와 가감 사유를 기재하세요.':ch}\n\n6. 복약 경과 및 계획\n[의료인 직접 작성] 복약 후 경과, 지속 처방의 필요성을 기재하세요.\n\n위와 같이 사유서를 제출합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}else if(selectedTpl==='doin'){const di=(document.getElementById('docDoinIndication')||{}).value||'(미입력)',dp=(document.getElementById('docDoinProgram')||{}).value||'(미입력)',de=(document.getElementById('docDoinEffect')||{}).value||'(미입력)';t=`도인운동요법 사유서\n\n1. 진단명: ${dx}\n\n2. 적응증\n${di==='(미입력)'?'[의료인 직접 작성] 도인운동요법의 적응증을 기재하세요.':di}\n\n3. 운동 프로그램 내용\n${dp==='(미입력)'?'[의료인 직접 작성] 시행한 운동 프로그램을 기재하세요.':dp}\n\n4. 기대 효과\n${de==='(미입력)'?'[의료인 직접 작성] 기대되는 치료 효과를 기재하세요.':de}\n\n5. 치료 경과\n[의료인 직접 작성] 도인운동요법 시행 후 경과를 기재하세요.\n\n위와 같이 사유서를 제출합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}else if(selectedTpl==='admit'){const ar=(document.getElementById('docAdmitReason')||{}).value||'(미입력)',ap=(document.getElementById('docAdmitPeriod')||{}).value||'(미입력)',ao=(document.getElementById('docAdmitOutpatient')||{}).value||'(미입력)';t=`입원 사유서\n\n1. 진단명: ${dx}\n\n2. 입원 기간: ${ap}\n\n3. 입원 사유\n${ar==='(미입력)'?'[의료인 직접 작성] 입원 치료가 필요한 사유를 기재하세요.':ar}\n\n4. 외래 치료로 불충분한 근거\n${ao==='(미입력)'?'[의료인 직접 작성] 외래 치료가 불충분한 사유를 기재하세요.':ao}\n\n5. 입원 중 치료 계획\n[의료인 직접 작성] 입원 기간 중 시행할 치료 계획을 기재하세요.\n\n위와 같이 사유서를 제출합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}else if(selectedTpl==='appeal'){const ao=(document.getElementById('docAppealOriginal')||{}).value||'(미입력)',ac=(document.getElementById('docAppealCut')||{}).value||'(미입력)',ar=(document.getElementById('docAppealReason')||{}).value||'(미입력)',ae=(document.getElementById('docAppealEvidence')||{}).value||'(미입력)';t=`이의신청서\n\n1. 원 청구 내역\n${ao==='(미입력)'?'[의료인 직접 작성] 원 청구 내역을 기재하세요.':ao}\n\n2. 삭감 항목 및 사유\n${ac==='(미입력)'?'[의료인 직접 작성] 삭감된 항목과 조정사유를 기재하세요.':ac}\n\n3. 이의 사유\n${ar==='(미입력)'?'[의료인 직접 작성] 이의 신청의 근거를 기재하세요.':ar}\n\n4. 첨부 근거 자료\n${ae==='(미입력)'?'[의료인 직접 작성] 첨부할 근거 자료 목록을 기재하세요.':ae}\n\n위와 같이 이의를 신청합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}else if(selectedTpl==='txplan'){const ta=(document.getElementById('docTxAccident')||{}).value||'(미입력)',ts=(document.getElementById('docTxSymptoms')||{}).value||'(미입력)',tp=(document.getElementById('docTxPlan')||{}).value||'(미입력)',td=(document.getElementById('docTxDuration')||{}).value||'(미입력)';t=`치료 계획서\n\n1. 진단명: ${dx}\n\n2. 사고 경위\n${ta==='(미입력)'?'[의료인 직접 작성] 사고 경위를 기재하세요.':ta}\n\n3. 현재 주요 증상\n${ts==='(미입력)'?'[의료인 직접 작성] 현재 주요 증상을 기재하세요.':ts}\n\n4. 치료 계획\n${tp==='(미입력)'?'[의료인 직접 작성] 시술 종류, 빈도, 단계별 계획을 기재하세요.':tp}\n\n5. 예상 치료 기간: ${td}\n\n6. 비고\n[의료인 직접 작성] 추가 사항이 있으면 기재하세요.\n\n위와 같이 치료 계획서를 제출합니다.\n\n작성일: ${D}\n의료기관명: _______________\n의 사 명: _______________ (서명)\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.`}document.getElementById('docOutput').style.display='block';renderEditableDoc(t)}
+// === Helper functions for dynamic rows ===
+function buildHerbRow(herbName,herbWeight){
+  return '<tr><td><input type="text" class="form-input" placeholder="약재명" value="'+(herbName||'')+'" style="margin:0"></td>'
+    +'<td><input type="number" class="form-input" placeholder="g" step="0.1" min="0" value="'+(herbWeight||'')+'" style="margin:0;width:80px"></td>'
+    +'<td><button type="button" onclick="removeHerbRow(this)" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:1.1rem">✕</button></td></tr>';
+}
+function addHerbRow(tableId){
+  var tb=document.getElementById(tableId);if(!tb)return;
+  var tbody=tb.querySelector('tbody');if(!tbody)return;
+  tbody.insertAdjacentHTML('beforeend',buildHerbRow());
+}
+function removeHerbRow(btn){
+  var tr=btn.closest('tr');if(tr)tr.remove();
+}
+function buildMultiRow(num){
+  return '<div class="doc-multi-card" style="border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px;position:relative">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>#'+num+'</strong>'
+    +'<button type="button" onclick="removeMultiRow(this)" style="background:none;border:none;color:var(--danger);cursor:pointer">✕ 삭제</button></div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+    +'<div><label class="form-label" style="font-size:0.8rem">시술 대분류</label>'
+    +'<select class="form-input doc-multi-cat" onchange="checkMultiWarnings()" style="margin:0"><option value="">선택</option><option value="침술">침술</option><option value="구술">구술</option><option value="부항">부항</option><option value="약침">약침</option><option value="수기">수기</option><option value="전기">전기</option></select></div>'
+    +'<div><label class="form-label" style="font-size:0.8rem">수가코드</label>'
+    +'<input type="text" class="form-input doc-multi-code" placeholder="HA111" style="margin:0"></div></div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+    +'<div><label class="form-label" style="font-size:0.8rem">대상 상병</label>'
+    +'<input type="text" class="form-input doc-multi-dx" placeholder="적응 상병" style="margin:0"></div>'
+    +'<div><label class="form-label" style="font-size:0.8rem">시술 부위</label>'
+    +'<input type="text" class="form-input doc-multi-site" placeholder="시술 부위" style="margin:0"></div></div>'
+    +'<div class="form-group" style="margin-bottom:8px"><label class="form-label" style="font-size:0.8rem">시술 목적</label>'
+    +'<textarea class="form-input doc-multi-purpose" rows="2" placeholder="개별 의학적 필요성" style="margin:0"></textarea></div>'
+    +'<div class="form-group" style="margin-bottom:0"><label class="form-label" style="font-size:0.8rem">병행 사유</label>'
+    +'<textarea class="form-input doc-multi-combo" rows="2" placeholder="다른 시술과 병행이 필요한 이유" style="margin:0"></textarea></div>'
+    +'</div>';
+}
+function addMultiRow(){
+  var c=document.getElementById('docMultiRows');if(!c)return;
+  var n=c.querySelectorAll('.doc-multi-card').length+1;
+  c.insertAdjacentHTML('beforeend',buildMultiRow(n));
+  checkMultiWarnings();
+}
+function removeMultiRow(btn){
+  var card=btn.closest('.doc-multi-card');if(card)card.remove();
+  var cards=document.querySelectorAll('#docMultiRows .doc-multi-card');
+  cards.forEach(function(c,i){c.querySelector('strong').textContent='#'+(i+1)});
+  checkMultiWarnings();
+}
+function checkMultiWarnings(){
+  var warn=document.getElementById('docMultiWarning');if(!warn)return;
+  var cats={};document.querySelectorAll('#docMultiRows .doc-multi-cat').forEach(function(s){
+    var v=s.value;if(v){cats[v]=(cats[v]||0)+1}});
+  var msgs=[];
+  if((cats['침술']||0)>3)msgs.push('침술은 최대 3종까지 인정됩니다.');
+  if(cats['약침'])msgs.push('약침술은 주 3회, 일 1회 한도입니다.');
+  warn.innerHTML=msgs.length?msgs.map(function(m){return '<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:8px 12px;margin-top:8px;font-size:0.85rem;color:#856404">⚠ '+m+'</div>'}).join(''):'';
+}
+function buildAppealRow(num){
+  var patName='';
+  try{var sel=document.getElementById('docPatient');if(sel&&sel.value){var pts=ls(PATIENTS_KEY)||[];var pt=pts.find(function(p){return p.chart===sel.value});if(pt)patName=pt.chart}}catch(e){}
+  return '<div class="doc-appeal-card" style="border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px;position:relative">'
+    +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><strong>#'+num+'</strong>'
+    +'<button type="button" onclick="removeAppealRow(this)" style="background:none;border:none;color:var(--danger);cursor:pointer">✕ 삭제</button></div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+    +'<div><label class="form-label" style="font-size:0.8rem">명세서 번호</label>'
+    +'<input type="text" class="form-input doc-appeal-spec" placeholder="명세서 번호" style="margin:0"></div>'
+    +'<div><label class="form-label" style="font-size:0.8rem">보험회사</label>'
+    +'<input type="text" class="form-input doc-appeal-ins" placeholder="보험회사명" style="margin:0"></div></div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+    +'<div><label class="form-label" style="font-size:0.8rem">환자 성명</label>'
+    +'<input type="text" class="form-input doc-appeal-name" value="'+patName+'" placeholder="환자명" style="margin:0"></div>'
+    +'<div><label class="form-label" style="font-size:0.8rem">진료구분</label>'
+    +'<label style="margin-right:12px;font-size:0.85rem"><input type="radio" name="docAppealType'+num+'" value="외래" checked> 외래</label>'
+    +'<label style="font-size:0.85rem"><input type="radio" name="docAppealType'+num+'" value="입원"> 입원</label></div></div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">'
+    +'<div><label class="form-label" style="font-size:0.8rem">이의제기금액 Ⅰ</label>'
+    +'<input type="number" class="form-input doc-appeal-amt1" placeholder="원" oninput="updateAppealSummary()" style="margin:0"></div>'
+    +'<div><label class="form-label" style="font-size:0.8rem">이의제기금액 Ⅱ</label>'
+    +'<input type="number" class="form-input doc-appeal-amt2" placeholder="원" oninput="updateAppealSummary()" style="margin:0"></div></div>'
+    +'<div class="form-group" style="margin-bottom:8px"><label class="form-label" style="font-size:0.8rem">이의제기 사유 및 내역</label>'
+    +'<textarea class="form-input doc-appeal-reason" rows="3" placeholder="상세히 기술" style="margin:0"></textarea></div>'
+    +'<div class="form-group" style="margin-bottom:0"><label class="form-label" style="font-size:0.8rem">첨부서류 번호</label>'
+    +'<input type="text" class="form-input doc-appeal-attach" placeholder="1, 2" style="margin:0"></div>'
+    +'</div>';
+}
+function addAppealRow(){
+  var c=document.getElementById('docAppealRows');if(!c)return;
+  var n=c.querySelectorAll('.doc-appeal-card').length+1;
+  c.insertAdjacentHTML('beforeend',buildAppealRow(n));
+  updateAppealSummary();
+}
+function removeAppealRow(btn){
+  var card=btn.closest('.doc-appeal-card');if(card)card.remove();
+  var cards=document.querySelectorAll('#docAppealRows .doc-appeal-card');
+  cards.forEach(function(c,i){
+    c.querySelector('strong').textContent='#'+(i+1);
+    c.querySelectorAll('input[type=radio]').forEach(function(r){r.name='docAppealType'+(i+1)});
+  });
+  updateAppealSummary();
+}
+function updateAppealSummary(){
+  var cnt=document.querySelectorAll('#docAppealRows .doc-appeal-card').length;
+  var total=0;
+  document.querySelectorAll('#docAppealRows .doc-appeal-amt1').forEach(function(el){total+=Number(el.value)||0});
+  document.querySelectorAll('#docAppealRows .doc-appeal-amt2').forEach(function(el){total+=Number(el.value)||0});
+  var cntEl=document.getElementById('docAppealCount'),totEl=document.getElementById('docAppealTotal');
+  if(cntEl)cntEl.textContent=cnt+'건';
+  if(totEl)totEl.textContent=total.toLocaleString()+'원';
+}
+function updateChunaVASCompare(){
+  var before=document.getElementById('docChunaVASBefore'),after=document.getElementById('docChunaVASAfter'),disp=document.getElementById('docChunaVASCompare');
+  if(!before||!after||!disp)return;
+  var b=Number(before.value),a=Number(after.value),diff=b-a;
+  document.getElementById('docChunaVASBeforeVal').textContent=b;
+  document.getElementById('docChunaVASAfterVal').textContent=a;
+  disp.textContent=diff>0?'VAS '+b+' → '+a+' (△'+diff+' 개선)':diff<0?'VAS '+b+' → '+a+' ('+Math.abs(diff)+' 증가)':'VAS 변화 없음 ('+b+')';
+}
+// === showDocForm ===
+function showDocForm(tpl){
+  var form=document.getElementById('docForm'),title=document.getElementById('docFormTitle'),fields=document.getElementById('docFormFields');
+  form.style.display='block';document.getElementById('docOutput').style.display='none';
+  var settings=ls(SETTINGS_KEY)||{};
+  var sec=function(t){return '<div style="font-weight:700;font-size:0.95rem;color:var(--primary);border-bottom:2px solid var(--primary);padding-bottom:4px;margin:20px 0 12px">'+t+'</div>'};
+  var fld=function(id,label,ph,opts){
+    opts=opts||{};
+    var ro=opts.readonly?' readonly style="background:var(--bg-alt);margin:0"':' style="margin:0"';
+    var req=opts.required?' *':'';
+    var extra=opts.suffix||'';
+    return '<div class="form-group" style="margin-bottom:12px"><label class="form-label" style="font-size:0.85rem">'+label+req+(opts.readonly?' 🔒':'')+'</label>'
+      +'<input type="'+(opts.type||'text')+'" class="form-input" id="'+id+'" placeholder="'+ph+'"'+(opts.value?' value="'+opts.value+'"':'')+(opts.min!=null?' min="'+opts.min+'"':'')+(opts.max!=null?' max="'+opts.max+'"':'')+(opts.step?' step="'+opts.step+'"':'')+ro+'>'
+      +extra+'</div>'};
+  var ta=function(id,label,ph,opts){
+    opts=opts||{};
+    var req=opts.required?' *':'';
+    return '<div class="form-group" style="margin-bottom:12px"><label class="form-label" style="font-size:0.85rem">'+label+req+'</label>'
+      +'<textarea class="form-input" id="'+id+'" rows="'+(opts.rows||3)+'" placeholder="'+ph+'" style="margin:0"></textarea></div>'};
+  var sel=function(id,label,options,opts){
+    opts=opts||{};var req=opts.required?' *':'';
+    var o=options.map(function(x){
+      if(typeof x==='string')return '<option value="'+x+'">'+x+'</option>';
+      return '<option value="'+x.v+'"'+(x.sel?' selected':'')+'>'+x.l+'</option>'});
+    return '<div class="form-group" style="margin-bottom:12px"><label class="form-label" style="font-size:0.85rem">'+label+req+'</label>'
+      +'<select class="form-input" id="'+id+'" style="margin:0"><option value="">선택</option>'+o.join('')+'</select></div>'};
+  var radio=function(name,label,options,opts){
+    opts=opts||{};var req=opts.required?' *':'';
+    var o=options.map(function(x,i){return '<label style="margin-right:14px;font-size:0.9rem"><input type="radio" name="'+name+'" value="'+x.v+'"'+(x.checked?' checked':'')+'> '+x.l+'</label>'});
+    return '<div class="form-group" style="margin-bottom:12px"><label class="form-label" style="font-size:0.85rem">'+label+req+'</label><div style="padding:6px 0">'+o.join('')+'</div></div>'};
+  var warn=function(text){return '<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:8px 12px;margin:8px 0;font-size:0.85rem;color:#856404">⚠ '+text+'</div>'};
+  var row2=function(a,b){return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+a+b+'</div>'};
+  var vasSlider=function(id,label){
+    return '<div class="form-group" style="margin-bottom:12px"><label class="form-label" style="font-size:0.85rem">'+label+'</label>'
+      +'<div style="display:flex;align-items:center;gap:8px"><span>0</span>'
+      +'<input type="range" id="'+id+'" min="0" max="10" value="5" style="flex:1" oninput="document.getElementById(\''+id+'Val\').textContent=this.value'
+      +(id==='docChunaVASBefore'||id==='docChunaVASAfter'?';updateChunaVASCompare()':'')+'">'
+      +'<span>10</span> <strong id="'+id+'Val">5</strong></div></div>'};
+  var h='';
+  // ======= TEMPLATES =======
+  if(tpl==='week8'){
+    title.textContent='8주 초과 치료 — 진단서 (별지 제5호의2)';
+    h+=sec('기본 정보');
+    h+=row2(
+      fld('docRegNo','등록번호','차트번호',{readonly:true}),
+      fld('docPatName','환자 성명','환자명',{readonly:true})
+    );
+    h+=row2(
+      fld('docBirth','생년월일','',{type:'date',readonly:true}),
+      fld('docAddr','주소','주소')
+    );
+    h+=sec('진단 정보');
+    h+=radio('docDxType','병명 구분',[{v:'임상적추정',l:'임상적 추정',checked:true},{v:'최종진단',l:'최종 진단'}],{required:true});
+    h+=fld('docDx','병명','경추의 염좌 및 긴장',{required:true});
+    h+=row2(
+      fld('docKCD','질병분류기호 (KCD)','S13.4',{readonly:true}),
+      fld('docOnsetDate','발병연월일','',{type:'date',readonly:true})
+    );
+    h+=fld('docDiagDate','진단연월일','',{type:'date',required:true});
+    h+=sec('치료 내용 및 향후 소견');
+    h+=ta('docTxContent','치료 내용 및 향후 소견','※ 의료인이 직접 작성하세요. 치료 내용, 향후 소견, 8주 초과 사유를 기술합니다.',{rows:5,required:true});
+    h+=sec('8주 초과 보충');
+    h+=fld('docElapsedDays','사고일 기준 경과 일수','자동 계산',{readonly:true,suffix:'<span style="font-size:0.8rem;color:var(--muted)">사고일~오늘 자동 계산</span>'});
+    h+=ta('docSymptoms','현재 주요 증상 (VAS/ROM 포함)','VAS, ROM 등 객관적 지표 포함',{required:true});
+    h+=ta('docProgress','치료 경과 요약','치료 지속 필요성 근거',{required:true});
+    h+=ta('docOver8Reason','추가 치료 사유','8주 초과 핵심 사유',{required:true});
+    h+=fld('docOver8Period','예상 추가 치료 기간','4주',{required:true});
+    h+=sec('부가 정보');
+    h+=row2(
+      fld('docAdmitDate','입원일','',{type:'date'}),
+      fld('docDischargeDate','퇴원일','',{type:'date'})
+    );
+    h+=sel('docPurpose','용도',[{v:'보험회사 제출용',l:'보험회사 제출용',sel:true},{v:'기타',l:'기타'}],{required:true});
+    h+=ta('docWeek8Note','비고','',{rows:2});
+  }else if(tpl==='multi'){
+    title.textContent='다종시술 동시 시행 사유서';
+    h+=sec('기본 정보');
+    h+=row2(fld('docPatName','환자 성명','환자명',{readonly:true}),fld('docDx','진단명','S13.4 (경추의 염좌 및 긴장)',{readonly:true}));
+    h+=fld('docTxDate','진료일자','',{type:'date',required:true});
+    h+=sec('시술 목록');
+    h+='<div id="docMultiRows">'+buildMultiRow(1)+buildMultiRow(2)+'</div>';
+    h+='<button type="button" onclick="addMultiRow()" style="width:100%;padding:10px;border:1px dashed var(--primary);border-radius:8px;background:none;color:var(--primary);cursor:pointer;margin:8px 0;font-size:0.9rem">+ 시술 추가</button>';
+    h+='<div id="docMultiWarning"></div>';
+    h+=sec('종합 치료 계획');
+    h+=ta('docMultiPlan','종합 치료 계획','다종 시술 전체 맥락과 의학적 필요성',{rows:4,required:true});
+    h+=ta('docMultiNote','비고','',{rows:2});
+  }else if(tpl==='chuna'){
+    title.textContent='복잡추나 시술 기록';
+    h+=sec('기본 정보');
+    h+=row2(fld('docPatName','환자 성명','환자명',{readonly:true}),fld('docDx','진단명','S13.4 (경추의 염좌 및 긴장)',{readonly:true}));
+    h+=fld('docChunaDate','시행일자','',{type:'date',required:true});
+    h+=sec('시행 전 상태');
+    h+=ta('docChunaSubj','환자 상태 (주관적)','환자가 호소하는 증상',{required:true});
+    h+=ta('docChunaObj','환자 상태 (객관적)','ROM, 이학적 검사 등 객관적 소견',{required:true});
+    h+=radio('docChunaDisp','변위 여부',[{v:'있음',l:'있음',checked:true},{v:'없음',l:'없음'}],{required:true});
+    h+=ta('docChunaDispDetail','변위 소견','변위 위치와 방향 등',{rows:2});
+    h+=ta('docChunaImaging','영상검사 결과','X-ray, MRI 등 소견',{rows:2});
+    h+=vasSlider('docChunaVASBefore','시행 전 통증 (VAS)');
+    h+=ta('docChunaROMBefore','시행 전 ROM','경추 굴곡 30°(정상 45°), 회전 40°(정상 60°)',{required:true});
+    h+=sec('시행 내용');
+    h+=fld('docChunaSite','시행 부위','경추, 흉추 등',{required:true});
+    h+=ta('docChunaTech','적용 기법','HVLA, 근막이완술, 관절가동술 등',{required:true});
+    h+=ta('docChunaReason','단순추나로 불충분한 사유','복잡추나 인정의 핵심 근거',{required:true,rows:3});
+    h+=sec('시행 후 평가');
+    h+=ta('docChunaReaction','시술 후 환자 반응','시술 직후 반응',{required:true});
+    h+=vasSlider('docChunaVASAfter','시술 후 VAS');
+    h+='<div id="docChunaVASCompare" style="font-size:0.9rem;color:var(--primary);font-weight:600;margin:-4px 0 12px;padding-left:4px">VAS 변화 표시</div>';
+    h+=ta('docChunaROMAfter','시술 후 ROM','변화된 ROM 소견',{rows:2});
+    h+=ta('docChunaFuture','향후 치료 계획','',{rows:2});
+  }else if(tpl==='yakcim'){
+    title.textContent='약침 조제내역서 (별지 제14호)';
+    h+=sec('① 기관 정보');
+    h+=row2(
+      fld('docClinicCode','의료기관기호','설정에서 입력',{readonly:true,value:settings.clinicCode||''}),
+      fld('docClinicName','의료기관명','설정에서 입력',{readonly:true,value:settings.clinicName||''})
+    );
+    h+=radio('docYakcimTangType','탕전유형',[{v:'자체탕전',l:'자체탕전',checked:true},{v:'공동이용탕전',l:'공동이용탕전'},{v:'그외',l:'그 외'}],{required:true});
+    h+=sec('② 조제 내역');
+    h+=row2(fld('docYakcimLab','조제탕전실','조제탕전실명',{required:true}),fld('docYakcimMethod','조제방법','조제방법',{required:true}));
+    h+=row2(fld('docYakcimName','약침액명','약침액명',{required:true}),
+      sel('docYakcimEfficacy','효능분류',['거풍습','활혈','소염','보양','청열','기타'],{required:true}));
+    h+=row2(
+      sel('docYakcimForm','형태',['액제','현탁액','유제','기타'],{required:true}),
+      fld('docYakcimFormulation','제형','제형',{required:true})
+    );
+    h+=row2(fld('docYakcimVolume','총용량','mL',{required:true}),fld('docYakcimDate','적용일자','',{type:'date',required:true}));
+    h+=sec('③ 구성 약제');
+    h+='<table id="docHerbTable" style="width:100%;border-collapse:collapse;margin-bottom:8px"><thead><tr>'
+      +'<th style="text-align:left;padding:6px;border-bottom:1px solid var(--border);font-size:0.85rem">약재명</th>'
+      +'<th style="text-align:left;padding:6px;border-bottom:1px solid var(--border);font-size:0.85rem;width:100px">함량 (g)</th>'
+      +'<th style="width:40px"></th></tr></thead><tbody>'
+      +buildHerbRow()+buildHerbRow()+buildHerbRow()
+      +'</tbody></table>';
+    h+='<button type="button" onclick="addHerbRow(\'docHerbTable\')" style="width:100%;padding:10px;border:1px dashed var(--primary);border-radius:8px;background:none;color:var(--primary);cursor:pointer;margin:4px 0;font-size:0.9rem">+ 약재 추가</button>';
+    h+=sec('④ 비고');
+    h+=ta('docYakcimNote','비고','기타 참고사항',{rows:2});
+    h+=sec('진료기록 보충');
+    h+=fld('docYakcimSite','시술 부위 (경혈)','경추부 양측 협척혈, 풍지, 천주',{required:true});
+    h+=ta('docYakcimReason','시술 사유','의학적 필요성',{required:true});
+    h+=fld('docYakcimCount','시술 횟수 (해당 진료일)','1',{type:'number',min:1,required:true});
+    h+=warn('약침술은 주 3회, 일 1회 한도입니다.');
+  }else if(tpl==='cheop'){
+    title.textContent='첩약 처방·조제내역서 (별지 제13호)';
+    h+=sec('① 기관 정보');
+    h+=row2(
+      fld('docClinicCode','의료기관기호','설정에서 입력',{readonly:true,value:settings.clinicCode||''}),
+      fld('docClinicName','의료기관명','설정에서 입력',{readonly:true,value:settings.clinicName||''})
+    );
+    h+=sec('② 환자 정보');
+    h+=row2(fld('docPatName','환자명','환자명',{readonly:true}),fld('docBirth','생년월일','',{type:'date',readonly:true}));
+    h+=row2(fld('docAccNo','사고접수번호','접수번호',{readonly:true}),fld('docCheopDate','진료일자','',{type:'date',required:true}));
+    h+=sec('③ 진료 정보');
+    h+=fld('docCheopDays','총 투여일수','7',{type:'number',min:1,required:true});
+    h+=radio('docCheopTangType','탕전유형',[{v:'자체탕전',l:'자체탕전',checked:true},{v:'공동이용탕전',l:'공동이용탕전'},{v:'그외',l:'그 외'}],{required:true});
+    h+=row2(
+      fld('docKCD','상병기호 (KCD)','S13.4',{readonly:true}),
+      ''
+    );
+    h+=radio('docCheopDxType','주·부상병 구분',[{v:'주상병',l:'주상병',checked:true},{v:'제1부상병',l:'제1 부상병'}],{required:true});
+    h+=sec('④ 처방·조제 정보');
+    h+=row2(
+      sel('docCheopPattern','변증',['기혈허','담음','어혈','풍한습','습열','기타'],{required:true}),
+      fld('docCheopRxName','첩약명','갈근탕 가감',{required:true})
+    );
+    h+=sel('docCheopEfficacy','효능분류',['해표','거풍습','활혈거어','보익','청열','이수삼습','기타'],{required:true});
+    h+='<div class="form-group" style="margin-bottom:12px"><label style="font-size:0.9rem;cursor:pointer"><input type="checkbox" id="docCheopSameAsPrev"> 전과 동일</label></div>';
+    h+='<table id="docCheopHerbTable" style="width:100%;border-collapse:collapse;margin-bottom:8px"><thead><tr>'
+      +'<th style="text-align:left;padding:6px;border-bottom:1px solid var(--border);font-size:0.85rem">한약재명</th>'
+      +'<th style="text-align:left;padding:6px;border-bottom:1px solid var(--border);font-size:0.85rem;width:100px">용량 (g)</th>'
+      +'<th style="width:40px"></th></tr></thead><tbody>'
+      +buildHerbRow()+buildHerbRow()+buildHerbRow()
+      +'</tbody></table>';
+    h+='<button type="button" onclick="addHerbRow(\'docCheopHerbTable\')" style="width:100%;padding:10px;border:1px dashed var(--primary);border-radius:8px;background:none;color:var(--primary);cursor:pointer;margin:4px 0;font-size:0.9rem">+ 약재 추가</button>';
+    h+=sec('⑤ 비고');
+    h+='<div class="form-group" style="margin-bottom:12px"><label style="font-size:0.9rem;cursor:pointer"><input type="checkbox" id="docCheopConsent" checked> 환자 동의 확인</label></div>';
+    h+=ta('docCheopLongOpinion','장기 처방 한의사 소견','7일 초과 처방 시 필수',{rows:3});
+    h+=warn('7일 초과 처방 시 한의사 소견 필수');
+    h+=ta('docCheopNote','비고','기타 참고사항',{rows:2});
+  }else if(tpl==='doin'){
+    title.textContent='도인운동요법 시행 기록';
+    h+=sec('기본 정보');
+    h+=row2(fld('docPatName','환자 성명','환자명',{readonly:true}),fld('docDx','진단명','S13.4 (경추의 염좌 및 긴장)',{readonly:true}));
+    h+=row2(fld('docAccDate','사고일','',{type:'date',readonly:true}),fld('docDoinDate','시행일자','',{type:'date',required:true}));
+    h+=fld('docDoinWeeks','경과 주수','자동 계산',{readonly:true,suffix:'<span style="font-size:0.8rem;color:var(--muted)">사고일~시행일 자동 계산</span>'});
+    h+='<div id="docDoinWeekWarn"></div>';
+    h+=sec('시행 사유');
+    h+=ta('docDoinReason','시행 사유','시행 사유, 환자평가 등 관련 내용',{required:true,rows:3});
+    h+=sec('환자 평가 (필수)');
+    h+=ta('docDoinROM','ROM (관절가동범위)','경추 굴곡 30°(정상 45°), 회전 40°(정상 60°)',{required:true});
+    h+=vasSlider('docDoinVAS','VAS (통증평가척도)');
+    h+=ta('docDoinExtra','추가 평가','필요 시 추가 평가 결과',{rows:2});
+    h+=sec('운동 프로그램');
+    h+=ta('docDoinProgram','운동 내용','시행한 운동 프로그램',{required:true,rows:3});
+    h+=ta('docDoinPostEval','시행 후 평가','시행 결과',{rows:2});
+    h+=sec('12주 초과 사유');
+    h+=ta('docDoinExtendReason','연장 사유 (한의사 소견)','12주 초과 시 필수 — 연장 실시가 필요한 의사 소견',{rows:3});
+    h+='<div style="font-size:0.85rem;color:var(--muted);margin-top:-4px">※ 12주(84일) 초과 시 연장 사유 기재 필수</div>';
+  }else if(tpl==='admit'){
+    title.textContent='입원 사유 기록';
+    h+=sec('기본 정보');
+    h+=row2(fld('docPatName','환자 성명','환자명',{readonly:true}),fld('docDx','진단명','S13.4 (경추의 염좌 및 긴장)',{readonly:true}));
+    h+=fld('docAccDate','사고일','',{type:'date',readonly:true});
+    h+=row2(fld('docAdmitIn','입원일','',{type:'date',required:true}),fld('docAdmitOut','퇴원일 (또는 예정일)','',{type:'date',required:true}));
+    h+=fld('docAdmitElapsed','사고일~입원일 경과 일수','자동 계산',{readonly:true,suffix:'<span style="font-size:0.8rem;color:var(--muted)">자동 계산</span>'});
+    h+='<div id="docAdmitDelayWarn"></div>';
+    h+=sec('임상 소견');
+    h+=ta('docAdmitSymptoms','주요 증상','일상생활에 지장을 초래할 정도의 심한 통증 등',{required:true});
+    h+=vasSlider('docAdmitVAS','통증 정도 (VAS)');
+    h+=ta('docAdmitRestrict','활동 제한 정도','안정 가료가 필요한 정도',{required:true});
+    h+=sec('입원 필요성');
+    h+=ta('docAdmitObserve','의료인 지속적 관찰 필요 사유','지속적 관찰 및 수시 적절한 치료',{required:true});
+    h+=ta('docAdmitOutpatient','외래 치료 불충분 근거','외래로 불충분한 사유',{required:true});
+    h+=ta('docAdmitDelay','지연입원 사유','사고 당일 미입원 시 타당한 사유 (해당 시에만)',{rows:2});
+    h+=sec('치료 경과');
+    h+=ta('docAdmitTx','입원 중 치료 내용','처치 내역을 구체적으로',{required:true});
+    h+=ta('docAdmitCourse','치료 경과','',{required:true});
+    h+=ta('docAdmitPlan','퇴원 계획','',{rows:2});
+  }else if(tpl==='appeal'){
+    title.textContent='이의제기서 (별지 제17호)';
+    h+=sec('문서/기관 정보');
+    h+=row2(fld('docAppealDocNo','문서번호',''),fld('docAppealDept','진료과목','한의과',{value:'한의과'}));
+    h+=row2(
+      fld('docClinicName','의료기관 명칭','설정에서 입력',{readonly:true,value:settings.clinicName||''}),
+      fld('docClinicCode','의료기관 기호','설정에서 입력',{readonly:true,value:settings.clinicCode||''})
+    );
+    h+=sec('심사결과통보서 정보');
+    h+=row2(fld('docAppealAccNo','접수번호','통보서에서 확인',{required:true}),fld('docAppealOrder','심사차수','1차',{required:true}));
+    h+=fld('docAppealNoticeDate','통보서 도달일자','',{type:'date',required:true});
+    h+=sec('이의제기 환자 목록');
+    h+='<div style="display:flex;gap:16px;margin-bottom:12px;font-size:0.9rem;font-weight:600"><span>건수 총계: <span id="docAppealCount">1건</span></span><span>비용 총액: <span id="docAppealTotal">0원</span></span></div>';
+    h+='<div id="docAppealRows">'+buildAppealRow(1)+'</div>';
+    h+='<button type="button" onclick="addAppealRow()" style="width:100%;padding:10px;border:1px dashed var(--primary);border-radius:8px;background:none;color:var(--primary);cursor:pointer;margin:8px 0;font-size:0.9rem">+ 환자 추가</button>';
+    h+=sec('첨부서류');
+    h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:12px">'
+      +'<label style="font-size:0.9rem;cursor:pointer"><input type="checkbox" id="docAppealAttach1" checked> 1. 심사결과통보서</label>'
+      +'<label style="font-size:0.9rem;cursor:pointer"><input type="checkbox" id="docAppealAttach2" checked> 2. 진료기록부</label>'
+      +'<label style="font-size:0.9rem;cursor:pointer"><input type="checkbox" id="docAppealAttach3"> 3. X-ray film</label>'
+      +'<label style="font-size:0.9rem;cursor:pointer"><input type="checkbox" id="docAppealAttach4"> 4. 검사결과지</label>'
+      +'</div>';
+    h+='<div class="form-group" style="margin-bottom:12px"><label style="font-size:0.9rem;cursor:pointer"><input type="checkbox" id="docAppealAttach5"> 5. 기타</label>'
+      +'<input type="text" class="form-input" id="docAppealAttachEtc" placeholder="기타 첨부서류" style="margin-top:4px"></div>';
+    h+=sec('신청인 정보');
+    h+=fld('docAppealApplicant','신청인','대표자명',{readonly:true,value:settings.representative||''});
+    h+=row2(fld('docAppealAddr','주소','주소',{required:true}),fld('docAppealPhone','전화번호','전화번호',{required:true}));
+  }else if(tpl==='txplan'){
+    title.textContent='치료 계획서';
+    h+=radio('docTxType','문서 유형',[{v:'내부',l:'내부 치료 계획서',checked:true},{v:'별지15호',l:'재활종합계획서 (별지 제15호)'}],{required:true});
+    h+=sec('기본 정보');
+    h+=row2(fld('docPatName','환자 성명','환자명',{readonly:true}),fld('docDx','진단명','S13.4 (경추의 염좌 및 긴장)',{readonly:true}));
+    h+=row2(fld('docBirth','생년월일','',{type:'date',readonly:true}),fld('docAccDate','사고일','',{type:'date',readonly:true}));
+    h+=ta('docTxAccident','사고 경위','교통사고 경위',{required:true});
+    h+=ta('docTxSymptoms','현재 주요 증상','VAS, ROM 등 포함',{required:true});
+    h+=sec('치료 계획');
+    h+=ta('docTxFreq','시술별 빈도','침 주 3회, 추나 주 2회 등',{required:true});
+    h+=ta('docTxPhases','단계별 계획','1~4주: 급성기 / 5~8주: 회복기 등',{required:true,rows:4});
+    h+=fld('docTxDuration','예상 치료 기간','8주',{required:true});
+    h+=ta('docTxNote','비고','',{rows:2});
+  }
+  fields.innerHTML=h;
+  // Post-render: attach date change handlers for auto-calculation
+  if(tpl==='admit'){
+    var calcAdmitElapsed=function(){
+      var accD=document.getElementById('docAccDate'),admD=document.getElementById('docAdmitIn'),el=document.getElementById('docAdmitElapsed'),wEl=document.getElementById('docAdmitDelayWarn');
+      if(!accD||!admD||!el)return;
+      if(accD.value&&admD.value){var d=Math.floor((new Date(admD.value)-new Date(accD.value))/86400000);el.value=d+'일';
+        if(wEl){if(d>0)wEl.innerHTML='<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:8px 12px;margin:8px 0;font-size:0.85rem;color:#856404">⚠ 사고 당일 미입원 ('+d+'일 후 입원) — 지연입원 사유 기재 필요</div>';else wEl.innerHTML=''}}};
+    var admIn=document.getElementById('docAdmitIn');if(admIn)admIn.addEventListener('change',calcAdmitElapsed);
+  }
+  if(tpl==='doin'){
+    var calcDoinWeeks=function(){
+      var accD=document.getElementById('docAccDate'),doD=document.getElementById('docDoinDate'),el=document.getElementById('docDoinWeeks'),wEl=document.getElementById('docDoinWeekWarn');
+      if(!accD||!doD||!el)return;
+      if(accD.value&&doD.value){var d=Math.floor((new Date(doD.value)-new Date(accD.value))/86400000);var w=Math.floor(d/7),r=d%7;el.value=w+'주 '+r+'일';
+        if(wEl){if(w>=12)wEl.innerHTML='<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:8px 12px;margin:8px 0;font-size:0.85rem;color:#856404">⚠ 12주 초과 — 연장 사유 필수</div>';else if(w>=10)wEl.innerHTML='<div style="background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:8px 12px;margin:8px 0;font-size:0.85rem;color:#856404">⚠ 12주 초과 임박 ('+w+'주 '+r+'일 경과)</div>';else wEl.innerHTML=''}}};
+    var doDate=document.getElementById('docDoinDate');if(doDate)doDate.addEventListener('change',calcDoinWeeks);
+  }
+  if(tpl==='multi'){checkMultiWarnings()}
+}
+// === generateDoc ===
+function generateDoc(){
+  if(!selectedTpl)return;
+  if(!(document.getElementById('docPatient')||{}).value){showToast('환자를 먼저 선택하세요.','error');return}
+  var v=function(id){return (document.getElementById(id)||{}).value||'(미입력)'};
+  var ck=function(id){var el=document.getElementById(id);return el?el.checked:false};
+  var rv=function(name){var el=document.querySelector('input[name="'+name+'"]:checked');return el?el.value:'(미선택)'};
+  var t='',D=new Date().toLocaleDateString('ko-KR');
+  var FOOTER='\n\n※ 이 문서는 양식 기반 초안입니다. 의료인이 진료 사실에 맞게 반드시 확인·수정 후 사용하세요.';
+  if(selectedTpl==='week8'){
+    t='진 단 서 (별지 제5호의2)\n\n';
+    t+='등록번호: '+v('docRegNo')+'\n';
+    t+='성  명: '+v('docPatName')+'    생년월일: '+v('docBirth')+'\n';
+    t+='주  소: '+v('docAddr')+'\n\n';
+    t+='병명 구분: '+rv('docDxType')+'\n';
+    t+='병  명: '+v('docDx')+'\n';
+    t+='질병분류기호: '+v('docKCD')+'\n';
+    t+='발병연월일: '+v('docOnsetDate')+'    진단연월일: '+v('docDiagDate')+'\n\n';
+    t+='[치료 내용 및 향후 소견]\n'+v('docTxContent')+'\n\n';
+    t+='--- 8주 초과 보충 ---\n';
+    t+='경과 일수: '+v('docElapsedDays')+'\n';
+    t+='현재 주요 증상: '+v('docSymptoms')+'\n';
+    t+='치료 경과: '+v('docProgress')+'\n';
+    t+='추가 치료 사유: '+v('docOver8Reason')+'\n';
+    t+='예상 추가 기간: '+v('docOver8Period')+'\n\n';
+    var admD=v('docAdmitDate'),disD=v('docDischargeDate');
+    if(admD!=='(미입력)')t+='입원일: '+admD+'  퇴원일: '+disD+'\n';
+    t+='용도: '+v('docPurpose')+'\n';
+    var note8=v('docWeek8Note');if(note8!=='(미입력)')t+='비고: '+note8+'\n';
+    t+='\n위와 같이 진단합니다.\n\n작성일: '+D+'\n의료기관명: _______________\n의 사 명: _______________ (서명)';
+    t+=FOOTER;
+  }else if(selectedTpl==='multi'){
+    t='다종시술 동시 시행 사유서\n\n';
+    t+='환자 성명: '+v('docPatName')+'    진단명: '+v('docDx')+'\n';
+    t+='진료일자: '+v('docTxDate')+'\n\n';
+    t+='[시술 목록]\n';
+    var cards=document.querySelectorAll('#docMultiRows .doc-multi-card');
+    cards.forEach(function(c,i){
+      t+='\n  #'+(i+1)+'\n';
+      t+='  대분류: '+(c.querySelector('.doc-multi-cat').value||'(미선택)')+'\n';
+      t+='  수가코드: '+(c.querySelector('.doc-multi-code').value||'(미입력)')+'\n';
+      t+='  대상 상병: '+(c.querySelector('.doc-multi-dx').value||'(미입력)')+'\n';
+      t+='  시술 부위: '+(c.querySelector('.doc-multi-site').value||'(미입력)')+'\n';
+      t+='  시술 목적: '+(c.querySelector('.doc-multi-purpose').value||'(미입력)')+'\n';
+      t+='  병행 사유: '+(c.querySelector('.doc-multi-combo').value||'(미입력)')+'\n';
+    });
+    t+='\n[종합 치료 계획]\n'+v('docMultiPlan')+'\n';
+    var mn=v('docMultiNote');if(mn!=='(미입력)')t+='\n비고: '+mn+'\n';
+    t+='\n위와 같이 사유서를 제출합니다.\n\n작성일: '+D+'\n의료기관명: _______________\n의 사 명: _______________ (서명)';
+    t+=FOOTER;
+  }else if(selectedTpl==='chuna'){
+    t='복잡추나 시술 기록\n\n';
+    t+='환자 성명: '+v('docPatName')+'    진단명: '+v('docDx')+'\n';
+    t+='시행일자: '+v('docChunaDate')+'\n\n';
+    t+='[시행 전 상태]\n';
+    t+='주관적: '+v('docChunaSubj')+'\n';
+    t+='객관적: '+v('docChunaObj')+'\n';
+    t+='변위 여부: '+rv('docChunaDisp')+'  '+v('docChunaDispDetail')+'\n';
+    var img=v('docChunaImaging');if(img!=='(미입력)')t+='영상검사: '+img+'\n';
+    t+='VAS: '+v('docChunaVASBefore')+'/10\n';
+    t+='ROM: '+v('docChunaROMBefore')+'\n\n';
+    t+='[시행 내용]\n';
+    t+='부위: '+v('docChunaSite')+'\n';
+    t+='기법: '+v('docChunaTech')+'\n';
+    t+='단순추나 불충분 사유: '+v('docChunaReason')+'\n\n';
+    t+='[시행 후 평가]\n';
+    t+='반응: '+v('docChunaReaction')+'\n';
+    t+='VAS: '+v('docChunaVASAfter')+'/10\n';
+    var vb=Number((document.getElementById('docChunaVASBefore')||{}).value||0),va=Number((document.getElementById('docChunaVASAfter')||{}).value||0);
+    t+='VAS 변화: '+vb+' → '+va+(vb>va?' (△'+(vb-va)+' 개선)':'')+'\n';
+    var romA=v('docChunaROMAfter');if(romA!=='(미입력)')t+='ROM: '+romA+'\n';
+    var fut=v('docChunaFuture');if(fut!=='(미입력)')t+='\n향후 계획: '+fut+'\n';
+    t+='\n작성일: '+D+'\n의료기관명: _______________\n의 사 명: _______________ (서명)';
+    t+=FOOTER;
+  }else if(selectedTpl==='yakcim'){
+    t='약침 조제내역서 (별지 제14호)\n\n';
+    t+='① 기관 정보\n';
+    t+='의료기관기호: '+v('docClinicCode')+'    의료기관명: '+v('docClinicName')+'\n';
+    t+='탕전유형: '+rv('docYakcimTangType')+'\n\n';
+    t+='② 조제 내역\n';
+    t+='조제탕전실: '+v('docYakcimLab')+'    조제방법: '+v('docYakcimMethod')+'\n';
+    t+='약침액명: '+v('docYakcimName')+'    효능분류: '+v('docYakcimEfficacy')+'\n';
+    t+='형태: '+v('docYakcimForm')+'    제형: '+v('docYakcimFormulation')+'\n';
+    t+='총용량: '+v('docYakcimVolume')+'    적용일자: '+v('docYakcimDate')+'\n\n';
+    t+='③ 구성 약제\n';
+    var herbTb=document.getElementById('docHerbTable');
+    if(herbTb){var rows=herbTb.querySelectorAll('tbody tr');rows.forEach(function(r){
+      var inputs=r.querySelectorAll('input');if(inputs[0]&&inputs[0].value)
+        t+='  - '+inputs[0].value+' '+((inputs[1]&&inputs[1].value)?inputs[1].value+'g':'')+'\n';})}
+    t+='\n④ 비고\n'+v('docYakcimNote')+'\n\n';
+    t+='--- 진료기록 보충 ---\n';
+    t+='시술 부위: '+v('docYakcimSite')+'\n';
+    t+='시술 사유: '+v('docYakcimReason')+'\n';
+    t+='시술 횟수: '+v('docYakcimCount')+'회/일\n';
+    t+='\n작성일: '+D+'\n의료기관명: _______________\n의 사 명: _______________ (서명)';
+    t+=FOOTER;
+  }else if(selectedTpl==='cheop'){
+    t='첩약 처방·조제내역서 (별지 제13호)\n\n';
+    t+='① 기관 정보\n';
+    t+='의료기관기호: '+v('docClinicCode')+'    의료기관명: '+v('docClinicName')+'\n\n';
+    t+='② 환자 정보\n';
+    t+='환자명: '+v('docPatName')+'    생년월일: '+v('docBirth')+'\n';
+    t+='사고접수번호: '+v('docAccNo')+'    진료일자: '+v('docCheopDate')+'\n\n';
+    t+='③ 진료 정보\n';
+    t+='총 투여일수: '+v('docCheopDays')+'일    탕전유형: '+rv('docCheopTangType')+'\n';
+    t+='상병기호: '+v('docKCD')+'    '+rv('docCheopDxType')+'\n\n';
+    t+='④ 처방·조제 정보\n';
+    t+='변증: '+v('docCheopPattern')+'    첩약명: '+v('docCheopRxName')+'\n';
+    t+='효능분류: '+v('docCheopEfficacy')+'\n';
+    if(ck('docCheopSameAsPrev'))t+='※ 전과 동일\n';
+    t+='처방내역:\n';
+    var chHerb=document.getElementById('docCheopHerbTable');
+    if(chHerb){var rows2=chHerb.querySelectorAll('tbody tr');rows2.forEach(function(r){
+      var inputs=r.querySelectorAll('input');if(inputs[0]&&inputs[0].value)
+        t+='  - '+inputs[0].value+' '+((inputs[1]&&inputs[1].value)?inputs[1].value+'g':'')+'\n';})}
+    t+='\n⑤ 비고\n';
+    t+='환자 동의: '+(ck('docCheopConsent')?'확인':'미확인')+'\n';
+    var longOp=v('docCheopLongOpinion');if(longOp!=='(미입력)')t+='장기 처방 소견: '+longOp+'\n';
+    var chNote=v('docCheopNote');if(chNote!=='(미입력)')t+='비고: '+chNote+'\n';
+    t+='\n작성일: '+D+'\n의료기관명: _______________\n의 사 명: _______________ (서명)';
+    t+=FOOTER;
+  }else if(selectedTpl==='doin'){
+    t='도인운동요법 시행 기록\n\n';
+    t+='환자 성명: '+v('docPatName')+'    진단명: '+v('docDx')+'\n';
+    t+='사고일: '+v('docAccDate')+'    시행일자: '+v('docDoinDate')+'\n';
+    t+='경과 주수: '+v('docDoinWeeks')+'\n\n';
+    t+='[시행 사유]\n'+v('docDoinReason')+'\n\n';
+    t+='[환자 평가]\n';
+    t+='ROM: '+v('docDoinROM')+'\n';
+    t+='VAS: '+v('docDoinVAS')+'/10\n';
+    var dExtra=v('docDoinExtra');if(dExtra!=='(미입력)')t+='추가 평가: '+dExtra+'\n';
+    t+='\n[운동 프로그램]\n';
+    t+='운동 내용: '+v('docDoinProgram')+'\n';
+    var dPost=v('docDoinPostEval');if(dPost!=='(미입력)')t+='시행 후 평가: '+dPost+'\n';
+    var dExt=v('docDoinExtendReason');
+    if(dExt!=='(미입력)'){t+='\n[12주 초과 사유]\n'+dExt+'\n'}
+    t+='\n작성일: '+D+'\n의료기관명: _______________\n의 사 명: _______________ (서명)';
+    t+=FOOTER;
+  }else if(selectedTpl==='admit'){
+    t='입원 사유 기록\n\n';
+    t+='환자 성명: '+v('docPatName')+'    진단명: '+v('docDx')+'\n';
+    t+='사고일: '+v('docAccDate')+'\n';
+    t+='입원일: '+v('docAdmitIn')+'    퇴원일: '+v('docAdmitOut')+'\n';
+    t+='경과 일수: '+v('docAdmitElapsed')+'\n\n';
+    t+='[임상 소견]\n';
+    t+='주요 증상: '+v('docAdmitSymptoms')+'\n';
+    t+='VAS: '+v('docAdmitVAS')+'/10\n';
+    t+='활동 제한: '+v('docAdmitRestrict')+'\n\n';
+    t+='[입원 필요성]\n';
+    t+='관찰 필요 사유: '+v('docAdmitObserve')+'\n';
+    t+='외래 불충분 근거: '+v('docAdmitOutpatient')+'\n';
+    var delay=v('docAdmitDelay');if(delay!=='(미입력)')t+='지연입원 사유: '+delay+'\n';
+    t+='\n[치료 경과]\n';
+    t+='치료 내용: '+v('docAdmitTx')+'\n';
+    t+='치료 경과: '+v('docAdmitCourse')+'\n';
+    var admPlan=v('docAdmitPlan');if(admPlan!=='(미입력)')t+='퇴원 계획: '+admPlan+'\n';
+    t+='\n위와 같이 사유서를 제출합니다.\n\n작성일: '+D+'\n의료기관명: _______________\n의 사 명: _______________ (서명)';
+    t+=FOOTER;
+  }else if(selectedTpl==='appeal'){
+    t='이의제기서 (별지 제17호)\n\n';
+    t+='문서번호: '+v('docAppealDocNo')+'    진료과목: '+v('docAppealDept')+'\n';
+    t+='의료기관 명칭: '+v('docClinicName')+'    의료기관 기호: '+v('docClinicCode')+'\n\n';
+    t+='[심사결과통보서 정보]\n';
+    t+='접수번호: '+v('docAppealAccNo')+'    심사차수: '+v('docAppealOrder')+'\n';
+    t+='통보서 도달일자: '+v('docAppealNoticeDate')+'\n\n';
+    t+='[이의제기 환자 목록]\n';
+    var acards=document.querySelectorAll('#docAppealRows .doc-appeal-card');
+    var totalAmt=0;
+    acards.forEach(function(c,i){
+      t+='\n  #'+(i+1)+'\n';
+      t+='  명세서 번호: '+(c.querySelector('.doc-appeal-spec').value||'(미입력)')+'\n';
+      t+='  보험회사: '+(c.querySelector('.doc-appeal-ins').value||'(미입력)')+'\n';
+      t+='  환자 성명: '+(c.querySelector('.doc-appeal-name').value||'(미입력)')+'\n';
+      var typeR=c.querySelector('input[type=radio]:checked');t+='  진료구분: '+(typeR?typeR.value:'외래')+'\n';
+      var a1=Number(c.querySelector('.doc-appeal-amt1').value)||0;
+      var a2=Number(c.querySelector('.doc-appeal-amt2').value)||0;
+      t+='  금액 Ⅰ: '+a1.toLocaleString()+'원    금액 Ⅱ: '+a2.toLocaleString()+'원\n';
+      totalAmt+=a1+a2;
+      t+='  사유: '+(c.querySelector('.doc-appeal-reason').value||'(미입력)')+'\n';
+      var att=c.querySelector('.doc-appeal-attach').value;if(att)t+='  첨부: '+att+'\n';
+    });
+    t+='\n건수 총계: '+acards.length+'건    비용 총액: '+totalAmt.toLocaleString()+'원\n\n';
+    t+='[첨부서류]\n';
+    if(ck('docAppealAttach1'))t+='  ☑ 1. 심사결과통보서\n';
+    if(ck('docAppealAttach2'))t+='  ☑ 2. 진료기록부\n';
+    if(ck('docAppealAttach3'))t+='  ☑ 3. X-ray film\n';
+    if(ck('docAppealAttach4'))t+='  ☑ 4. 검사결과지\n';
+    if(ck('docAppealAttach5'))t+='  ☑ 5. 기타 — '+v('docAppealAttachEtc')+'\n';
+    t+='\n[신청인 정보]\n';
+    t+='신청인: '+v('docAppealApplicant')+'\n';
+    t+='주소: '+v('docAppealAddr')+'\n';
+    t+='전화번호: '+v('docAppealPhone')+'\n';
+    t+='\n위와 같이 이의를 제기합니다.\n\n작성일: '+D+'\n의료기관명: _______________\n의 사 명: _______________ (서명)';
+    t+=FOOTER;
+  }else if(selectedTpl==='txplan'){
+    var txType=rv('docTxType');
+    if(txType==='별지15호'){
+      t='재활종합계획서 (별지 제15호)\n\n';
+    }else{
+      t='치료 계획서 (내부 초안)\n\n';
+    }
+    t+='환자 성명: '+v('docPatName')+'    진단명: '+v('docDx')+'\n';
+    t+='생년월일: '+v('docBirth')+'    사고일: '+v('docAccDate')+'\n\n';
+    t+='[사고 경위]\n'+v('docTxAccident')+'\n\n';
+    t+='[현재 주요 증상]\n'+v('docTxSymptoms')+'\n\n';
+    t+='[치료 계획]\n';
+    t+='시술별 빈도: '+v('docTxFreq')+'\n';
+    t+='단계별 계획:\n'+v('docTxPhases')+'\n';
+    t+='예상 치료 기간: '+v('docTxDuration')+'\n';
+    var txN=v('docTxNote');if(txN!=='(미입력)')t+='\n비고: '+txN+'\n';
+    t+='\n위와 같이 치료 계획서를 제출합니다.\n\n작성일: '+D+'\n의료기관명: _______________\n의 사 명: _______________ (서명)';
+    t+=FOOTER;
+  }
+  document.getElementById('docOutput').style.display='block';
+  renderEditableDoc(t);
+}
 function copyDoc(){const t=getDocFullText();navigator.clipboard.writeText(t).then(()=>showToast('복사되었습니다.','success')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);showToast('복사되었습니다.','success')})}
 
 function renderHistory(){const el=document.getElementById('historyList'),h=ls(HIST_KEY)||[];if(!h.length){el.innerHTML='<div style="padding:48px;text-align:center;color:var(--muted)">저장된 점검 이력이 없습니다.</div>';return}let s='<div style="overflow-x:auto"><table class="hist-table"><thead><tr><th>일시</th><th>진단</th><th>기간</th><th>항목수</th><th>위험항목</th></tr></thead><tbody>';for(let i=h.length-1;i>=0;i--){const x=h[i],d=new Date(x.date);s+=`<tr><td>${d.toLocaleDateString('ko-KR')} ${d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</td><td>${x.dx||'-'}</td><td>${x.daysBetween?x.daysBetween+'일':'-'}</td><td>${x.itemCount||0}건</td><td><span class="badge badge-${(x.issueCount||0)>3?'red':(x.issueCount||0)>0?'yellow':'green'}">${x.issueCount||0}건</span></td></tr>`}s+='</tbody></table></div>';el.innerHTML=s}
@@ -4061,148 +4678,258 @@ table.form td.center{text-align:center}
 @media print{body{padding:15mm 18mm}@page{size:A4;margin:12mm 15mm}}`;
   let body='';
   if(tpl==='week8'){
-    const acc=esc(f.docAccDate||''),sym=esc(f.docSymptoms||''),prog=esc(f.docProgress||''),ev=esc(f.docEval||'');
-    body=`<h1 class="doc-title">소 견 서</h1>
-<h2 class="doc-sub">— 8주 초과 치료 —</h2>
+    var dxTypeR=document.querySelector('input[name="docDxType"]:checked');
+    body=`<h1 class="doc-title">진 단 서</h1>
+<h2 class="doc-sub">— 별지 제5호의2 —</h2>
 <table class="form">
-<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
-<tr><th>사 고 일</th><td>${acc}</td><th>진료구분</th><td>외래</td></tr>
-<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
+<tr><th>등록번호</th><td>${esc(f.docRegNo||'')}</td><th>환자 성명</th><td>${esc(f.docPatName||'')}</td></tr>
+<tr><th>생년월일</th><td>${esc(f.docBirth||'')}</td><th>주 소</th><td>${esc(f.docAddr||'')}</td></tr>
 </table>
-<div class="section-title">1. 현재 주요 증상</div>
-<div class="content-box">${sym||'[의료인 직접 작성]'}</div>
-<div class="section-title">2. 치료 경과</div>
-<div class="content-box">${prog||'[의료인 직접 작성]'}</div>
-<div class="section-title">3. 객관적 평가 소견</div>
-<div class="content-box">${ev||'[의료인 직접 작성] VAS, ROM 등 객관적 지표를 기재하세요.'}</div>
-<div class="section-title">4. 시행 시술 및 필요성</div>
-<div class="content-box tall">[의료인 직접 작성] 시술 종류와 각 시술의 필요성을 기재하세요.</div>
-<div class="section-title">5. 향후 치료 계획</div>
-<div class="content-box">[의료인 직접 작성] 치료 기간, 내원 빈도, 시술 방법 등</div>
-<div class="section-title">6. 의료인 소견</div>
-<div class="content-box tall">[의료인 직접 작성]</div>`}
+<div class="section-title">진단 정보</div>
+<table class="form">
+<tr><th>병명 구분</th><td>${dxTypeR?esc(dxTypeR.value):'임상적 추정'}</td><th>병 명</th><td>${dx}</td></tr>
+<tr><th>질병분류기호</th><td>${esc(f.docKCD||'')}</td><th>발병연월일</th><td>${esc(f.docOnsetDate||'')}</td></tr>
+<tr><th>진단연월일</th><td colspan="3">${esc(f.docDiagDate||'')}</td></tr>
+</table>
+<div class="section-title">치료 내용 및 향후 소견</div>
+<div class="content-box tall">${esc(f.docTxContent||'')||'[의료인 직접 작성]'}</div>
+<div class="section-title">8주 초과 보충</div>
+<table class="form">
+<tr><th>경과 일수</th><td>${esc(f.docElapsedDays||'')}</td><th>예상 추가 기간</th><td>${esc(f.docOver8Period||'')}</td></tr>
+</table>
+<div class="section-title">현재 주요 증상</div>
+<div class="content-box">${esc(f.docSymptoms||'')||'[의료인 직접 작성]'}</div>
+<div class="section-title">치료 경과</div>
+<div class="content-box">${esc(f.docProgress||'')||'[의료인 직접 작성]'}</div>
+<div class="section-title">추가 치료 사유</div>
+<div class="content-box tall">${esc(f.docOver8Reason||'')||'[의료인 직접 작성]'}</div>
+<div class="section-title">용도</div>
+<div class="content-box">${esc(f.docPurpose||'')||'[기재]'}</div>`}
   else if(tpl==='multi'){
-    const tr=esc(f.docTreatments||''),re=esc(f.docReasons||'');
-    body=`<h1 class="doc-title">다종시술 사유서</h1>
+    var multiRows='';
+    var mcards=document.querySelectorAll('#docMultiRows .doc-multi-card');
+    if(mcards.length){
+      multiRows='<table class="items-table"><thead><tr><th>No</th><th>대분류</th><th>수가코드</th><th>대상 상병</th><th>시술 부위</th><th>목적</th><th>병행 사유</th></tr></thead><tbody>';
+      mcards.forEach(function(c,i){
+        multiRows+='<tr><td>'+(i+1)+'</td><td class="left">'+(esc(c.querySelector('.doc-multi-cat').value)||'-')+'</td><td>'+(esc(c.querySelector('.doc-multi-code').value)||'-')+'</td><td class="left">'+(esc(c.querySelector('.doc-multi-dx').value)||'-')+'</td><td class="left">'+(esc(c.querySelector('.doc-multi-site').value)||'-')+'</td><td class="left">'+(esc(c.querySelector('.doc-multi-purpose').value)||'-')+'</td><td class="left">'+(esc(c.querySelector('.doc-multi-combo').value)||'-')+'</td></tr>';
+      });
+      multiRows+='</tbody></table>';
+    }
+    body=`<h1 class="doc-title">다종시술 동시 시행 사유서</h1>
 <table class="form">
-<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
-<tr><th>사 고 일</th><td>${esc(f.docAccDate||'')}</td><th>진료구분</th><td>외래</td></tr>
-<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
+<tr><th>환자 성명</th><td>${esc(f.docPatName||'')}</td><th>진 단 명</th><td>${dx}</td></tr>
+<tr><th>진료일자</th><td colspan="3">${esc(f.docTxDate||'')}</td></tr>
 </table>
-<div class="section-title">1. 시행 시술 종류</div>
-<div class="content-box">${tr||'[의료인 직접 작성]'}</div>
-<div class="section-title">2. 각 시술의 의학적 필요성</div>
-<div class="content-box tall">${re||'[의료인 직접 작성]'}</div>
-<div class="section-title">3. 종합 치료 계획</div>
-<div class="content-box">[의료인 직접 작성] 다종 시술 병행의 의학적 필요성과 종합 계획을 기재하세요.</div>`}
+<div class="section-title">시술 목록</div>
+${multiRows||'<div class="content-box">[의료인 직접 작성]</div>'}
+<div class="section-title">종합 치료 계획</div>
+<div class="content-box tall">${esc(f.docMultiPlan||'')||'[의료인 직접 작성]'}</div>`}
   else if(tpl==='chuna'){
-    const re=esc(f.docChunaReason||''),te=esc(f.docChunaTech||''),ro=esc(f.docROM||'');
-    body=`<h1 class="doc-title">복잡추나 시행 소견서</h1>
+    var cDispR=document.querySelector('input[name="docChunaDisp"]:checked');
+    var vb=Number(f.docChunaVASBefore||0),va=Number(f.docChunaVASAfter||0);
+    var vasChange=vb>va?'(△'+(vb-va)+' 개선)':'';
+    body=`<h1 class="doc-title">복잡추나 시술 기록</h1>
 <table class="form">
-<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
-<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
+<tr><th>환자 성명</th><td>${esc(f.docPatName||'')}</td><th>진 단 명</th><td>${dx}</td></tr>
+<tr><th>시행일자</th><td colspan="3">${esc(f.docChunaDate||'')}</td></tr>
 </table>
-<div class="section-title">1. 복잡추나 시행 사유</div>
-<div class="content-box">${re||'[의료인 직접 작성] 단순추나로 불충분한 사유를 기재하세요.'}</div>
-<div class="section-title">2. 적용 기법</div>
-<div class="content-box">${te||'[의료인 직접 작성]'}</div>
-<div class="section-title">3. ROM 소견</div>
-<div class="content-box">${ro||'[의료인 직접 작성] ROM 측정 소견을 기재하세요.'}</div>
-<div class="section-title">4. 치료 경과 및 계획</div>
-<div class="content-box tall">[의료인 직접 작성]</div>`}
+<div class="section-title">시행 전 상태</div>
+<table class="form">
+<tr><th>주관적</th><td colspan="3">${esc(f.docChunaSubj||'')||'[의료인 직접 작성]'}</td></tr>
+<tr><th>객관적</th><td colspan="3">${esc(f.docChunaObj||'')||'[의료인 직접 작성]'}</td></tr>
+<tr><th>변위 여부</th><td>${cDispR?esc(cDispR.value):'있음'}</td><th>변위 소견</th><td>${esc(f.docChunaDispDetail||'')}</td></tr>
+<tr><th>VAS (전)</th><td>${vb}/10</td><th>ROM (전)</th><td>${esc(f.docChunaROMBefore||'')}</td></tr>
+</table>
+<div class="section-title">시행 내용</div>
+<table class="form">
+<tr><th>시행 부위</th><td colspan="3">${esc(f.docChunaSite||'')||'[의료인 직접 작성]'}</td></tr>
+<tr><th>적용 기법</th><td colspan="3">${esc(f.docChunaTech||'')||'[의료인 직접 작성]'}</td></tr>
+<tr><th>단순추나<br>불충분 사유</th><td colspan="3">${esc(f.docChunaReason||'')||'[의료인 직접 작성]'}</td></tr>
+</table>
+<div class="section-title">시행 후 평가</div>
+<table class="form">
+<tr><th>환자 반응</th><td colspan="3">${esc(f.docChunaReaction||'')||'[의료인 직접 작성]'}</td></tr>
+<tr><th>VAS (후)</th><td>${va}/10 ${vasChange}</td><th>ROM (후)</th><td>${esc(f.docChunaROMAfter||'')}</td></tr>
+<tr><th>향후 계획</th><td colspan="3">${esc(f.docChunaFuture||'')||'[의료인 직접 작성]'}</td></tr>
+</table>`}
   else if(tpl==='txplan'){
-    const ta=esc(f.docTxAccident||''),ts=esc(f.docTxSymptoms||''),tp=esc(f.docTxPlan||''),td=esc(f.docTxDuration||'');
-    body=`<h1 class="doc-title">치 료 계 획 서</h1>
+    var txTypeR=document.querySelector('input[name="docTxType"]:checked');
+    var txTitle=(txTypeR&&txTypeR.value==='별지15호')?'재활종합계획서 (별지 제15호)':'치료 계획서';
+    body=`<h1 class="doc-title">${txTitle}</h1>
 <table class="form">
-<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
-<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
-<tr><th>예상 치료기간</th><td colspan="3">${td||'[기재]'}</td></tr>
+<tr><th>환자 성명</th><td>${esc(f.docPatName||'')}</td><th>진 단 명</th><td>${dx}</td></tr>
+<tr><th>생년월일</th><td>${esc(f.docBirth||'')}</td><th>사 고 일</th><td>${esc(f.docAccDate||'')}</td></tr>
+<tr><th>예상 치료기간</th><td colspan="3">${esc(f.docTxDuration||'')||'[기재]'}</td></tr>
 </table>
-<div class="section-title">1. 사고 경위</div>
-<div class="content-box">${ta||'[의료인 직접 작성]'}</div>
-<div class="section-title">2. 현재 주요 증상</div>
-<div class="content-box">${ts||'[의료인 직접 작성]'}</div>
-<div class="section-title">3. 치료 계획</div>
-<div class="content-box tall">${tp||'[의료인 직접 작성] 시술 종류, 빈도, 단계별 계획을 기재하세요.'}</div>
-<div class="section-title">4. 비고</div>
-<div class="content-box">[의료인 직접 작성]</div>`}
+<div class="section-title">사고 경위</div>
+<div class="content-box">${esc(f.docTxAccident||'')||'[의료인 직접 작성]'}</div>
+<div class="section-title">현재 주요 증상</div>
+<div class="content-box">${esc(f.docTxSymptoms||'')||'[의료인 직접 작성]'}</div>
+<div class="section-title">치료 계획</div>
+<table class="form">
+<tr><th>시술별 빈도</th><td colspan="3">${esc(f.docTxFreq||'')||'[의료인 직접 작성]'}</td></tr>
+<tr><th>단계별 계획</th><td colspan="3" style="white-space:pre-wrap">${esc(f.docTxPhases||'')||'[의료인 직접 작성]'}</td></tr>
+</table>`}
   else if(tpl==='yakcim'){
-    const yt=esc(f.docYakcimType||'일반약침'),ys=esc(f.docYakcimSite||''),yr=esc(f.docYakcimReason||'');
-    body=`<h1 class="doc-title">약침 시술 사유서</h1>
+    var tangTypeR=document.querySelector('input[name="docYakcimTangType"]:checked');
+    var herbHtml='';
+    var herbTb=document.getElementById('docHerbTable');
+    if(herbTb){var hrows=herbTb.querySelectorAll('tbody tr');
+      if(hrows.length){herbHtml='<table class="items-table"><thead><tr><th>약재명</th><th>함량 (g)</th></tr></thead><tbody>';
+        hrows.forEach(function(r){var inp=r.querySelectorAll('input');if(inp[0]&&inp[0].value)herbHtml+='<tr><td class="left">'+esc(inp[0].value)+'</td><td>'+(inp[1]?esc(inp[1].value):'-')+'</td></tr>';});
+        herbHtml+='</tbody></table>';}}
+    body=`<h1 class="doc-title">약침 조제내역서</h1>
+<h2 class="doc-sub">— 별지 제14호 —</h2>
+<div class="section-title">① 기관 정보</div>
 <table class="form">
-<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
-<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
-<tr><th>약침 종류</th><td colspan="3">${yt}</td></tr>
+<tr><th>의료기관기호</th><td>${esc(f.docClinicCode||'')}</td><th>의료기관명</th><td>${esc(f.docClinicName||'')}</td></tr>
+<tr><th>탕전유형</th><td colspan="3">${tangTypeR?esc(tangTypeR.value):'자체탕전'}</td></tr>
 </table>
-<div class="section-title">1. 시술 부위</div>
-<div class="content-box">${ys||'[의료인 직접 작성] 시술 부위 및 경혈을 기재하세요.'}</div>
-<div class="section-title">2. 시술 사유</div>
-<div class="content-box tall">${yr||'[의료인 직접 작성] 약침 시술의 의학적 필요성을 기재하세요.'}</div>
-<div class="section-title">3. 치료 계획</div>
-<div class="content-box">[의료인 직접 작성] 약침 시술 빈도, 기간, 기대 효과를 기재하세요.</div>`}
+<div class="section-title">② 조제 내역</div>
+<table class="form">
+<tr><th>조제탕전실</th><td>${esc(f.docYakcimLab||'')}</td><th>조제방법</th><td>${esc(f.docYakcimMethod||'')}</td></tr>
+<tr><th>약침액명</th><td>${esc(f.docYakcimName||'')}</td><th>효능분류</th><td>${esc(f.docYakcimEfficacy||'')}</td></tr>
+<tr><th>형태</th><td>${esc(f.docYakcimForm||'')}</td><th>제형</th><td>${esc(f.docYakcimFormulation||'')}</td></tr>
+<tr><th>총용량</th><td>${esc(f.docYakcimVolume||'')}</td><th>적용일자</th><td>${esc(f.docYakcimDate||'')}</td></tr>
+</table>
+<div class="section-title">③ 구성 약제</div>
+${herbHtml||'<div class="content-box">[의료인 직접 작성]</div>'}
+<div class="section-title">④ 비고</div>
+<div class="content-box">${esc(f.docYakcimNote||'')||'[의료인 직접 작성]'}</div>
+<div class="section-title">진료기록 보충</div>
+<table class="form">
+<tr><th>시술 부위</th><td colspan="3">${esc(f.docYakcimSite||'')||'[의료인 직접 작성]'}</td></tr>
+<tr><th>시술 사유</th><td colspan="3">${esc(f.docYakcimReason||'')||'[의료인 직접 작성]'}</td></tr>
+<tr><th>시술 횟수</th><td colspan="3">${esc(f.docYakcimCount||'')}회/일</td></tr>
+</table>`}
   else if(tpl==='cheop'){
-    const rx=esc(f.docCheopRx||''),cd=esc(f.docCheopDays||''),cr=esc(f.docCheopReason||''),ch=esc(f.docCheopHerbs||'');
-    body=`<h1 class="doc-title">첩약 처방 사유서</h1>
+    var chTangR=document.querySelector('input[name="docCheopTangType"]:checked');
+    var chDxR=document.querySelector('input[name="docCheopDxType"]:checked');
+    var chConsent=document.getElementById('docCheopConsent');
+    var chSame=document.getElementById('docCheopSameAsPrev');
+    var chHerbHtml='';
+    var chHerbTb=document.getElementById('docCheopHerbTable');
+    if(chHerbTb){var chRows=chHerbTb.querySelectorAll('tbody tr');
+      if(chRows.length){chHerbHtml='<table class="items-table"><thead><tr><th>한약재명</th><th>용량 (g)</th></tr></thead><tbody>';
+        chRows.forEach(function(r){var inp=r.querySelectorAll('input');if(inp[0]&&inp[0].value)chHerbHtml+='<tr><td class="left">'+esc(inp[0].value)+'</td><td>'+(inp[1]?esc(inp[1].value):'-')+'</td></tr>';});
+        chHerbHtml+='</tbody></table>';}}
+    body=`<h1 class="doc-title">첩약 처방·조제내역서</h1>
+<h2 class="doc-sub">— 별지 제13호 —</h2>
+<div class="section-title">① 기관 정보</div>
 <table class="form">
-<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
-<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
-<tr><th>처 방 명</th><td>${rx||'[기재]'}</td><th>처방 일수</th><td>${cd||'[기재]'}일</td></tr>
+<tr><th>의료기관기호</th><td>${esc(f.docClinicCode||'')}</td><th>의료기관명</th><td>${esc(f.docClinicName||'')}</td></tr>
 </table>
-<div class="section-title">1. 7일 초과 처방 사유</div>
-<div class="content-box">${cr||'[의료인 직접 작성] 7일 초과 처방의 의학적 필요성을 기재하세요.'}</div>
-<div class="section-title">2. 주요 약재 구성</div>
-<div class="content-box">${ch||'[의료인 직접 작성] 처방의 주요 약재와 가감 사유를 기재하세요.'}</div>
-<div class="section-title">3. 복약 경과 및 계획</div>
-<div class="content-box">[의료인 직접 작성]</div>`}
+<div class="section-title">② 환자 정보</div>
+<table class="form">
+<tr><th>환자명</th><td>${esc(f.docPatName||'')}</td><th>생년월일</th><td>${esc(f.docBirth||'')}</td></tr>
+<tr><th>사고접수번호</th><td>${esc(f.docAccNo||'')}</td><th>진료일자</th><td>${esc(f.docCheopDate||'')}</td></tr>
+</table>
+<div class="section-title">③ 진료 정보</div>
+<table class="form">
+<tr><th>총 투여일수</th><td>${esc(f.docCheopDays||'')}일</td><th>탕전유형</th><td>${chTangR?esc(chTangR.value):'자체탕전'}</td></tr>
+<tr><th>상병기호</th><td>${esc(f.docKCD||'')}</td><th>주·부상병</th><td>${chDxR?esc(chDxR.value):'주상병'}</td></tr>
+</table>
+<div class="section-title">④ 처방·조제 정보</div>
+<table class="form">
+<tr><th>변증</th><td>${esc(f.docCheopPattern||'')}</td><th>첩약명</th><td>${esc(f.docCheopRxName||'')}</td></tr>
+<tr><th>효능분류</th><td colspan="3">${esc(f.docCheopEfficacy||'')}</td></tr>
+</table>
+${(chSame&&chSame.checked)?'<div style="font-size:9.5pt;margin:4px 0">※ 전과 동일</div>':''}
+${chHerbHtml||'<div class="content-box">[의료인 직접 작성]</div>'}
+<div class="section-title">⑤ 비고</div>
+<table class="form">
+<tr><th>환자 동의</th><td>${(chConsent&&chConsent.checked)?'확인':'미확인'}</td><th>장기 처방 소견</th><td>${esc(f.docCheopLongOpinion||'')}</td></tr>
+</table>
+<div class="content-box">${esc(f.docCheopNote||'')||'[의료인 직접 작성]'}</div>`}
   else if(tpl==='doin'){
-    const di=esc(f.docDoinIndication||''),dp=esc(f.docDoinProgram||''),de=esc(f.docDoinEffect||'');
-    body=`<h1 class="doc-title">도인운동요법 사유서</h1>
+    body=`<h1 class="doc-title">도인운동요법 시행 기록</h1>
 <table class="form">
-<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
-<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
+<tr><th>환자 성명</th><td>${esc(f.docPatName||'')}</td><th>진 단 명</th><td>${dx}</td></tr>
+<tr><th>사 고 일</th><td>${esc(f.docAccDate||'')}</td><th>시행일자</th><td>${esc(f.docDoinDate||'')}</td></tr>
+<tr><th>경과 주수</th><td colspan="3">${esc(f.docDoinWeeks||'')}</td></tr>
 </table>
-<div class="section-title">1. 적응증</div>
-<div class="content-box">${di||'[의료인 직접 작성]'}</div>
-<div class="section-title">2. 운동 프로그램 내용</div>
-<div class="content-box">${dp||'[의료인 직접 작성]'}</div>
-<div class="section-title">3. 기대 효과</div>
-<div class="content-box">${de||'[의료인 직접 작성]'}</div>
-<div class="section-title">4. 치료 경과</div>
-<div class="content-box">[의료인 직접 작성]</div>`}
+<div class="section-title">시행 사유</div>
+<div class="content-box">${esc(f.docDoinReason||'')||'[의료인 직접 작성]'}</div>
+<div class="section-title">환자 평가</div>
+<table class="form">
+<tr><th>ROM</th><td colspan="3">${esc(f.docDoinROM||'')||'[의료인 직접 작성]'}</td></tr>
+<tr><th>VAS</th><td>${esc(f.docDoinVAS||'')}/10</td><th>추가 평가</th><td>${esc(f.docDoinExtra||'')}</td></tr>
+</table>
+<div class="section-title">운동 프로그램</div>
+<div class="content-box">${esc(f.docDoinProgram||'')||'[의료인 직접 작성]'}</div>
+<div class="section-title">시행 후 평가</div>
+<div class="content-box">${esc(f.docDoinPostEval||'')||'[의료인 직접 작성]'}</div>
+${(f.docDoinExtendReason&&f.docDoinExtendReason.trim())?'<div class="section-title">12주 초과 사유</div><div class="content-box">'+esc(f.docDoinExtendReason)+'</div>':''}`}
   else if(tpl==='admit'){
-    const ar=esc(f.docAdmitReason||''),ap=esc(f.docAdmitPeriod||''),ao=esc(f.docAdmitOutpatient||'');
-    body=`<h1 class="doc-title">입원 사유서</h1>
+    body=`<h1 class="doc-title">입원 사유 기록</h1>
 <table class="form">
-<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
-<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
-<tr><th>입원 기간</th><td colspan="3">${ap||'[기재]'}</td></tr>
+<tr><th>환자 성명</th><td>${esc(f.docPatName||'')}</td><th>진 단 명</th><td>${dx}</td></tr>
+<tr><th>사 고 일</th><td>${esc(f.docAccDate||'')}</td><th>경과 일수</th><td>${esc(f.docAdmitElapsed||'')}</td></tr>
+<tr><th>입 원 일</th><td>${esc(f.docAdmitIn||'')}</td><th>퇴원일</th><td>${esc(f.docAdmitOut||'')}</td></tr>
 </table>
-<div class="section-title">1. 입원 사유</div>
-<div class="content-box tall">${ar||'[의료인 직접 작성] 입원 치료가 필요한 사유를 기재하세요.'}</div>
-<div class="section-title">2. 외래 치료로 불충분한 근거</div>
-<div class="content-box">${ao||'[의료인 직접 작성]'}</div>
-<div class="section-title">3. 입원 중 치료 계획</div>
-<div class="content-box">[의료인 직접 작성]</div>`}
+<div class="section-title">임상 소견</div>
+<table class="form">
+<tr><th>주요 증상</th><td colspan="3">${esc(f.docAdmitSymptoms||'')||'[의료인 직접 작성]'}</td></tr>
+<tr><th>VAS</th><td>${esc(f.docAdmitVAS||'')}/10</td><th>활동 제한</th><td>${esc(f.docAdmitRestrict||'')}</td></tr>
+</table>
+<div class="section-title">입원 필요성</div>
+<table class="form">
+<tr><th>관찰 필요 사유</th><td colspan="3">${esc(f.docAdmitObserve||'')||'[의료인 직접 작성]'}</td></tr>
+<tr><th>외래 불충분 근거</th><td colspan="3">${esc(f.docAdmitOutpatient||'')||'[의료인 직접 작성]'}</td></tr>
+${(f.docAdmitDelay&&f.docAdmitDelay.trim())?'<tr><th>지연입원 사유</th><td colspan="3">'+esc(f.docAdmitDelay)+'</td></tr>':''}
+</table>
+<div class="section-title">치료 경과</div>
+<table class="form">
+<tr><th>치료 내용</th><td colspan="3">${esc(f.docAdmitTx||'')||'[의료인 직접 작성]'}</td></tr>
+<tr><th>치료 경과</th><td colspan="3">${esc(f.docAdmitCourse||'')||'[의료인 직접 작성]'}</td></tr>
+<tr><th>퇴원 계획</th><td colspan="3">${esc(f.docAdmitPlan||'')}</td></tr>
+</table>`}
   else if(tpl==='appeal'){
-    const aor=esc(f.docAppealOriginal||''),ac=esc(f.docAppealCut||''),ar=esc(f.docAppealReason||''),ae=esc(f.docAppealEvidence||'');
-    body=`<h1 class="doc-title">이 의 신 청 서</h1>
+    var appealRows='';
+    var acards=document.querySelectorAll('#docAppealRows .doc-appeal-card');
+    var totalAmt=0;
+    if(acards.length){
+      appealRows='<table class="items-table"><thead><tr><th>No</th><th>명세서 번호</th><th>보험회사</th><th>환자 성명</th><th>진료구분</th><th>금액 Ⅰ</th><th>금액 Ⅱ</th><th>사유</th></tr></thead><tbody>';
+      acards.forEach(function(c,i){
+        var typeR=c.querySelector('input[type=radio]:checked');
+        var a1=Number(c.querySelector('.doc-appeal-amt1').value)||0;
+        var a2=Number(c.querySelector('.doc-appeal-amt2').value)||0;
+        totalAmt+=a1+a2;
+        appealRows+='<tr><td>'+(i+1)+'</td><td>'+(esc(c.querySelector('.doc-appeal-spec').value)||'-')+'</td><td class="left">'+(esc(c.querySelector('.doc-appeal-ins').value)||'-')+'</td><td>'+(esc(c.querySelector('.doc-appeal-name').value)||'-')+'</td><td>'+(typeR?esc(typeR.value):'외래')+'</td><td>'+a1.toLocaleString()+'</td><td>'+a2.toLocaleString()+'</td><td class="left">'+(esc(c.querySelector('.doc-appeal-reason').value)||'-')+'</td></tr>';
+      });
+      appealRows+='</tbody></table>';
+    }
+    var attachList='';
+    var at1=document.getElementById('docAppealAttach1'),at2=document.getElementById('docAppealAttach2');
+    var at3=document.getElementById('docAppealAttach3'),at4=document.getElementById('docAppealAttach4');
+    var at5=document.getElementById('docAppealAttach5');
+    if(at1&&at1.checked)attachList+='☑ 1. 심사결과통보서  ';
+    if(at2&&at2.checked)attachList+='☑ 2. 진료기록부  ';
+    if(at3&&at3.checked)attachList+='☑ 3. X-ray film  ';
+    if(at4&&at4.checked)attachList+='☑ 4. 검사결과지  ';
+    if(at5&&at5.checked)attachList+='☑ 5. 기타 — '+esc(f.docAppealAttachEtc||'');
+    body=`<h1 class="doc-title">이 의 제 기 서</h1>
+<h2 class="doc-sub">— 별지 제17호 —</h2>
 <table class="form">
-<tr><th>차트번호</th><td>${esc(chart)}</td><th>보험사</th><td>${esc(getInsurerLabel())}</td></tr>
-<tr><th>상 병 명</th><td colspan="3">${dx}</td></tr>
+<tr><th>문서번호</th><td>${esc(f.docAppealDocNo||'')}</td><th>진료과목</th><td>${esc(f.docAppealDept||'')}</td></tr>
+<tr><th>의료기관 명칭</th><td>${esc(f.docClinicName||'')}</td><th>의료기관 기호</th><td>${esc(f.docClinicCode||'')}</td></tr>
+<tr><th>접수번호</th><td>${esc(f.docAppealAccNo||'')}</td><th>심사차수</th><td>${esc(f.docAppealOrder||'')}</td></tr>
+<tr><th>통보서 도달일자</th><td colspan="3">${esc(f.docAppealNoticeDate||'')}</td></tr>
 </table>
-<div class="section-title">1. 원 청구 내역</div>
-<div class="content-box">${aor||'[의료인 직접 작성]'}</div>
-<div class="section-title">2. 삭감 항목 및 사유</div>
-<div class="content-box">${ac||'[의료인 직접 작성]'}</div>
-<div class="section-title">3. 이의 사유</div>
-<div class="content-box tall">${ar||'[의료인 직접 작성]'}</div>
-<div class="section-title">4. 첨부 근거 자료</div>
-<div class="content-box">${ae||'[의료인 직접 작성]'}</div>`}
+<div class="section-title">이의제기 환자 목록 (${acards.length}건, 총 ${totalAmt.toLocaleString()}원)</div>
+${appealRows||'<div class="content-box">[의료인 직접 작성]</div>'}
+<div class="section-title">첨부서류</div>
+<div class="content-box">${attachList||'[선택 없음]'}</div>
+<div class="section-title">신청인 정보</div>
+<table class="form">
+<tr><th>신청인</th><td>${esc(f.docAppealApplicant||'')}</td><th>전화번호</th><td>${esc(f.docAppealPhone||'')}</td></tr>
+<tr><th>주 소</th><td colspan="3">${esc(f.docAppealAddr||'')}</td></tr>
+</table>`}
   else{
     const lines=fallbackText.split('\n').map(l=>l?'<p>'+esc(l)+'</p>':'<br>').join('');
     body=lines}
   body+=`<div class="sign-area">
-<div class="date">위와 같이 ${tpl==='appeal'?'이의를 신청':'소견'}합니다.</div>
+<div class="date">위와 같이 ${tpl==='appeal'?'이의를 제기':tpl==='week8'?'진단':tpl==='txplan'?'치료 계획서를 제출':'사유서를 제출'}합니다.</div>
 <div class="date">${date}</div>
 <div class="org" style="margin-bottom:8px">의료기관명: _______________________</div>
 <div class="name">의 사 명: _______________________ <span class="stamp">직인</span></div>
